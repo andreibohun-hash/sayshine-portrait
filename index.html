@@ -352,6 +352,13 @@ footer button{pointer-events:auto;touch-action:none}
 .card .link{min-height:39px}
 .card :is(.options,.prefsActions)>.link{font-size:13px}
 .card .prefsActions p{font-size:12px}
+.stickSettings{display:grid;gap:8px;padding:13px 3px;border-bottom:1px solid var(--line);font-size:14px}
+.stickSettings [role=group]{display:flex;background:#031524b8;gap:2px;border-radius:13px;
+  padding:4px;box-shadow:inset 0 0 0 1px #badff01c}
+.stickSettings button{flex:1;min-width:0;min-height:39px;border-radius:10px;
+  font-size:clamp(12px,3.54cqw,15px);font-weight:900;color:#c0d8e6;transition:background .19s,color .19s}
+.stickSettings button[aria-pressed=true]{color:var(--ink);background:var(--aqua);
+  box-shadow:inset 0 1px 0 #ffffff87,0 1px 6px #062e486b}
 .card .erase{color:#ffb99b}
 #frame[data-screen=clear] .primary{background:#ffaf8a;color:#261c21}
 #frame:is([data-screen=reset],[data-screen=clear]) .card p{margin:21px 0}
@@ -756,6 +763,25 @@ const CFG = Object.freeze({
   pullDistance: .323,        // Downward travel until a dent pops, in panel heights.
   peelDistance: .762,        // Peel runs left to right with a little travel in reserve.
   turnMs: 370,               // Engagement time for each decorative screw head.
+  // The portrait view keeps the whole car in reach. Use narrower tracks and build
+  // up several light coats on the close-up. Times are real milliseconds of contact.
+  portraitPace: {
+    washRadius:.898,toolSpeed:1.9,  // Maximum useful travel in panel widths per second.
+    turnMs:848,pullDistance:.524,pullMs:643,peelDistance:.941,peelMs:1710,
+    tools: [
+      {rate:.369}, {rate:1.04}, {rate:.365}, {rate:.77}, {rate:.153},
+      {radius:.103,dwell:546,flow:.15},     // Sander.
+      {radius:.146,dwell:465,flow:.24},     // Paint.
+      {radius:.12,dwell:382,flow:.19},      // Buffing wheel.
+      {radius:.134,motion:1.48,speed:1.72}, // Cloth.
+      {},
+      {radius:.113,motion:1.57,speed:1.64}, // Filler.
+      {radius:.126,motion:1.49,speed:1.67}, // Transfer roller.
+      {}, {},
+      {radius:.126,dwell:343,flow:.22},     // Glass treatment.
+      {radius:.105,motion:1.61,speed:1.62}  // Scraper.
+    ]
+  },
   focusMs: 720,              // Transition from free walking into the close-up.
   swapMs: 362,               // Duration of the automatic tool change.
   stages: [
@@ -956,7 +982,7 @@ function surfaceIndex(g,p){
   const x=Math.floor((p.x-k.ox)/k.cell),y=Math.floor((p.y-k.oy)/k.cell),z=Math.floor((p.z-k.oz)/k.cell);
   return (z*k.ny+y)*k.nx+x;
 }
-// Cosmetic finishing is a short, fixed-camera job on one painted panel or one pane.
+// Cosmetic finishing is a fixed-camera job on one painted panel or one pane.
 // Coordinates refer to the real side of the model, with the origin at top left in close-up.
 const PANELS={
   // The number describes the cosmetic treatment. Each tool is a separate saved step.
@@ -1008,7 +1034,7 @@ function overall(g){
     weight*(g.phase+g.coverage)/base;
 }
 function resetPanel(w){
-  w.mask.fill(0);w.amount=0;w.turns.fill(0);w.pull=-1;w.rev++;
+  w.mask.fill(0);w.residue?.fill(0);w.amount=0;w.turns.fill(0);w.pull=-1;w.grip=false;w.tension=0;w.rev++;
 }
 function panelProgress(g){
   const w=g.work;
@@ -1053,31 +1079,54 @@ function linerFront(w){
 function pressPanel(g,from,to,tool,t,elapsed){
   if(g.won||!workPhase(g)||!to||currentStep(g).tool!==tool||!Number.isFinite(t)||
      !Number.isFinite(elapsed)||elapsed<=0||![to.u,to.v].every(Number.isFinite))return 0;
-  const head=CFG.heads[tool],w=g.work,dt=clamp(elapsed,0,CFG.maxGap);
+  const head=g.heads[tool],w=g.work,dt=clamp(elapsed,0,CFG.maxGap);
   if(from&&![from.u,from.v].every(Number.isFinite))return 0;
-  const old=w.amount;
+  const old=w.amount,pace=g.pace||CFG;
   if(tool===9){
     const i=nearestStud(w,to);
     if(i<0)return 0;
-    w.turns[i]=clamp(w.turns[i]+dt/CFG.turnMs);
+    w.turns[i]=clamp(w.turns[i]+dt/pace.turnMs);
   }else if(tool===12){
     // A transfer liner advances from its loose edge only. Re-gripping it does
     // not undo prior travel, and tapping the far edge can never skip a pull.
     const edge=linerFront(w);
-    if(!from||from.v<-.27||from.v>1.27||from.u<edge-.219||from.u>edge+.255||to.u<=from.u)return 0;
-    w.turns[0]=clamp(w.turns[0]+(to.u-from.u)/CFG.peelDistance);
+    const grip=p=>p.v>=-.27&&p.v<=1.27&&p.u>=edge-.219&&p.u<=edge+.255;
+    if(g.pace){
+      // A liner under tension trails the finger. A quick pull can be held at
+      // the far edge. Lifting loses the tension but keeps all attached progress.
+      if(!from){w.grip=grip(to);w.tension=w.turns[0];return 0;}
+      if(!w.grip&&!grip(from))return 0;
+      w.grip=true;
+      w.tension=clamp(Math.max(w.turns[0],w.tension||0)+(to.u-from.u)/pace.peelDistance,w.turns[0]);
+      if(w.tension>.818&&to.u>=.974)w.tension=1;
+      const next=Math.min(w.tension,w.turns[0]+dt/pace.peelMs);
+      if(next<=w.turns[0])return 0;
+      w.turns[0]=next;
+    }else{
+      if(!from||!grip(from)||to.u<=from.u)return 0;
+      w.turns[0]=clamp(w.turns[0]+(to.u-from.u)/pace.peelDistance);
+    }
     // A thumb can start on the raised tab or on the attached fold. Release
     // the last sliver at the rim, including after a mid-stroke re-grip.
-    if(w.turns[0]>.818&&to.u>=.974)w.turns[0]=1;
+    if(!g.pace&&w.turns[0]>.818&&to.u>=.974)w.turns[0]=1;
   }else if(tool===13){
     // Keep hold of the original cup until the panel pops. Lateral travel and
     // dwelling do not count, even if the cursor crosses another dimple.
-    if(!from){w.pull=nearestDent(w,to);return 0;}
+    if(!from){w.pull=nearestDent(w,to);w.tension=0;return 0;}
     let i=w.pull;
     if(i<0)i=w.pull=nearestDent(w,from);
-    if(i<0||w.turns[i]===1||to.v<=from.v||Math.abs(to.u-dents[i][0])>.207)return 0;
-    w.turns[i]=clamp(w.turns[i]+(to.v-from.v)/CFG.pullDistance);
-    if(w.turns[i]===1)w.pull=-1;
+    if(i<0||w.turns[i]===1||Math.abs(to.u-dents[i][0])>.207)return 0;
+    if(g.pace){
+      // Keep the cup attached while the deformed patch follows a downward pull.
+      w.tension=clamp(Math.max(w.turns[i],w.tension||0)+(to.v-from.v)/pace.pullDistance,w.turns[i]);
+      const next=Math.min(w.tension,w.turns[i]+dt/pace.pullMs);
+      if(next<=w.turns[i])return 0;
+      w.turns[i]=next;
+    }else{
+      if(to.v<=from.v)return 0;
+      w.turns[i]=clamp(w.turns[i]+(to.v-from.v)/pace.pullDistance);
+    }
+    if(w.turns[i]===1){w.pull=-1;w.tension=0;}
   }else{
     from??=to;
     const dx=(to.u-from.u)*w.w,dy=(to.v-from.v)*w.h;
@@ -1085,7 +1134,8 @@ function pressPanel(g,from,to,tool,t,elapsed){
     if(!Number.isFinite(dist)||dist>4*w.w)return 0;
     const samples=Math.max(1,Math.ceil(dist/(radius*.29)));
     // A cloth, just like the sponge, only rubs when it actually moves.
-    const dose=(head.motion?dist/w.w*head.motion:dt/head.dwell+dist/w.w*head.flow)/samples;
+    const travel=g.pace?Math.min(dist/w.w,dt*.001*(head.speed||pace.toolSpeed)):dist/w.w;
+    const dose=(head.motion?travel*head.motion:dt/head.dwell+travel*head.flow)/samples;
     if(dose<.0001)return 0;
     for(let i=1;i<=samples;i++){
       const ux=from.u*w.w-.5+dx*i/samples,uy=from.v*w.h-.5+dy*i/samples;
@@ -1096,7 +1146,11 @@ function pressPanel(g,from,to,tool,t,elapsed){
         if(!w.need[j]||w.mask[j]===255)continue;
         const d=((x-ux)**2+(y-uy)**2)/(radius*radius);
         if(d>1)continue;
-        const gain=Math.min(255-w.mask[j],Math.round(dose*255*clamp((1-d)*head.edge)));
+        // Carry under-one-byte abrasion between samples. Very quick passes
+        // still leave a faint trace without granting an entire coat in a flick.
+        const doseAt=dose*255*clamp((1-d)*head.edge)+(w.residue?w.residue[j]:0);
+        const gain=Math.min(255-w.mask[j],Math.round(doseAt));
+        if(w.residue)w.residue[j]=doseAt-Math.round(doseAt);
         // Engrave the last arc of the pad. The fibre direction remains visible during the follow-up pass.
         if((tool===5||tool===7)&&gain){
           w.trail[j]=Math.max(w.trail[j],Math.round(255*(1-Math.sqrt(d))));
@@ -1143,13 +1197,21 @@ function panelTarget(g){
   }
   return winner;
 }
-function createState(num,skin) {
+function createState(num,skin,pace=null) {
   const spec=LEVELS[num-1];
   if(!spec||!spec.parts.every((_,i)=>skin.counts[i]>0)||skin.counts.length!==spec.parts.length)throw new Error('Unexpected sections');
   const work=makePanel(spec);
-  const plan=CFG.stages.concat(work?work.panel.tools.map(i=>CFG.heads[i]):[]);
+  if(work&&pace)work.residue=new Float32Array(work.mask.length);
+  // Only the active edition gets this tuning. Never change the shared heads or
+  // a saved field, so the two variants can be exercised in one simulation.
+  const heads=pace?CFG.heads.map((h,i)=>{
+    const tuned={...h,...pace.tools[i]};
+    if(h.x)for(const axis of ['x','y','z'])tuned[axis]*=pace.washRadius;
+    return tuned;
+  }):CFG.heads;
+  const plan=CFG.stages.concat(work?work.panel.tools.map(i=>heads[i]):[]);
   return {
-    num,scene:spec.scene??num,spec,skin,plan,work,field:soilField(spec,skin),phase:0,phaseAt:-1,coverage:0,
+    num,scene:spec.scene??num,spec,skin,plan,work,pace,heads,field:soilField(spec,skin),phase:0,phaseAt:-1,coverage:0,
     // Bounds are inclusive at the low end and exclusive at the high end. No renderer in the core.
     region:null,wetRegion:null,fullUpload:true,
     film:new Float64Array(skin.labels.length),wet:[],filmAt:0,
@@ -1212,7 +1274,7 @@ function extendRegion(box,x0,y0,z0,x1,y1,z1){
 // An ellipsoid in the view basis. Its depth is bounded even when spraying a thin edge.
 // The texture interpolates these same samples. Only first-hit surface labels count.
 function dab(g,at,tool,t,strength,yaw=0,pitch=0){
-  const k=g.skin,F=g.field,head=CFG.heads[tool];
+  const k=g.skin,F=g.field,head=g.heads[tool];
   const cx=(at.x-k.ox)/k.cell-.5,cy=(at.y-k.oy)/k.cell-.5,cz=(at.z-k.oz)/k.cell-.5;
   const scale=g.spec.size/k.cell,rx=head.x*scale,ry=head.y*scale,rz=head.z*scale;
   const c=Math.cos(yaw),s=Math.sin(yaw),a=Math.cos(pitch),b=Math.sin(pitch);
@@ -2529,7 +2591,7 @@ class Stage {
     this.U.uSoap.value=soap;
     this.U.uDock.value=dock;this.U.uGrime.value=grime;this.U.uLabels.value=ink;
   }
-  async open(n){
+  async open(n,pace=null){
     const key=++this.seq;
     const l=LEVELS[n-1];
     let payload;
@@ -2558,7 +2620,7 @@ class Stage {
     this.yard=new T.Mesh(payload.props,this.carMat);
     this.yard.scale.setScalar(l.pad||1);
     this.stage.add(this.vehicle,this.yard);
-    const g=createState(n,payload.skin);
+    const g=createState(n,payload.skin,pace);
     this.g=g;this.finishLayer.open(g);
     this.poseValid=false;
     this.hull=payload.hull;
@@ -2844,7 +2906,7 @@ class Picker {
 // A high-pressure ribbon and two sheared mist sheets share a world-space contact point.
 const JET_VS=`
 uniform vec3 startP,endP,across,upDir;
-uniform float edgeX,edgeY,life,head,uTime;
+uniform float edgeX,edgeY,life,head,uTime,rise,rigid;
 varying vec3 vUv;
 void main(){
   float z=position.y;
@@ -2853,11 +2915,13 @@ void main(){
   float travel=z*life;
   vec3 p=mix(startP,endP,travel);
   float sweep=(.0009+.0049*travel)*sin(uTime*67.+travel*11.+layer*14.);
+  // Noise and rotary spray develop downstream. Match the barrel axis at u=0.
+  float bloom=mix(1.,smoothstep(0.,.135,travel),rigid);
+  sweep*=bloom;
   float disperse=mix(.0041,edgeX,travel);
   float twist=head==1.?uTime*31.:.0;
-  if(head==1.)p+=(across*cos(twist+travel*5.)+upDir*sin(twist+travel*5.))*travel*.067;
-  float arc=head==2.?.119:head==0.?.044:.018;
-  p.y+=arc*travel*(1.-travel)*3.75;
+  if(head==1.)p+=(across*cos(twist+travel*5.)+upDir*sin(twist+travel*5.))*travel*.067*bloom;
+  p.y+=rise*travel*(1.-travel);
   if(layer<.5)p+=across*(x*disperse+sweep)+upDir*sweep*.9;
   else if(layer<1.5)p+=upDir*(x*(.005+edgeY*travel)+sweep)+across*(sweep+travel*x*edgeX*.27);
   else p+=across*(x*disperse*1.28-sweep)+upDir*(travel*x*edgeY*.71-sweep);
@@ -2915,7 +2979,7 @@ class Jet {
       }
     }
     g.setAttribute('position',new T.Float32BufferAttribute(verts,3));g.setIndex(idx);
-    this.u={...asUniforms({startP:V3(),endP:V3(),across:V3(),upDir:V3(),edgeX:0,edgeY:0,life:0,force:0,head:0}),
+    this.u={...asUniforms({startP:V3(),endP:V3(),across:V3(),upDir:V3(),edgeX:0,edgeY:0,life:0,force:0,head:0,rise:0,rigid:stage.optics?1:0}),
       uTime:U.uTime,uCold:U.uCold,uDock:U.uDock};
     const m=materials(this.u,JET_VS,JET_FS,{side:T.DoubleSide,transparent:true,depthWrite:false,forceSinglePass:true});
     this.object=new T.Mesh(g,m);this.object.renderOrder=2;
@@ -2927,15 +2991,15 @@ class Jet {
     this.object.visible=tool.head<4&&!!hit&&tool.power>.023;
     if(!this.object.visible)return;
     const head=tool.head;
-    u.head.value=head;
+    u.head.value=head;u.rise.value=tool.rise;
     u.startP.value.copy(tool.tip);
     u.endP.value.copy(hit.point);
     const delta=hit.point.clone().sub(tool.tip).normalize();
     u.across.value.crossVectors(delta,s.up).normalize();
     u.upDir.value.crossVectors(u.across.value,delta).normalize();
     const width=Math.min(s.g.spec.size,.189+.397*hit.range);
-    u.edgeX.value=CFG.heads[head].x*width*(head===1?.59:.962);
-    u.edgeY.value=CFG.heads[head].y*width*(head===1?.55:.86);
+    u.edgeX.value=s.g.heads[head].x*width*(head===1?.59:.962);
+    u.edgeY.value=s.g.heads[head].y*width*(head===1?.55:.86);
     u.force.value=tool.power;
     u.life.value=clamp((t-tool.downAt)/(head===2?93:head===0?54:39),.06,1);
   }
@@ -3051,7 +3115,7 @@ class Droplets {
     const s=this.s,r=this.rng;
     const elapsed=clamp(t-this.lastEmit,5,45);
     this.lastEmit=t;
-    const bubbles=tool.head===2,head=CFG.heads[tool.head],wall=hit.part>=0;
+    const bubbles=tool.head===2,head=s.g.heads[tool.head],wall=hit.part>=0;
     const scale=Math.min(s.g.spec.size,.228+hit.range*.338),p=hit.point;
     const radius=Math.min(s.g.spec.size,.189+.397*hit.range);
     const hard=tool.head===3||tool.head===1;
@@ -4472,7 +4536,7 @@ class HandTools{
       this.liner.position.set(seam,y,-.13);
       this.liner.scale.set(.181*span*(.735+.462*compressed),span*2*base.h/base.w*(base.kind===3?.767:.814),1);
     }
-    const radius=CFG.heads[id].radius;
+    const radius=stage.g.heads[id].radius;
     const size=id===4?(on?.398:.486):id===9?.502:id===6?.596:peel?.356:id===13?.392*span:
       id===10||id===15?.415*span:id===14?.518:id===11?.521*span:radius?3.77*radius*span:.5;
     let scale=size*(on?1:1.027)*(1-.095*compressed*(id===4||id===8?1:0));
@@ -4576,7 +4640,19 @@ class Lance {
     this.power=clamp(power);
     s.U.uPower.value=power;
     this.aim.lerp(this.target,1-Math.exp(-dt/57));
-    const ax=this.aim.x,ay=this.aim.y;
+    let ax=this.aim.x,ay=this.aim.y;
+    const vertical=!!s.optics,hit=s.effects.hit;
+    // The tangent of P(u) = mix(tip,hit,u) + rise*u*(1-u)*Y at the
+    // mouth points at hit + rise*Y. Project that same point into the
+    // tool pass. A separate smoothing filter here would kink the stream.
+    this.rise=(this.head===2?.119:this.head===0?.044:.018)*3.75;
+    if(vertical&&hit&&this.head<4&&(this.active||power>.001)){
+      this.rise*=clamp(hit.range/6,.27,1);
+      const tangent=hit.point.clone();
+      tangent.y+=this.rise;tangent.project(s.cam);
+      const lock=this.active?1:smooth(clamp(power/.077));
+      ax+=(tangent.x-ax)*lock;ay+=(tangent.y-ay)*lock;
+    }
     const motion=reduceMotion?0:1,clock=t*.001;
     const step=s.gait?.phase||0,gait=(s.gait?.amount||0)*(1-power*.74);
     const sway=motion*(Math.sin(clock*1.41)*.0035+power*(.002*Math.sin(t*.139)+.0015*Math.cos(t*.117))+gait*Math.sin(step)*.015);
@@ -4584,20 +4660,30 @@ class Lance {
     const change=motion*Math.sin(clamp((t-this.swapAt)/380)*Math.PI);
     const hide=this.lower*1.16+change*.24;
     const wide=s.w/s.h;
-    const vertical=!!s.optics;
     const hTan=vertical?.65:clamp(.905/wide,.436,.554),wTan=hTan*wide;
     cam.position.copy(s.cam.position);cam.quaternion.copy(s.cam.quaternion);
     cam.fov=2*Math.atan(hTan)*180/Math.PI;cam.aspect=wide;
     cam.updateProjectionMatrix();cam.updateMatrixWorld(true);
-    const baseX=vertical?1.091+.159*ax:.382+.109*ax;
-    const baseY=vertical?-.82+.078*ay:-.943+.118*ay;
-    const base=V3((baseX+sway)*.449*wTan,(baseY-hide+lift)*.449*hTan,-.449);
     const z=1.057-.021*power;
-    const lean=clamp(.52+.087*ax-.087*ay,.36,.69);
-    const tipX=vertical?.42+.228*ax+power*(ax*.189-.067):(.096+ax*.22)*(1-power)+power*(.389*(1-lean)+ax*lean);
-    const tipY=vertical?Math.min(-.312+.233*ay-.067*power,ay-.111):
-      Math.min(-.292+.29*ay,ay-.171)*(1-power)+power*Math.min(ay-.16,-.872*(1-lean)+ay*lean);
-    const tip=V3((tipX+sway)*z*wTan,(tipY-hide+lift)*z*hTan,-z);
+    let baseX,baseY,tipX,tipY;
+    if(vertical){
+      // Rotate the rigid tool about the grip. Interpolate in the image plane
+      // before deprojecting each endpoint to its own depth. The grip, mouth
+      // and the initial tangent stay collinear even during zoom and recoil.
+      baseX=.916-.224*power+.288*ax+sway*2.7;
+      baseY=-.857+.052*power+.127*ay+lift-hide;
+      const height=Math.min(-.316+.039*power+.163*(ay-s.optics.focusY),ay-.132);
+      const extension=clamp((height+lift-hide-baseY)/Math.max(.1,ay-baseY),.206,.812);
+      tipX=baseX+(ax-baseX)*extension;
+      tipY=baseY+(ay-baseY)*extension;
+    }else{
+      const lean=clamp(.52+.087*ax-.087*ay,.36,.69);
+      baseX=.382+.109*ax+sway;baseY=-.943+.118*ay-hide+lift;
+      tipX=(.096+ax*.22)*(1-power)+power*(.389*(1-lean)+ax*lean)+sway;
+      tipY=Math.min(-.292+.29*ay,ay-.171)*(1-power)+power*Math.min(ay-.16,-.872*(1-lean)+ay*lean)-hide+lift;
+    }
+    const base=V3(baseX*.449*wTan,baseY*.449*hTan,-.449);
+    const tip=V3(tipX*z*wTan,tipY*z*hTan,-z);
     const dir=base.clone().sub(tip).normalize();
     const right=V3(0,1,0).cross(dir).normalize();
     const up=dir.clone().cross(right);
@@ -5034,7 +5120,12 @@ const ORBIT=Object.freeze({
   pitchMs:417,        // Duration of the roof shortcut.
   zoomMs:275,         // Duration of the detail shortcut.
   keySpeed:1.81,      // Keyboard orbit speed in radians per second.
-  throw:.321,         // Maximum knob displacement as a fraction of pad diameter.
+  throw:.338,         // Visible knob travel. The finger can travel farther.
+  sticks:Object.freeze([
+    {name:'Точный',reach:.465,gain:.345},
+    {name:'Плавный',reach:.432,gain:.555},
+    {name:'Быстрый',reach:.338,gain:.902}
+  ]),
   aimX:.977,          // Reach the outer pixels without covering the controls.
   aimMin:.452,        // Vertical reach, measured from the projected centre in NDC.
   aimMax:.54,         // Keep the aim out of the header and away from the stick.
@@ -5060,19 +5151,25 @@ const portraitZoom=zoom=>clamp(zoom,1,ORBIT.maxZoom);
 const polarYaw=yaw=>Math.atan2(Math.sin(yaw),Math.cos(yaw));
 const shoulder=level=>Math.max(.149,level.tilt+.059);
 
-// Symmetric, absolute aiming. Width and height have the same gain in physical
-// pixels on a phone. Saturate each axis separately so corners remain reachable.
-// No world position, dirt or elapsed frame count feeds back into the thumb.
-function stickPoint(dx,dy,aspect){
+// Lower gain near the middle, full edge reach on every setting. This absolute
+// response is instantaneous. Its analytic inverse also positions the search dot.
+const stickCurve=(v,gain)=>v*(gain+(1-gain)*Math.abs(v));
+const stickInverse=(v,gain)=>2*v/(gain+Math.sqrt(gain*gain+4*(1-gain)*Math.abs(v)));
+function stickPoint(dx,dy,aspect,feel=1){
+  const k=ORBIT.sticks[feel].gain;
   const height=clamp(ORBIT.aimX*aspect,ORBIT.aimMin,ORBIT.aimMax);
-  return {x:clamp(dx,-1,1)*ORBIT.aimX,y:ORBIT.optics.focusY-clamp(dy,-1,1)*height};
+  return {x:stickCurve(clamp(dx,-1,1),k)*ORBIT.aimX,
+    y:ORBIT.optics.focusY-stickCurve(clamp(dy,-1,1),k)*height};
 }
-function stickOffset(p,aspect){
+function stickOffset(p,aspect,feel=1){
+  const k=ORBIT.sticks[feel].gain;
   const height=clamp(ORBIT.aimX*aspect,ORBIT.aimMin,ORBIT.aimMax);
-  return {x:p.x/ORBIT.aimX,y:(ORBIT.optics.focusY-p.y)/height};
+  return {x:stickInverse(p.x/ORBIT.aimX,k),y:stickInverse((ORBIT.optics.focusY-p.y)/height,k)};
 }
 class Travel{
+  static sticks=ORBIT.sticks;
   static storageKey='sayshine.portrait.v1';
+  static pace=CFG.portraitPace;
   static optics=ORBIT.optics;
   constructor(a){
     this.a=a;this.orbit=true;this.focusY=ORBIT.optics.focusY;
@@ -5170,8 +5267,11 @@ class Travel{
     const a=this.a,g=a.g,s=a.s,world=V3(p.x,p.y,p.z);
     const pos=world.clone().project(s.cam);
     pos.x+=x;pos.y+=y;
-    const d=stickOffset(pos,s.cam.aspect);
-    if(Math.abs(d.x)>.994||Math.abs(d.y)>.994||Math.abs(pos.y)>.68)return;
+    const d=stickOffset(pos,s.cam.aspect,a.save.stickFeel);
+    // A held pointer can travel past the rim, but the golden dot itself
+    // must be directly touchable. Find another view for the far corners.
+    if(Math.hypot(d.x,d.y)*ORBIT.sticks[a.save.stickFeel].reach>.456||
+      Math.abs(d.x)>.994||Math.abs(d.y)>.994||Math.abs(pos.y)>.68)return;
     const hit=a.picker.cast(s.cam,pos.x,pos.y);
     if(hit.part<0||g.parts[hit.part].complete)return;
     const idx=surfaceIndex(g,hit.point);
@@ -5334,7 +5434,8 @@ class Workshop{
     this.bench.hidden=false;
     this.label.textContent=p.label+' · '+(step+1)+' / '+p.tools.length;
     this.title.textContent=currentStep(g).name;
-    this.tip.textContent=({9:'Удерживай на каждом винте',12:'Потяни жёлтый край вправо →',13:'Коснись вмятины и тяни вниз ↓'})[a.head]||'';
+    const pullHint=g.pace?({12:'Тяни край вправо и удерживай →',13:'Потяни вниз и удерживай ↓'})[a.head]:null;
+    this.tip.textContent=pullHint||({9:'Удерживай на каждом винте',12:'Потяни жёлтый край вправо →',13:'Коснись вмятины и тяни вниз ↓'})[a.head]||'';
     this.tip.hidden=!this.tip.textContent;
     this.tip.classList.remove('fade');
     this.meter.style.transform='scaleX('+g.coverage+')';
@@ -5382,7 +5483,7 @@ class Workshop{
     const prev=this.lastPoint,q=this.toPanel(cursor.x,cursor.y);
     const velocity=prev?Math.hypot(q.u-prev.u,(q.v-prev.v)*w.h/w.w)/dt*442:0;
     this.lastPoint=q;
-    if(!a.snapshot)a.snapshot={mask:w.mask.slice(),trail:w.trail.slice(),turns:[...w.turns],amount:w.amount,
+    if(!a.snapshot)a.snapshot={mask:w.mask.slice(),residue:w.residue?.slice(),trail:w.trail.slice(),turns:[...w.turns],amount:w.amount,
       phase,clean:g.clean,pressureMs:g.pressureMs};
     const bolt=id===9?nearestStud(w,q):-1;
     const dent=id===13?(w.pull>=0?w.pull:nearestDent(w,prev||q)):-1;
@@ -5448,9 +5549,11 @@ const turnDistance=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 // Separate campaigns can share a GitHub Pages origin. Only the original walking
 // edition can import records or checkpoints from earlier releases.
 const SAVE=typeof Travel==='function'&&Travel.storageKey||'sayshine.v1';
+const STICK_MODES=typeof Travel==='function'&&Travel.sticks;
 const PREFERENCES=['mute','buzz','jetBuzz','quality','sensitivity'];
+if(STICK_MODES)PREFERENCES.push('stickFeel');
 function defaults(){
-  return {unlockAll:false,mute:false,buzz:true,jetBuzz:true,sensitivity:1,classic:LEVELS.map(()=>false),quality:'auto',last:1,open:1,
+  return {...(STICK_MODES?{stickFeel:1}:{}),unlockAll:false,mute:false,buzz:true,jetBuzz:true,sensitivity:1,classic:LEVELS.map(()=>false),quality:'auto',last:1,open:1,
     records:LEVELS.map(()=>0),seen:false,moved:false,looked:false,checkpoints:{}};
 }
 function loadSave(){
@@ -5486,6 +5589,7 @@ function loadSave(){
       base.looked=!!p.looked;
       if([.65,1,1.42].includes(p.sensitivity))base.sensitivity=p.sensitivity;
     }
+    if(STICK_MODES&&Number.isInteger(p.stickFeel)&&STICK_MODES[p.stickFeel])base.stickFeel=p.stickFeel;
     base.classic=records.map((v,i)=>!!v&&(!current||!!p.classic?.[i]));
     if(['auto','battery','ultra'].includes(p.quality))base.quality=p.quality;
     if(Number.isInteger(p.last)&&LEVELS[p.last-1])base.last=dest(p.last);
@@ -5743,7 +5847,7 @@ class Game {
       }
       return [id,await this.handModels.get(id)];
     }));
-    const [g,meshes]=await Promise.all([this.s.open(n),handMeshes,shared]);
+    const [g,meshes]=await Promise.all([this.s.open(n,Travel.pace),handMeshes,shared]);
     if(!g||token!==this.pending)return false;
     this.g=g;this.lastPart=-1;
     this.s.effects.hand.setModels(meshes);
@@ -5799,7 +5903,7 @@ class Game {
     g.pressureMs=d.pressureMs;
     if(workPhase(g)){
       const w=g.work;
-      w.mask.set(d.mask);w.trail.set(d.trail);w.amount=d.amount;w.turns=d.turns;w.rev++;
+      w.mask.set(d.mask);w.residue?.set(d.residue);w.trail.set(d.trail);w.amount=d.amount;w.turns=d.turns;w.rev++;
       g.coverage=panelProgress(g);this.shop.resetContact();
     }else{
       g.parts=d.parts;g.field.set(d.field);
@@ -6309,7 +6413,7 @@ class Interface{
       game.audio.click();
       const {cmd,lvl}=b.dataset;
       if(lvl){game.play(+lvl,false).catch(e=>game.fail(e));return;}
-      this.command(cmd);
+      this.command(cmd,b);
     });
   }
   command(cmd){
@@ -6610,7 +6714,8 @@ class Interface{
     const feedback=(label,cmd)=>row(label,cmd,a.haptics.supported?
       (s[cmd]?(cmd==='jetBuzz'?'Мягкая':'Вкл.'):'Выкл.'):'Недоступна',!a.haptics.supported);
     this.dialog('settings','Настройки','<div class="preferences"><div class="settings">'+row('Графика','quality',({auto:'Авто',ultra:'Высокая',battery:'Экономия'})[s.quality])+
-      row(a.travel.orbit?'Поворот камеры':'Чувствительность','sensitivity',s.sensitivity===1?'Средняя':s.sensitivity<1?'Низкая':'Высокая')+row('Звук','mute',s.mute?'Выключен':'Включён')+
+      (this.stickSettings?.()||'')+
+      row(a.travel.orbit?'Скорость обзора':'Чувствительность','sensitivity',s.sensitivity===1?'Средняя':s.sensitivity<1?'Низкая':'Высокая')+row('Звук','mute',s.mute?'Выключен':'Включён')+
       feedback('Вибрация струи','jetBuzz')+feedback('Вибрация событий','buzz')+
       '</div><div class="prefsActions"><p>'+(a.haptics.supported?'«Авто» подбирает разрешение. «Экономия» ограничивает игру до 30 кадров/с.':'Браузер не поддерживает вибрацию. Настройки звука и графики доступны.')+'</p>'+
       '<button class="ghost action" data-cmd="photo">'+icon('camera')+'Скрыть интерфейс</button>'+
@@ -6698,12 +6803,12 @@ class PortraitHUD extends Interface{
       this.approach.hidden=false;return;
     }
     const p=a.pin.clone().project(a.s.cam);
-    const k=stickOffset(p,a.s.cam.aspect);
+    const k=stickOffset(p,a.s.cam.aspect,a.save.stickFeel);
     this.approach.hidden=true;
     this.pin.hidden=false;
     this.pin.style.left=(p.x+1)*50+'%';this.pin.style.top=(1-p.y)*50+'%';
     // Echo a small gold dot on the stick so the thumb can line up with a tiny miss.
-    const gain=ORBIT.throw*100/Math.max(1,Math.hypot(k.x,k.y));
+    const gain=ORBIT.sticks[a.save.stickFeel].reach*100;
     this.target.style.left=50+k.x*gain+'%';this.target.style.top=50+k.y*gain+'%';
     this.target.hidden=false;
   }
@@ -6738,10 +6843,26 @@ class PortraitHUD extends Interface{
       this.message('«Поиск» покажет пропущенное место',2380,'find');a.inspectOnce=true;a.lastGuide=t;
     }
   }
+  stickSettings(){
+    const choices=ORBIT.sticks.map((mode,i)=>
+      '<button data-cmd="stickFeel" data-feel="'+i+'" aria-pressed="'+(i===this.a.save.stickFeel)+'">'+mode.name+'</button>').join('');
+    return '<div class="stickSettings"><span id="stickLabel">Чувствительность джойстика</span>'+
+      '<div role="group" aria-labelledby="stickLabel">'+choices+'</div></div>';
+  }
+  command(cmd,button){
+    if(cmd!=='stickFeel')return super.command(cmd);
+    const i=Number(button.dataset.feel);
+    if(!ORBIT.sticks[i])return;
+    this.a.save.stickFeel=i;
+    persist(this.a.save);
+    for(const choice of this.card.querySelectorAll('[data-feel]')){
+      choice.setAttribute('aria-pressed',String(choice===button));
+    }
+  }
   help(){
     this.instructions([
       ['orbit','Осмотр','Проведи по машине для поворота. Короткий тап поворачивает её на четверть оборота.'],
-      ['fan','Мойка','Нажми на джойстик, веди его в сторону нужной детали и отпусти для остановки. Можно одновременно поворачивать машину.'],
+      ['fan','Мойка','Нажми на джойстик, веди его в сторону нужной детали и отпусти для остановки. Чувствительность меняется в настройках.'],
       ['sponge','Губка','Води джойстиком туда-сюда. После губки включится смыв.'],
       ['zoom','Крупный план','Разведи два пальца или нажми «Ближе». Для крыши потяни машину вниз или нажми «Сверху».'],
       ['find','Пропуски','Нажми «Поиск». Чтобы увидеть скрытый участок, нажми «Повернуть».'],
@@ -6811,7 +6932,7 @@ class Controls{
     this.ray.style.transform='rotate('+Math.atan2(dy,dx)+'rad) scaleX('+Math.min(1,length).toFixed(3)+')';
   }
   place(dx,dy){
-    const a=this.a,p=stickPoint(dx,dy,a.s.w/a.s.h);
+    const a=this.a,p=stickPoint(dx,dy,a.s.w/a.s.h,a.save.stickFeel);
     this.setKnob(dx,dy);
     if(this.handoff)return;
     if(a.active){
@@ -6825,18 +6946,37 @@ class Controls{
     e.preventDefault();capture(this.pad,e.pointerId);
     const a=this.a;
     this.keyboard=null;this.spring=null;this.handoff=0;
+    // Only an explicit press on the requested search dot uses its exact ray.
+    // Sub-pixel CSS rounding alone can put a thin edge behind the bodywork.
+    // Store screen coordinates once, never follow the car or steer the view.
+    let mark=null;
+    if(a.pin&&!a.ui.target.hidden){
+      const r=a.ui.target.getBoundingClientRect();
+      if(Math.hypot(e.clientX-r.left-r.width*.5,e.clientY-r.top-r.height*.5)<=r.width*.5){
+        const off=stickOffset(a.pin.clone().project(a.s.cam),a.s.cam.aspect,a.save.stickFeel);
+        mark={x:e.clientX,y:e.clientY,off};
+      }
+    }
     a.bot=false;a.travel.manual();a.cancelScan();
-    this.joy={id:e.pointerId,x:0,y:0};
+    this.joy={id:e.pointerId,x:0,y:0,mark};
     this.pad.classList.add('pressed');
     this.moveStick(e);
   }
   moveStick(e){
     const j=this.joy;
     if(!j||e.pointerId!==j.id||!this.washing)return;
-    const rect=this.pad.getBoundingClientRect(),R=rect.width*ORBIT.throw;
+    const rect=this.pad.getBoundingClientRect();
+    // Stick positions and the search dot share the pad's inner box.
+    const R=(rect.width-2*this.pad.clientLeft)*ORBIT.sticks[this.a.save.stickFeel].reach;
     if(R<1)return;
-    j.x=clamp((e.clientX-rect.left-rect.width*.5)/R,-1,1);
-    j.y=clamp((e.clientY-rect.top-rect.height*.5)/R,-1,1);
+    let x=(e.clientX-rect.left-rect.width*.5)/R,y=(e.clientY-rect.top-rect.height*.5)/R;
+    if(j.mark){
+      const m=j.mark;
+      const t=smooth(clamp((Math.hypot(e.clientX-m.x,e.clientY-m.y)-1.5)/9));
+      x=mixAt(m.off.x,x,t);y=mixAt(m.off.y,y,t);
+      if(t===1)j.mark=null;
+    }
+    j.x=clamp(x,-1,1);j.y=clamp(y,-1,1);
     this.place(j.x,j.y);
   }
   endStick(e,cancel){
