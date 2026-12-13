@@ -178,32 +178,29 @@ body{height:100svh;height:100dvh;background:radial-gradient(ellipse at 50% 35%,#
 #world{display:block;touch-action:none;cursor:grab}
 #world.held,.work #world{cursor:grabbing}
 #frame:before,#frame:after{content:'';position:absolute;pointer-events:none;z-index:1;left:0;right:0}
-#frame:before{top:0;height:30%;background:linear-gradient(180deg,#001324c9,#0c253a42 42%,transparent)}
+#frame:before{top:0;height:17%;background:linear-gradient(180deg,#00132494,#0c253a32 42%,transparent)}
 #frame:after{bottom:0;height:31%;background:linear-gradient(0deg,#00101cc9,#041a2d4d 52%,transparent)}
 #frame[data-screen=photo]:before,#frame[data-screen=photo]:after{display:none}
 #frame:not([data-screen=game]) :is(header,footer,#center,#guide,#pin,#approach,#detail,#bench,#benchTools,#gesture,#curtain){display:none}
 #frame:not([data-screen=load]) #load{display:none}
-#hud,footer,#center,#detail,#toast,#guide,#bench,#benchTools,#gesture,#pin,#curtain,#debug,#approach{
+#hud,footer,#center,#detail,#toast,#guide,#benchTools,#gesture,#pin,#curtain,#debug,#approach{
   position:absolute;pointer-events:none;z-index:2}
+/* One row of tools and progress. Only the menu consumes touches. */
 #hud{top:var(--top);left:var(--left);right:var(--right);display:grid;
-  grid-template-columns:1fr auto;align-items:center;gap:clamp(8px,1.55cqh,14px) 7px}
-#brand{filter:drop-shadow(0 1px 5px #06182685)}
-.wordmark{font-size:clamp(27px,min(8.7cqw,4.59cqh),39px)}
-.place{margin:7px 0 0 0;font-size:clamp(9px,2.77cqw,12px);letter-spacing:.046em;text-shadow:0 1px 4px #000}
-.place svg{width:12px;height:12px}
-#tools{display:flex;align-items:center;gap:7px;pointer-events:auto}
+  grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:clamp(7px,2.4cqw,13px)}
+#pause{pointer-events:auto}
 .circle,.aux,.ghost,.meter{border:1px solid #e8fdff40;background:var(--glass);box-shadow:var(--float)}
 .circle{width:clamp(44px,11cqw,48px);aspect-ratio:1;min-height:44px;border-radius:50%}
 .circle svg{width:51%;height:51%}
-.meter{display:flex;grid-row:2;grid-column:1/-1;align-items:center;justify-content:space-between;
-  padding:5px 0 5px 4px;border-radius:20px;
-  background:linear-gradient(145deg,#13344bf5,#051626ee)}
+.meter{display:flex;align-items:center;min-width:0;padding:4px 0 4px 4px;border-radius:18px;
+  background:linear-gradient(145deg,#13344bf0,#051626e5)}
 .steps{display:flex;flex:1;min-width:0;align-items:stretch}
 .step{
-  font:900 clamp(10px,2.95cqw,13px)/1.04 NS;flex:1;display:grid;justify-items:center;gap:3px;
-  align-content:center;min-width:0;color:#d3dfe9;border-radius:14px;padding:4px 0 5px}
-/* WebKit needs explicit dimensions for the nested <use>. */
-.step span{--size:clamp(23px,min(7.7cqw,3.8cqh),34px);width:var(--size);height:var(--size);position:relative}
+  font-size:0;flex:1;display:grid;justify-items:center;gap:0;align-content:center;
+  min-width:0;border-radius:13px;padding:3px 0 4px}
+/* Keep the accessible names. The current tool name also sits on the stick. */
+.step span{--size:clamp(23px,min(7.2cqw,3.55cqh),32px);
+  width:var(--size);height:var(--size);position:relative}
 .step span>svg{width:100%;height:100%;filter:drop-shadow(0 1px 2px #021019a6)}
 .step em,.toolWell em{position:absolute;display:grid;place-items:center;bottom:-3%;right:-17%;
   width:51%;height:51%;border-radius:50%;background:var(--good);box-shadow:0 0 0 1.5px #0e2e3e}
@@ -211,7 +208,7 @@ body{height:100svh;height:100dvh;background:radial-gradient(ellipse at 50% 35%,#
 .step:not(.active) span>svg{opacity:.82}
 .step.done span>svg{opacity:.7}
 .step>i,#benchMeter,#partMeter{background:#d6f4ff30;border-radius:9px;overflow:hidden;display:block}
-.step>i{height:4px;width:83%;margin-top:2px}
+.step>i{height:4px;width:79%;margin-top:4px}
 .step>i b,#benchMeter i,#partMeter i{display:block;height:100%;background:var(--a);border-radius:8px;
   transform-origin:left;transform:scaleX(0);transition:transform .086s linear}
 .step.active{
@@ -220,11 +217,10 @@ body{height:100svh;height:100dvh;background:radial-gradient(ellipse at 50% 35%,#
   box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--a) 35%,transparent)}
 .step.active span{filter:drop-shadow(0 0 5px color-mix(in srgb,var(--a) 32%,transparent))}
 .step.done{color:var(--good)}.step.done i b{background:var(--good)}
-.meter strong{width:18.9%;margin-left:.9%;text-align:center;font:700 clamp(21px,6.6cqw,32px)/1.2 OS;
-  letter-spacing:-.043em;font-variant-numeric:tabular-nums;border-left:1px solid #c0e0ed34;line-height:1.13}
-#overall{display:block;color:#c0d7e5;font:900 clamp(9px,2.54cqw,12px)/1 NS;
-  letter-spacing:.058em;text-transform:uppercase;margin-bottom:3px}
-.work #overall{font-size:clamp(8px,2.36cqw,11px);margin-bottom:2px}
+.meter strong{width:21%;text-align:center;font:700 clamp(19px,5.9cqw,27px)/1.08 OS;
+  letter-spacing:-.043em;font-variant-numeric:tabular-nums;border-left:1px solid #c0e0ed34}
+#overall{display:block;color:#c0d7e5;font:900 clamp(9px,2.36cqw,11px)/1 NS;
+  letter-spacing:.058em;text-transform:uppercase;margin-bottom:2px}
 .meter small{font-size:.548em;color:#dffaff;margin-left:1px}
 #center{z-index:1}
 #aim{width:24px;aspect-ratio:1;position:absolute;transform:translate(-50%,-50%);border-radius:50%;
@@ -239,7 +235,7 @@ body{height:100svh;height:100dvh;background:radial-gradient(ellipse at 50% 35%,#
   color:var(--light);align-items:center;justify-content:center;line-height:1.13;
   background:#061b2ce6;box-shadow:var(--float);border:1px solid #cbeeff35;
   padding:8px 13px;border-radius:24px;text-align:center;font-size:clamp(12px,3.54cqw,16px)}
-#toast,#detail{top:var(--status,19.5%);animation:notify .21s ease-out}
+#toast,#detail{top:var(--status,10%);animation:notify .21s ease-out}
 #toast{z-index:3}
 #detail{padding:7px 14px;gap:11px;font-size:clamp(12px,3.3cqw,15px)}
 #partMeter{height:5px;width:min(22cqw,88px)}
@@ -266,6 +262,9 @@ footer button{pointer-events:auto;touch-action:none}
   background:linear-gradient(140deg,#1c3e53ed,#041421ef);font:950 clamp(10px,2.95cqw,13px)/1 NS;
   border-color:#ddf8ff65;box-shadow:var(--float),0 0 0 3px #0514234d}
 .aux svg{width:40%;height:40%;stroke-width:2.32}
+/* Search stays under the right thumb when the optional turbo button appears. */
+.rail.right{display:grid;grid-template-rows:repeat(2,1fr);justify-items:center;align-content:center;align-self:center}
+#scan{grid-row:2}
 #scan svg{color:var(--gold)}
 .aux.active{background:var(--gold);color:var(--ink);border-color:#fff1b7}
 .aux.active svg,#scan.active svg{color:inherit}
@@ -304,23 +303,16 @@ footer button{pointer-events:auto;touch-action:none}
 /* Workshop, comparison and the last-frame gallery. */
 .work :is(footer,#guide,#pin,#approach,#detail,#center){display:none}
 #frame.sponge #aim.on{opacity:0}
-#frame.work #brand{display:none}
 #frame[data-screen=photo] #hud{display:none}
-#frame.work[data-screen=game] #hud{display:flex;justify-content:flex-end;align-items:center}
-#frame.work #tools{height:44px}
-#frame.work #tools #full{display:none}
-#frame.work .meter{flex:1;min-width:0;padding:4px 2px;border-radius:16px}
-#frame.work .meter strong{width:24%;font-size:clamp(17px,5.25cqw,26px)}
-#frame.work .step{font-size:0;gap:0;padding:3px 0;border-radius:10px}
-#frame.work .step>i{margin-top:4px;height:3px}
-#frame.work .step span{--size:clamp(19px,5.64cqw,25px)}
-#frame.work .step em{width:59%;height:59%;right:-22%}
-#bench{--benchTop:calc(var(--top) + clamp(63px,8cqh,91px));inset:var(--benchTop) 5% auto;
-  text-align:center;max-width:90%;width:max-content;margin:auto;min-width:70%;
-  border-radius:21px;padding:13px 18px 10px;background:var(--glass);box-shadow:var(--float);border:1px solid var(--edge)}
-#benchName{font:1000 clamp(10px,2.89cqw,13px)/1.2 NS;letter-spacing:.1em;
+/* In the workshop the lower tool strip already lists the steps. Use the
+   same header slot for the current instruction and its own progress bar. */
+.work .steps{display:none}
+.work .meter{padding:0}
+.work #pause{align-self:start;margin-top:3px}
+#bench{flex:1;min-width:0;padding:9px 3.35cqw 7px;text-align:left}
+#benchName{font:1000 clamp(9px,2.7cqw,13px)/1.13 NS;letter-spacing:.063em;
   text-transform:uppercase;color:var(--a)}
-#benchTask{font:1000 clamp(18px,5.24cqw,24px)/1.16 NS;letter-spacing:-.02em;margin:5px 0}
+#benchTask{font:1000 clamp(14px,4.62cqw,22px)/1.12 NS;letter-spacing:-.02em;margin:4px 0}
 .benchProgress{display:flex;align-items:center;gap:9px}
 #benchMeter{height:6px;flex:1}
 #benchPercent{font:900 clamp(12px,3.5cqw,16px)/1.1 NS;min-width:2.55em;letter-spacing:-.03em;
@@ -329,9 +321,10 @@ footer button{pointer-events:auto;touch-action:none}
   color:var(--light);background:#071d2de6;border:1px solid var(--edge);border-radius:24px;
   padding:7px 14px;white-space:nowrap;transition:opacity .2s;
   font:900 clamp(11px,3.54cqw,15px)/1.21 NS}
-#bench.hintBelow #benchHint{top:calc(68cqh - var(--benchTop))}
+#bench.hintBelow #benchHint{top:calc(68cqh - var(--top))}
+#frame:has(#toast:not([hidden])) #benchHint{visibility:hidden}
 #benchHint.fade{opacity:0}
-#frame:not(.work) #benchTools,#bench[hidden]+#benchTools{display:none}
+#frame:not(.work) #benchTools,#hud:has(#bench[hidden])~#benchTools{display:none}
 #benchTools{
   left:var(--left);right:var(--right);bottom:calc(var(--bottom) + 1.5cqh);margin:auto;
   display:flex;align-items:center;justify-content:center;gap:.8cqw;
@@ -386,18 +379,16 @@ footer button{pointer-events:auto;touch-action:none}
 
 @container(max-height:680px){
  #hud{top:max(8px,env(safe-area-inset-top,0px));gap:7px}
- .place{margin-top:5px}
  .meter{border-radius:15px;padding-block:3px}
  .step{padding:2px 0 4px;border-radius:11px}
  .step span{--size:clamp(21px,3.82cqh,25px)}
  #guide{bottom:calc(var(--bottom) + var(--pad) + 35px);font-size:12px;padding:6px 12px}
  #toast,#detail{font-size:12px;padding:5px 11px}
  #approach{bottom:calc(var(--bottom) + var(--pad) + 32px);min-height:44px}
- #bench{padding:8px 14px;--benchTop:calc(var(--top) + 54px)}
+ #bench{padding:7px 3cqw 5px}
  #benchTools{border-radius:20px;padding-block:9px;bottom:var(--bottom)}
  .benchStep{gap:5px}
- #benchName{font-size:10px}
- #benchTask{font-size:17px;margin:4px 0 7px}
+ #benchTask{margin:3px 0}
  #stick{width:48%}
  footer{bottom:calc(var(--bottom) + 22px)}
  #coach{top:calc(100% + 5px)}
@@ -405,19 +396,17 @@ footer button{pointer-events:auto;touch-action:none}
  .aux{width:max(45px,var(--control));height:max(45px,var(--control))}
 }
 @container(max-height:565px){
- #bench{padding:7px 14px;--benchTop:calc(var(--top) + 49px)}
+ #bench{padding:6px 2.5cqw 4px}
  #benchName{font-size:9px}
- #benchTask{font-size:16px;margin:3px 0}
+ #benchTask{font-size:min(4.62cqw,16px)}
  #benchHint{padding:5px 10px;font-size:12px}
  #benchPercent{font-size:11px}
  #benchMeter{height:5px}
 }
 @container(max-height:480px){
  #overall{display:none}
- .step{font-size:0;gap:0}.step>i{margin-top:4px}.meter{padding:3px}
+ .meter{padding:3px}
  .meter strong{font-size:19px}
- #brand .wordmark{font-size:23px}
- #brand .place{margin-top:4px}
  #guide{font-size:10px;padding:4px 9px}
  #guide svg{height:16px}
  #toast,#detail{top:61%}
@@ -431,7 +420,7 @@ footer button{pointer-events:auto;touch-action:none}
  #win .score{flex-direction:row;gap:6px}
  #win .bottom{gap:4px}#win .ghost{min-height:44px}
 }
-@media (max-width:365px),(max-height:520px){#full{display:none}}
+@container(max-width:295px){.pauseSheet .heading{gap:4px}.pauseSheet h2{padding:0}}
 @media(prefers-reduced-motion:reduce){
  *,*:before,*:after{animation:none!important;transition:none!important}
 }
@@ -480,6 +469,7 @@ footer button{pointer-events:auto;touch-action:none}
 .card .ghost:not(:disabled):active,.card .link:active,.card .circle:active{background-color:#b2f6ff1a}
 .card .mapOption:not(:disabled):active{transform:scale(.969)}
 /* One current job. Keep the vehicle legible even with the longest work order. */
+.pauseSheet .screenNote{flex:none;padding:0 var(--space) var(--gap);font-size:clamp(12px,3.54cqw,15px);color:var(--gold)}
 .pauseSheet h2{padding-left:4px;font-size:clamp(28px,8cqw,37px)}
 .jobHero{
   display:flex;flex-direction:column;justify-content:space-between;position:relative;isolation:isolate;
@@ -753,16 +743,15 @@ footer button{pointer-events:auto;touch-action:none}
 <symbol id="i-prev" viewBox="0 0 24 24"><path d="M20 12H4m8-8-8 8 8 8" stroke-width="2.6"/></symbol>
 <symbol id="i-unlock" viewBox="0 0 24 24"><path d="M7 10V7a5 5 0 0 1 9.9-1m-5 9v2"/><rect x="4" y="10" width="16" height="12" rx="3"/></symbol>
 <symbol id="i-vibrate" viewBox="0 0 24 24"><rect x="7.5" y="4" width="9" height="16" rx="2.3"/><path d="M4 8v8M20 8v8M1 10v4m22-4v4"/></symbol>
+<symbol id="i-restore" viewBox="0 0 24 24">
+  <path d="M3 9h6V3m6 0v6h6M3 15h6v6m12-6h-6v6"/>
+</symbol>
 </svg>
 <main id="frame" data-screen="load">
   <div id="game">
     <canvas id="world" aria-label="Проведи по машине, чтобы осмотреть её. Короткое нажатие поворачивает на четверть оборота. Для мойки используй джойстик внизу."></canvas>
   </div>
   <header id="hud">
-    <div id="brand">
-      <div class="wordmark"><span class="speed"></span>Say<b>Shine</b><i></i></div>
-      <div class="place"><svg><use href="#i-loc"/></svg><span id="place">Бухта Коа</span><em></em><span id="sequence"></span></div>
-    </div>
     <div class="meter">
       <div class="steps" role="list" aria-label="Этапы заказа">
         <div role="listitem" class="step"><span></span>Вода<i><b></b></i></div>
@@ -771,35 +760,33 @@ footer button{pointer-events:auto;touch-action:none}
         <div role="listitem" class="step"><span></span>Смыв<i><b></b></i></div>
         <div role="listitem" class="step" id="fixStep"><span></span>Ремонт<i><b></b></i></div>
       </div>
+      <section id="bench" hidden>
+        <div id="benchName"></div>
+        <div id="benchTask" role="status"></div>
+        <div class="benchProgress">
+          <div id="benchMeter"><i></i></div><b id="benchPercent">0%</b>
+        </div>
+        <div id="benchHint" role="status" hidden></div>
+      </section>
       <strong><span id="overall">Заказ</span><span id="percent">0</span><small>%</small></strong>
     </div>
-    <div id="tools">
-      <button id="full" class="circle" aria-label="Во весь экран" hidden><svg><use href="#i-wide"/></svg></button>
-      <button id="sound" class="circle" aria-label="Выключить звук"><svg><use href="#i-sound"/></svg></button>
-      <button id="pause" class="circle" aria-label="Пауза и уровни"><svg><use href="#i-pause"/></svg></button>
-    </div>
+    <button id="pause" class="circle" aria-label="Меню, пауза и настройки" aria-haspopup="dialog"><svg><use href="#i-gear"/></svg></button>
   </header>
   <div id="detail" hidden><span id="part"></span><span id="partMeter"><i></i></span></div>
   <div id="center" aria-hidden="true"><div id="aim"><i></i><b></b></div></div>
   <div id="pin" hidden></div>
   <button id="approach" class="ghost" hidden><svg><use href="#i-orbit"/></svg>Повернуть</button>
-  <section id="bench" hidden>
-    <div id="benchName"></div>
-    <div id="benchTask" role="status"></div>
-    <div class="benchProgress">
-      <div id="benchMeter"><i></i></div><b id="benchPercent">0%</b>
-    </div>
-    <div id="benchHint" role="status" hidden></div>
-  </section>
   <div id="benchTools" role="list" aria-label="Этапы ремонта"></div>
   <div id="gesture" hidden><svg><use href="#i-hand"/></svg></div>
   <div id="curtain" aria-hidden="true" hidden></div>
   <div id="toast" role="status" hidden></div>
   <div id="guide" hidden></div>
   <footer>
-    <div class="rail left">
-      <button id="turbo" class="aux" hidden aria-pressed="false"><svg><use href="#i-power"/></svg><span>Турбо</span></button>
-      <button id="scan" class="aux" aria-label="Найти пропущенное место"><svg><use href="#i-find"/></svg><span>Поиск</span></button>
+    <div class="rail left" role="group" aria-label="Обзор">
+      <button id="scale" class="aux" aria-label="Приблизить" aria-pressed="false"><svg><use href="#i-zoom"/></svg><span>Ближе</span></button>
+      <button id="lift" class="aux" aria-label="Вид сверху" aria-pressed="false">
+        <svg viewBox="0 0 28 28"><path d="m3.3 18.5 10.7-5 10.7 5-10.7 5zM14 13V3m-4.5 4.5L14 3l4.5 4.5M4 13l4-2m16 2-4-2"/></svg><span>Сверху</span>
+      </button>
     </div>
     <button id="trigger" class="washPad" type="button" aria-pressed="false" aria-label="Джойстик мойки. Удерживай и веди, чтобы направлять струю">
       <svg class="compass" aria-hidden="true" viewBox="0 0 160 160">
@@ -811,11 +798,9 @@ footer button{pointer-events:auto;touch-action:none}
       <i id="target" hidden></i>
       <span id="stick"><span id="powerIcon"></span><span id="powerText">Вода</span></span>
     </button>
-    <div class="rail right">
-      <button id="scale" class="aux" aria-label="Приблизить" aria-pressed="false"><svg><use href="#i-zoom"/></svg><span>Ближе</span></button>
-      <button id="lift" class="aux" aria-label="Вид сверху" aria-pressed="false">
-        <svg viewBox="0 0 28 28"><path d="m3.3 18.5 10.7-5 10.7 5-10.7 5zM14 13V3m-4.5 4.5L14 3l4.5 4.5M4 13l4-2m16 2-4-2"/></svg><span>Сверху</span>
-      </button>
+    <div class="rail right" role="group" aria-label="Мойка">
+      <button id="turbo" class="aux" hidden aria-pressed="false"><svg><use href="#i-power"/></svg><span>Турбо</span></button>
+      <button id="scan" class="aux" aria-label="Найти пропущенное место"><svg><use href="#i-find"/></svg><span>Поиск</span></button>
     </div>
     <div id="coach" aria-hidden="true"></div>
   </footer>
@@ -2800,8 +2785,9 @@ function asUniforms(values){
 const materials=(uniforms,vs,fs,options={})=>new T.ShaderMaterial({uniforms,vertexShader:vs,fragmentShader:fs,...options});
 const reduceMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 // Small set of support points of the mesh hull, used for exact, stable framing at every heading.
-function hull(geometry){
+function hull(geometry,indices){
   const pos=geometry.attributes.position.array,surf=geometry.attributes.aFinish.array;
+  if(indices)return indices.map(i=>V3().fromArray(pos,3*i));
   const points=new Set();
   for(let i=0;i<144;i++){
     const y=1-(i+.5)/72,r=Math.sqrt(1-y*y),x=r*Math.cos(i*2.399963),z=r*Math.sin(i*2.399963);
@@ -2874,7 +2860,7 @@ class Stage {
         l.back?texture(l.back+'.webp','sky'):null,binary(location+'.glb'),texture(location+'-shade.webp','shadow')]);
       if(this.seq!==key){sky.dispose();shadow.dispose();back?.dispose();bayShade.dispose();return;}
       const geo=geometry(asset);
-      payload={n,geo,wind:windMap(l),reflection:reflectionMesh(geo,l.pad||1),sky,shadow,back,skin:readSkin(skin),hull:hull(geo),props:geometry(props),bayShade};
+      payload={n,geo,wind:windMap(l),reflection:reflectionMesh(geo,l.pad||1),sky,shadow,back,skin:readSkin(skin),hull:hull(geo,this.optics?.frames?.[n-1]),props:geometry(props),bayShade};
       if(this.cached){
         this.cached.geo.dispose();this.cached.wind.dispose();this.cached.sky.dispose();this.cached.shadow.dispose();this.cached.back?.dispose();
         this.cached.reflection.dispose();this.cached.props.dispose();this.cached.bayShade.dispose();
@@ -3234,20 +3220,20 @@ class Jet {
   constructor(stage,scene){
     const U=stage.U;
     const g=new T.BufferGeometry(),verts=[],idx=[];
-    const rows=stage.optics?51:27;
-    for(let k=0;k<3;k++){
+    this.profile=stage.optics?.jet?new stage.optics.jet(stage):null;
+    const {rows=27,layers=3,vertex=JET_VS,fragment=JET_FS,uniforms={}}=this.profile||{};
+    for(let k=0;k<layers;k++){
       for(let j=0;j<=rows;j++){
         const i=verts.length/3;
-        // The near end of a long-looking jet occupies most of the projected line.
-        const along=stage.optics?(j/rows)**1.72:j/rows;
+        const along=j/rows;
         verts.push(-1,along,k,1,along,k);
         if(j)idx.push(i-2,i-1,i,i,i-1,i+1);
       }
     }
     g.setAttribute('position',new T.Float32BufferAttribute(verts,3));g.setIndex(idx);
     this.u={...asUniforms({startP:V3(),endP:V3(),across:V3(),upDir:V3(),edgeX:0,edgeY:0,life:0,force:0,head:0,rise:0,rigid:stage.optics?1:0}),
-      uTime:U.uTime,uCold:U.uCold,uDock:U.uDock};
-    const m=materials(this.u,JET_VS,JET_FS,{side:T.DoubleSide,transparent:true,depthWrite:false,forceSinglePass:true});
+      uTime:U.uTime,uCold:U.uCold,uDock:U.uDock,...uniforms};
+    const m=materials(this.u,vertex,fragment,{side:T.DoubleSide,transparent:true,depthWrite:false,forceSinglePass:true});
     this.object=new T.Mesh(g,m);this.object.renderOrder=2;
     this.object.frustumCulled=false;scene.add(this.object);
     this.stage=stage;
@@ -3268,6 +3254,7 @@ class Jet {
     u.edgeY.value=s.g.heads[head].y*width*(head===1?.55:.86);
     u.force.value=tool.power;
     u.life.value=clamp((t-tool.downAt)/(head===2?93:head===0?54:39),.06,1);
+    this.profile?.sync(u,tool,t);
   }
 }
 
@@ -3421,6 +3408,7 @@ class Droplets {
         this.add(kind,now,pos,vel,(.009+r()*(kind===2?.046:.056))*scale,.118+r()*.41);
       }
     }
+    if(mist)s.effects.jet.profile?.splash(this,hit,tool,t,elapsed);
   }
   flush(t){
     this.u.focal.value=this.s.canvas.height*this.s.cam.zoom/(2*this.s.tan);
@@ -5167,7 +5155,7 @@ class WashAudio {
     }
     this.report(active?'pump-on':'pump-off');
   }
-  contact(t,hit,dirt,pan){
+  contact(t,hit,dirt,pan,swirl=0){
     const c=this.ctx;
     if(!c||!this.on||this.off||t-this.lastContact<86)return;
     this.lastContact=t;
@@ -5175,11 +5163,12 @@ class WashAudio {
     const glass=surface===3||surface===9,tyre=surface===2,foam=this.head===2;
     const distance=Math.max(.56,1.16/(1+.049*range));
     const cutoff=part<0?876:glass?3228:tyre?1031:dirt?2177:1743;
-    this.set(this.splash.filter.frequency,cutoff*(foam?.771:1),.053);
-    this.set(this.splash.gain.gain,(part<0?(ground?.201:.027):dirt?.326:.245)*distance,.04);
+    // A soft change of colour follows the rotating water, on the existing bus.
+    this.set(this.splash.filter.frequency,cutoff*(foam?.771:1)*(1+.083*swirl),.053);
+    this.set(this.splash.gain.gain,(part<0?(ground?.201:.027):dirt?.326:.245)*distance*(1+.049*swirl),.04);
     this.set(this.hollow.filter.frequency,glass?1308:tyre?223:ground?421:633,.037);
     this.set(this.hollow.gain.gain,part<0&&!ground?0:distance*(tyre?.117:glass?.089:.184),.059);
-    if(this.pan)this.set(this.pan.pan,clamp(pan,-1,1)*.774,.053);
+    if(this.pan)this.set(this.pan.pan,clamp(pan+swirl*.063,-1,1)*.774,.053);
     const r=this.soundRng;
     if(foam&&(part>=0||ground)){
       this.burst(1360+r()*1820,.052+distance*.062,.141);
@@ -5367,6 +5356,165 @@ class Haptics{
 }
 
 </script>
+<script>window.JET_FRAMES=[[1441,1448,7194,7195,7199,7200,7201,7205,7206,7207,7211,7212,7213,7295,7296,7297,7383,7389,7395,7407,8839,8846,15207,15208,15212,15213,15214,15218,15219,15220,15225,15226,15302,15303,15304,15371,15377,15400,20163,20165,20167,20168,20235,20237,20238,20240,20920,22506,22507,22509,22510,22581,22582,22584,27877,27882,27883,27912,27918,27919,28047,28048,28049,28051,28052,28053,28054,28055,28056,28058,28059,28091,28092,28097,28098,28127,28128,28133,28134,28148,28154,28160,28166,28172,28178,28252,28253,28256,28257,28258,28259,28262,28263,28264,28376,28592,28685,28686,28691,28692,28698,28704,28740,28741,29030,29246,29335,29336,29341,29342,29347,29353,29424,29425,29986,29987,30022,30146,30152,30153,30154,30155,30156,30157,30158,30159,30160,30161,30162,30163,30195,30196,30201,30202,30231,30232,30237,30238,30251,30252,30258,30264,30270,30276,30281,30282,30356,30357,30360,30361,30362,30363,30366,30367,30368,30373,30480,30696,30789,30790,30795,30796,30802,30808,31134,31350,31439,31445,31451,31457,33078,33079,33279,34445,35768,35788,35792,35812,37454,37455,37456,37655,37656,38821,38822,40190,40194,40214,40218,40238,41833,41834,42033,42034,43199,44545,44549,44569,44573,46212,46213,46412,46413,47578,48951,48971,48975,48995,49565,49566,49567,49568,49592,49593,49594,49595,49596,49597,49598,49599,49611,49612,49613,49614,49615,49616,49617,49685,49686,49687,49688,49690,49707,49708,50239,50245,50246,50252,50259,50260,50266,50280,50288,50294,50301,50309,50315,50316,50322,50329,50330,50336,50337,50343,50344,50351,50518,50519,50525,50526,50532,50533,50539,50540,50546,50547,50553,50554,50560,50561,50567,50568,50574,50575,50581,50589,50595,50603,50609,50616,50617,50623,50631,50644,50651,50652,50658,50659,50665,50666,50672,50673,50679,50680,50686,50687,50693,50694,50700,50701,50707,50708,50889,50901,52082,52094,52704,52705,52755,52756,54006,54007,54184,54189,54273,54274,54678,54743,54870,54968,54969,55018,55027,56457,56458,56541,56542,56544,56626,56628,56629,56712,56796,56884,57004,57005,57011,57019],[2084,2092,2100,2124,2132,2140,2260,2262,2263,2264,2267,2268,2269,4934,4961,5295,5296,5856,5877,5878,6219,6220,6313,6329,6384,6385,6386,6387,6388,6389,6390,6391,6392,6393,6394,6395,6396,6399,6588,6594,6595,6600,6601,6616,6617,6618,6619,9635,9636,9671,9672,9772,9773,9776,9777,9778,9779,9782,9783,9784,9785,9788,9789,9790,11315,11747,12855,12856,12859,12860,12861,12862,13647,13648,13738,14016,14017,14020,14021,14134,14135,14136,14137,14138,14139,14140,14143,14145,14146,14147,14480,14481,14872,14880,14881,17559,17560,17563,17566,17576,17580,18405,18406,18407,18417,18427,19625,22704,22775,22776,22799,22847,22848,22869,22919,22920,22943,23818,23819,24462,24468,24469,24553,24645,24651,24763,24803,26560,26632,26655,26703,26704,26775,26776,26847,26848,27961,27962,28600,28827,28863,28896,28998,29057,29061,30335,30424,30537,30538,30539,30544,30545,30638,30639,33552,33624,33695,33696,33720,33767,33768,33839,33840,34953,34954,35634,35640,35641,35719,35786,35792,35915,35951,37983,37984,38008,38055,38056,38127,38128,38200,38223,39099,39772,39947,39987,40029,40150,40196,41507,41709,41710,41711,41716,41717,41805],[3969,4612,5049,5057,5061,5069,5073,5097,5101,5963,5970,5977,6088,6093,6098,6103,6108,6113,6118,6123,6128,6133,6138,6143,6148,6175,6176,6177,6178,6179,10705,10745,12452,12453,12454,12464,12465,12466,12524,12525,12526,12527,12562,12563,12564,12586,12590,12591,12614,12615,13382,13386,13575,13579,18231,18684,18692,18700,18712,18736,19601,19602,19609,19616,19729,19734,19739,19744,19749,19754,19759,19764,19769,19774,19779,19784,19810,19811,19812,19815,19816,26091,26092,26093,26103,26104,26105,26155,26164,26165,26166,26201,26202,26203,26239,26243,26244,26263,26264,27027,27031,27220,27224,28331,28332,28338,28415,28416,30270,30271,34059,34060,34061,34062,34063,34064,34065,34066,34067,34068,37736,37737,37738,37742,37743,37744,37749,37879,37885,37950,37951,37994,38009,38013,38017,38021,38083,38094,38095,38107,38258,38259,38260,38264,38265,38266,38271,38370,38376,38452,38453,38492,38498,38502,38506,38510,38563,38575,38576,38587,38653,38695,38696,38737,40051,40055,40163,40164,40165,40166,40167,40168,40169,40170,40177,40216,40217,40218,40219,40220,40221,40222,40223],[3574,3598,3624,3644,3648,3668,3672,3692,3696,3722,4162,4186,4212,4256,4280,4310,6220,6244,6269,6290,6314,6338,6367,6780,6804,6808,6828,6832,6857,6878,6882,6902,6906,6926,6930,6955,6976,6980,7000,7004,7024,7028,7052,7053,7074,7098,7150,21872,21896,21920,21944,21966,21970,21990,21994,22014,22018,22042,22484,22508,22532,22578,22602,22630,24542,24566,24591,24612,24636,24660,24689,25102,25126,25130,25150,25154,25179,25200,25204,25224,25228,25248,25252,25277,25298,25322,25326,25346,25350,25370,25375,25396,25420,25468,36864,36865,36866,37170,38358,38359,38360,38499,38505,38629,40456,40457,40462,40463,41414,41415,41418,41419,41771,41814,41838,41857,42620,42621,42624,42625,42969,43012,43042,43069,43762,43763,43775,43781,43782,43910,43916,43917,43975,43976,43980,44019,44020,44042,44046,44047,44167,44274,44331,46284,46390,46491,46496,46734,46777,46830,46941,48046,48086,48264,48370,48544,48545,48557,48563,48564,48661,48667,48737,48738,48742,48778,48791,48794,48795,48811,48930,49021,49078,51046,51137,51214,51240,51496,51535,51686,52808,52844,53026,53117,55246,55283,55497,55498,55554,55593,55610,55611,56408,57542,57543,57544,57545,57546,57547,57548,57549,57550,57551,57552,57553,57554,57555,57556,57557,57558,57559,57597,57598,57599,57600,57601,57602,57603,57604,57605,57606,57607,57608,57609,57610,57611,57612,57613,57614,57739,57884,57885,57886,57887,57888,57889,57890,57895,57896,57897],[10661,10662,10663,10664,10675,10676,10677,10678,10689,10690,10691,10692,10703,10704,10705,10706,13534,13539,13544,13549,13554,13559,13564,13569,13574,13579,13584,16098,16099,16100,16144,16145,16146,16147,16148,16160,16161,16162,16163,16164,16165,16166,16450,16451,17691,17701,17702,17735,17736,17750,17751,17752,17753,17754,17755,17756,17768,17769,17770,18049,18050,20324,20352,21055,21174,21175,21186,21187,21188,21198,21199,21200,21201,21202,21218,21282,21453,21454,23632,23657,23728,23753,24359,24477,24478,24488,24489,24490,24499,24500,24501,24502,24510,24522,24586,24757,24758,25017,25895,25925,25926,25927,25928,26302,26303,26304,27471,27472,27502,27503,27504,27505,27880,27881,27882,29667,29699,29700,29701,30077,30078,32072,32103,32104,32105,32480,32481],[532,533,534,535,536,537,538,539,540,541,542,543,637,638,690,691,692,959,965,2771,2775,3010,3016,3022,3105,3106,3111,3112,3219,3220,3226,3319,3320,3321,3661,3668,3669,3670,3932,3938,5742,5746,5747,6016,6022,6028,6098,6099,6100,6105,6106,6226,6232,6314,6319,6320,6321,8413,8484,8485,8509,8533,8556,8557,8628,8629,8653,8700,8701,8773,11621,11693,11764,11765,11836,11837,11908,11909,11980,29371,29442,29443,29491,29514,29515,29586,33011,33082,33083,33154,33155,33227,34760,34809,34896,34903,34910,34924,34931,34938,34979,34980,34981,34984,34985,34986,34987,34988,34990,34991,34992,35119,35120,35443,35444,35447,35448,36133,36176,36554,36979,36980,36996,36997,36998,36999,37000,37104,37202,37225,37582,37625,37996,38437,38438,38439,38440,38441,38442,38443,38553,38651,38681,38743,38744,38747,38748,38806,38822,38840,38844,38883,38906,38910,38918,38922,38926,38954,38955,39028,39032,39315,39554,39558,39800,39807,39835,39866,39870,41604,41670,42372,42541,42542,42721,42727,42728,44257,44258,44261,44262,44307,44323,44354,44358,44403,44407,44411,44419,44423,44427,44449,44527,44528,45053,45057,45299,45321,45345,45367,45371,48046,48088,48089,48340,48341,48784,48788,48823,48824,48857,52328,52329,52330,52331,52332,52333,52334,52339,52340,52341],[2025,2096,2097,2120,2121,2145,2168,2169,2240,2241,2264,2313,3139,5389,5461,5532,5533,5556,5557,5604,5605,5676,6718,6719,9211,9282,9283,9306,9307,9331,9354,9355,9426,9450,10468,10469,12935,13006,13007,13030,13031,13078,13079,14050,17133,17169,17288,17293,17294,17299,17300,17301,17304,17305,17310,17650,17651,17658,17659,17660,17667,17668,17669,17676,17677,17713,17714,18297,18521,18529,18530,19106,21657,21658,21662,21700,21701,21725,21726,21731,21732,21816,22218,22258,22296,22300,22505,22506,22511,22718,22834,22870,22903,23197,23225,23256,23260,26949,26950,26956,27886,27929,27952,27956,28129,28130,28135,28136,28214,28602,28638,28667,28671,28915,29102,29186,29226,29264,29268,29581,29605,29626,29627,29631,33353,33354,33360,34450,34602,34608,34614,35156,35159,35160,35651,35723,35795,35867,35939,36155,36371,36443,36515,36587,36659,36731,36803,36947,37019,37091,37163,38199,38200,38201,38202,38203,38204,38205,38206,38991,39365,40200,40201,40280,40281,40289,41110,41118,41119,41810,42741,42742,42768,43864,43866,43868,43869,43870,43871,43893,43895,43896,44182,44183,44184,44185,44186,44187,44188,44191,44193,44194,44195,45974,46160,46161,46162],[1753,1800,1801,1825,1848,1849,1896,1897,4339,4387,4434,4435,4482,4483,4530,18595,18642,18643,18667,18690,18691,18738,19661,21421,21468,21469,21516,21517,22392,23722,23723,23724,23725,23726,23727,23728,23729,23750,23755,23756,23786,23791,23792,23910,23915,23916,23917,23920,23921,23922,23923,23926,23927,23928,23929,23933,26082,26562,27120,27122,27143,27144,28512,29065,29067,29087,29095,29096,29275,29279,29660,29664,30352,30353,30354,30769,31158,31159,31160,31570,33493,33494,33501,33502,34402,34765,34793,34824,35733,35734,35926,35969,35996,36362,37389,37393,38827,38828,40986,40987,40994,40995,41878,42273,42297,42319,43241,43242,43434,43473,43870,44897,44901,46322,46323,47353,47396,47397,47398,47399,47437,47496,47497,47500,47501,47533,47534,47596,47597,47600,47601,47604,49037,49082,49083,49086,49087,49133,49134,49182,49183,49186,49187,49191,52160,52196,52259,52289,52313,52314,52315,52316,52318,52319,52322,52323,52324,52329,53634,53635,53636,53637,53638,53673,53674,53675,53676,53679,53680,53681,53682,53683,53684,53685,53686,53687,53688],[4036,4064,4084,4088,4114,4134,4158,4162,4182,4186,4212,4746,4750,4770,4774,4800,7098,7102,7122,7126,7151,7249,7662,7686,7690,7710,7714,7739,7760,7764,7784,7788,7808,7812,7837,7858,7862,7882,7886,7906,7910,7934,7935,7956,8032,22578,22582,22606,22626,22630,22654,22676,22700,22704,22724,22728,22752,23288,23292,23312,23316,23340,23438,25640,25644,25664,25668,25693,26204,26208,26228,26232,26252,26256,26281,26302,26306,26326,26330,26350,26354,26379,26400,26404,26424,26428,26448,26452,26472,26477,26498,26570,37304,37305,37306,37476,37482,37610,38798,38799,38800,39069,42406,42407,42408,42409,42410,42427,42660,42661,42662,42663,42683,43550,43551,43552,43553,43554,43555,43571,43904,43905,43906,43907,43908,43927,43994,43995,44006,44007,44013,44014,44207,44208,44212,44252,44274,44278,44294,44399,44506,45924,46030,46278,46321,46348,46374,46485,47194,47372,47478,47652,47653,47664,47665,47671,47672,47769,47845,47846,47850,47886,47899,47903,48129,48186,49561,49562,49653,49789,49916,49955,49973,50051,50106,50792,50828,51010,51101,52358,52360,52361,52362,52363,52364,52365,52366,53499,53812,54607,54608,54609,54610,54611,54612,54613,54614,54615,54616,54617,54618,54619,54620,54621,54622,54623,54624,54625,54626,54627,54628,54629,54630,55150,55151,55152,55153,55154,55155,55156,55161,55162,55163],[14951,14962,14973,14977,14978,14979,14980,14981,14982,14983,14984,14985,14986,14987,14988,14989,14990,14991,14992,14993,14994,14995,14996,14999,15001,15003,15004,15005,15006,15007,15008,15009,15010,15011,15012,15013,15014,15015,15016,15017,15018,15019,15020,15021,15022,15023,15024,15025,15028,15523,15524,15536,15537,15538,15539,15550,15551,15552,15553,15566,16564,16572,17855,17863,18966,18967,18991,18992,19300,19314,19315,19316,19417,19418,19419,19438,19439,19440,19573,19794,19795,19813,19814,19815,19816,19817,19818,19829,19830,19831,19851,19852,19870,19871,19872,19873,19874,19875,19876,19886,19887,19888,20277,20278,20286,20287,20332,20333,20341,20342,20369,20370,20378,20379,20477,20478,20479,20480,20485,20486,20487,20529,20541,23824,28857,28858,28985,28986,31844,31845,31846,31947,31948,31949,31968,31969,31970,32103,32324,32325,32343,32344,32345,32346,32347,32348,32359,32360,32361,32381,32382,32400,32401,32402,32403,32404,32405,32406,32416,32417,32418,32807,32808,32816,32817,32862,32863,32871,32872,32899,32900,32908,32909,32910,33006,33007,33008,33013,33016,33017,33018,33063,41260,41323,41324,41579,41580,44168,44729,44810,44929,44939,44940,44941,44942,44943,44950,44951,44952,44953,44954,44955,44956,44957,44961,44962,45264,45407,45429,45986,46129,46151,46687,46688,46742,46743,46779,46780,46887,46888,46938,47486,47487,47516,47517,47518,47519,47520,47893,47894,47895,47896,49113,49144,49145,49146,49147,49148,49522,49523,49524,49525,53210,53241,53242,53243,53244,53619,53620,53621,56966,60904,60905,60906,60907,61281,61282,61283,64626]]</script>
+<script>
+// portrait/rotary.js
+'use strict';
+// A single mesh for the low-density spray, the axial stream and the turning
+// filaments. Local Y runs along the lance. No rotation enters the pick ray.
+const ROTARY_VS=`
+uniform vec3 startP,endP,rotX,rotZ;
+uniform float life,head,uTime,rise;
+uniform float depthRatio,orbitRadius,coneRadius,spin,winding,rotation;
+varying vec4 vJet;
+void main(){
+  float x=position.x,layer=position.z;
+  // Sample evenly in the image. A metre near the tip occupies far more
+  // pixels than a metre by the wall. Invert that projection before bending.
+  float q=position.y*life;
+  float y=q/(depthRatio*(1.-q)+q);
+  vec3 p=mix(startP,endP,y);
+  p.y+=rise*y*(1.-y);
+  float foam=head==2.?1.:0.;
+  float t=uTime*(1.-.52*foam);
+  float flow=spin-q*winding;
+  float fan=y*smoothstep(0.,.16,q);
+  float width=.0045;
+  float lit=0.;
+  if(layer<.5){
+    // Soft, ragged envelope of fine drops.
+    width+=coneRadius*fan*(1.+.053*sin(t*24.-16.*q)+.027*sin(t*43.-26.*q));
+  }else if(layer<1.5){
+    // Straight core with a constant centre even at full pressure.
+    width=.0045+coneRadius*fan*(.324+foam*.145);
+  }else{
+    float id=layer-2.;
+    float wave=sin(21.*q-t*18.+id*1.72);
+    float phi=flow+id*2.39+.09*wave+.038*sin(35.*q-t*32.+id);
+    vec2 polar=vec2(cos(phi),sin(phi));
+    float radius=orbitRadius*fan*rotation*(1.+.21*(1.-q)+.054*wave);
+    float frac=id<.5?1.:id<1.5?.76:id<2.5?1.12:.45;
+    float rim=id<.5?.53:id<1.5?.47:id<2.5?.26:.32;
+    p+=(rotX*polar.x+rotZ*polar.y)*(radius*frac);
+    width=.0019+orbitRadius*fan*rim*(1.+.18*wave+.47*foam);
+    // Specular highlight runs down the strand as it turns past the eye.
+    lit=polar.y;
+  }
+  p+=rotX*x*width;
+  gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
+  vJet=vec4(x,q,layer,lit);
+}
+`;
+const ROTARY_FS=`
+uniform sampler2D uDock;
+uniform float uTime,force,head,uCold,rotation;
+varying vec4 vJet;
+void main(){
+  float x=vJet.x,q=vJet.y,k=vJet.z,facing=vJet.w;
+  float foam=head==2.?1.:0.,turbo=head==1.?1.:0.;
+  float t=uTime*(1.-.54*foam);
+  float offset=x*.26+k*.207;
+  float a=texture2D(uDock,vec2(offset+q*.079,t*-1.74+q*.81)).r;
+  float b=texture2D(uDock,vec2(offset*2.54-q*.19,-t*2.89+q*.45)).g;
+  float grit=clamp(.53+(a-.46)*2.77+(b-.46)*2.,0.,1.);
+  float side=abs(x);
+  float edge=1.-smoothstep(.38,1.,side);
+  float density=0.,ice=0.;
+  // The longer broken highlights flow from the nozzle to the surface.
+  float speck=texture2D(uDock,vec2(x*.59+k*.018,.857*q-t*1.35)).b;
+  float stream=smoothstep(.31,.77,speck+.22*a-.07);
+  if(k<.5){
+    float cloud=texture2D(uDock,vec2(.132*x+t*.096,.49*q-t*.55)).r;
+    float haze=(.15+grit*.42+cloud*.28)*(.57+.43*edge);
+    float veil=(1.-smoothstep(.15,.83,side-.21*stream))*(.45+.47*grit);
+    density=edge*haze*(1.-side*.73)*(.91-.24*q)+foam*.26*veil;
+    ice=.34+.29*grit+.18*stream;
+  }else if(k<1.5){
+    float core=pow(1.-min(1.,side),3.7);
+    density=(.88-.48*q)*(core+.69*edge*grit+.15*edge+.23*edge*stream);
+    ice=.51+.32*core+.31*grit;
+  }else{
+    float shine=.5+.5*facing;
+    float narrow=1.-smoothstep(.05,.45,abs(x-.17*facing));
+    float glint=pow(max(0.,cos(x*14.+a*2.9-t*1.3)),8.);
+    float streak=(.13+.45*grit+.34*narrow+.27*glint+.29*stream)*edge;
+    float specular=.54+.42*shine;
+    float split=k<2.5?1.18:k<3.5?.78:k<4.5?.49:.56;
+    density=streak*specular*split*rotation*smoothstep(.04,.21,q);
+    ice=.29+.35*shine+.25*grit+.34*narrow+.26*glint+.17*stream;
+  }
+  vec3 cold=mix(vec3(.274,.703,.955),vec3(.39,.636,.96),uCold);
+  vec3 color=mix(cold,vec3(.984,1.,1.),clamp(ice,0.,1.));
+  vec3 soap=mix(vec3(.57,.687,.87),vec3(1.,.981,1.),clamp(.24+.54*grit+.32*stream+.28*ice,0.,1.));
+  color=mix(color,soap,foam);
+  density*=1.+.19*foam+.095*turbo;
+  gl_FragColor=vec4(color,clamp(density*force,0.,.98));
+}
+`;
+class RotaryJet {
+  static rate=[10.8,17.4,5.4,12.7]; // rad/s, in CFG.heads order
+  constructor(stage){
+    this.stage=stage;this.vertex=ROTARY_VS;this.fragment=ROTARY_FS;
+    this.layers=reduceMotion?2:6;this.rows=64;this.swirl=0;
+    this.uniforms=asUniforms({depthRatio:1,rotX:V3(),rotZ:V3(),
+      orbitRadius:0,coneRadius:0,spin:0,winding:0,rotation:0});
+    this.axis=V3();this.from=V3();this.to=V3();
+    this.radial=V3();this.pos=V3();this.vel=V3();this.tangent=V3();
+  }
+  sync(u,tool,t){
+    const s=this.stage,cam=s.cam,head=tool.head,foam=head===2,turbo=head===1;
+    const start=u.startP.value,end=u.endP.value;
+    const a=this.from.subVectors(cam.position,start),b=this.to.subVectors(cam.position,end);
+    const near=Math.max(.02,a.dot(s.out)),far=Math.max(.02,b.dot(s.out));
+    const axis=this.axis.subVectors(end,start).normalize(),side=u.rotX.value;
+    side.crossVectors(axis,a);
+    if(side.lengthSq()<1e-8)side.copy(u.across.value);
+    side.normalize();
+    u.rotZ.value.crossVectors(side,axis).normalize();
+    a.copy(start).project(cam);b.copy(end).project(cam);
+    const length=Math.hypot((a.x-b.x)*s.w*.5,(a.y-b.y)*s.h*.5)/s.w;
+    const perWidth=far*s.w*2*s.tan/(s.h*cam.zoom);
+    // Keep a visible but bounded radius from a close-up all the way to the sky.
+    const tip=u.edgeX.value/perWidth;
+    const extent=Math.min(.078,.013+length*.094);
+    const radius=clamp(tip*(turbo?.68:foam?.38:.35),Math.min(.026,extent),extent);
+    const age=Math.max(0,t-tool.downAt)*.001;
+    this.speed=reduceMotion?0:RotaryJet.rate[head];
+    u.spin.value=(this.speed*age)%(Math.PI*2);
+    u.winding.value=(.74+Math.min(.94,length)*1.69)*(turbo?1.27:foam?.65:1)*Math.PI*2;
+    u.rotation.value=reduceMotion?0:clamp(tool.power*1.23);
+    u.depthRatio.value=far/near;
+    u.orbitRadius.value=radius*perWidth;
+    u.coneRadius.value=perWidth*clamp(tip*.91,radius*1.53,radius*(foam?2.25:2.18));
+    this.swirl=Math.cos(u.spin.value-u.winding.value)*u.rotation.value;
+  }
+  splash(drops,hit,tool,t,elapsed){
+    // The bright side of the impact turns with the leading filament. Reuse
+    // the existing bounded particle buffer and its seeded random sequence.
+    const u=this.uniforms,s=this.stage,r=drops.rng,foam=tool.head===2;
+    if(!u.rotation.value||t-tool.downAt<(foam?90:48))return;
+    const n=hit.normal,scale=Math.min(s.g.spec.size,.22+hit.range*.338);
+    const count=Math.floor(elapsed*(s.dpr<1.17?.18:.36)*(foam?.61:1)+r());
+    const dir=this.radial,p=this.pos,v=this.vel;
+    for(let i=0;i<count;i++){
+      const lag=elapsed*r();
+      const phi=u.spin.value-u.winding.value-lag*.001*this.speed+(r()-.5)*.88+(r()<.32?2.39:0);
+      dir.copy(u.rotX.value).multiplyScalar(Math.cos(phi)).addScaledVector(u.rotZ.value,Math.sin(phi));
+      dir.addScaledVector(n,-dir.dot(n)).normalize();
+      const dist=u.orbitRadius.value*(.49+.58*r());
+      p.copy(hit.point).addScaledVector(dir,dist).addScaledVector(n,.025+.043*r());
+      p.y=Math.max(.012,p.y);
+      v.copy(dir).multiplyScalar((1.5+3.1*r())*(foam?.49:1)).addScaledVector(n,.52+1.4*r());
+      this.tangent.crossVectors(n,dir);
+      v.addScaledVector(this.tangent,(r()*.86+.65)*(foam?.49:1));
+      v.y+=.36;
+      const kind=foam?3:r()<.68?5:0;
+      drops.add(kind,t-lag,p,v,(.029+r()*.071)*scale,.076+r()*.117);
+    }
+  }
+}
+
+</script>
 <script>
 // portrait/orbit.js
 'use strict';
@@ -5397,12 +5545,14 @@ const ORBIT=Object.freeze({
   aimMax:.54,         // Keep the aim out of the header and away from the stick.
   springMs:117,       // Spring back to neutral only after stopping the water.
   optics:Object.freeze({
+    jet:RotaryJet,     // The turntable uses a rotating water column in the same mesh pass.
     angle:.414,       // Horizontal half-angle tangent on a typical phone.
     minTan:.606,      // Lower limit of the vertical half-angle tangent.
     maxTan:.986,      // Upper limit on the tallest phones.
-    width:.915,       // Projected vehicle width budget.
-    height:.417,      // Projected height budget, including the roof.
-    focusY:.14,       // Object centre in NDC (43% of the screen from the top).
+    frames:globalThis.JET_FRAMES,
+    width:.94,        // Projected vehicle width budget.
+    height:.439,      // Projected height budget, including the roof.
+    focusY:.184,      // Object centre in NDC (40.8% down from the top).
     panelWidth:.823,  // Physical panel width as a share of the viewport.
     panelBias:-.037,  // Raise the repair a little above screen centre.
     sponge:.795,      // Active sponge scale relative to phone width.
@@ -6342,7 +6492,7 @@ class Game {
         if(t-this.startAt>1370&&this.lastGain<this.startAt&&this.ui.toast.hidden){
           this.ui.message('Потри туда-сюда по пене',1350,'sponge');
         }
-      }else this.audio.contact(t,h,t<s.effects.splashEnd,p.x);
+      }else this.audio.contact(t,h,t<s.effects.splashEnd,p.x,s.effects.jet.profile?.swirl);
     }
     this.lastPump=t;this.prevInput={...p};
     if(phase!==g.phase)this.nextPhase(t);
@@ -6662,7 +6812,8 @@ class Interface{
     this.bearing=$('#bearing');this.pointerAt=-1;this.outAt=0;
     this.toast=$('#toast');this.ends=0;this.nextDebug=0;
     $('#pause').onclick=()=>this.menu();
-    $('#sound').onclick=()=>this.mute();
+    const sound=$('#sound');
+    if(sound)sound.onclick=()=>this.mute();
     $('#lift').onclick=()=>game.top();
     $('#turbo').onclick=()=>game.select(game.head===1?3:1);
     $('#scan').onclick=()=>game.find();
@@ -6672,13 +6823,9 @@ class Interface{
       game.sideways=true;game.orient();game.resize(true);
     };
     const screen=$('#full');
-    screen.hidden=!document.fullscreenEnabled||!document.documentElement.requestFullscreen;
-    screen.onclick=async()=>{
-      try{
-        if(document.fullscreenElement)await document.exitFullscreen();
-        else await document.documentElement.requestFullscreen({navigationUI:'hide'});
-      }catch{this.message('Полный экран недоступен');}
-    };
+    if(screen)screen.onclick=()=>this.fullScreen();
+    this.screenIcon();
+    document.addEventListener('fullscreenchange',()=>this.screenIcon());
     $('#overlay').addEventListener('click',e=>{
       if(e.target===$('#overlay'))this.resume();
     });
@@ -6691,6 +6838,21 @@ class Interface{
       this.command(cmd,b);
     });
   }
+  screenIcon(){
+    const screen=$('#full');
+    if(!screen)return;
+    screen.hidden=!document.fullscreenEnabled||!document.documentElement.requestFullscreen;
+    const full=!!document.fullscreenElement;
+    screen.setAttribute('aria-pressed',String(full));
+    screen.setAttribute('aria-label',full?'Выйти из полноэкранного режима':'Во весь экран');
+  }
+  async fullScreen(){
+    try{
+      if(document.fullscreenElement)await document.exitFullscreen();
+      else await document.documentElement.requestFullscreen({navigationUI:'hide'});
+    }catch{this.fullScreenError();}
+  }
+  fullScreenError(){this.message('Полный экран недоступен');}
   command(cmd){
     const a=this.a;
     switch(cmd){
@@ -6700,6 +6862,7 @@ class Interface{
       case 'help': this.help();break;
       case 'settings': this.settings();break;
       case 'mute': this.mute();this.settings();break;
+      case 'fullscreen': this.fullScreen();break;
       case 'sensitivity':{
         const values=[.65,1,1.42];
         a.save.sensitivity=values[(values.indexOf(a.save.sensitivity)+1)%3];persist(a.save);this.settings();break;
@@ -6728,8 +6891,10 @@ class Interface{
   reset(){
     this.clearMessage();
     const a=this.a;
-    $('#place').textContent=a.g.spec.place;
-    $('#sequence').textContent=a.g.spec.number+' / '+String(LEVELS.length).padStart(2,'0');
+    if($('#place')){
+      $('#place').textContent=a.g.spec.place;
+      $('#sequence').textContent=a.g.spec.number+' / '+String(LEVELS.length).padStart(2,'0');
+    }
     this.soundIcon();this.select(a.head);this.aim(0,0,false);this.detail.hidden=true;this.pin.hidden=true;
     this.elevated=null;this.lastProgress=-1;this.partId=-1;
     this.guide.hidden=true;
@@ -6781,6 +6946,7 @@ class Interface{
   }
   soundIcon(){
     const b=$('#sound'),muted=this.a.save.mute;
+    if(!b)return;
     b.innerHTML=icon(muted?'mute':'sound');
     b.setAttribute('aria-label',muted?'Включить звук':'Выключить звук');
   }
@@ -7077,6 +7243,8 @@ class PortraitMenus extends Interface{
     const art=g.won?icon('check'):detail?toolPic(a.head):icon(STAGE_ART[g.phase]);
     const item=(cmd,symbol,label,disabled=false)=>
       `<button class="ghost" data-cmd="${cmd}"${disabled?' disabled':''}>${icon(symbol)}${label}</button>`;
+    const quick=`<button id="sound" class="circle" data-cmd="sound"></button>
+      <button id="full" class="circle" data-cmd="fullscreen" aria-label="Во весь экран" hidden>${icon('wide')}</button>`;
     this.sheet('menu',g.won?'Меню':'Пауза',`
       <div class="jobHero">
         <img src="${assetPath(l.thumb)}" alt="">
@@ -7095,7 +7263,21 @@ class PortraitMenus extends Interface{
         <button class="dashed" data-cmd="unlock" aria-pressed="${all}">
           ${icon(all?'check':'unlock')}${all?'Открывать по порядку':'Открыть все уровни'}</button>
         <button class="link" data-cmd="clear">${icon('trash')}Сбросить прогресс</button>
-      </div>`,{view:'pauseSheet',back:null});
+      </div>`,{view:'pauseSheet',back:null,score:quick});
+    this.soundIcon();this.screenIcon();
+  }
+  screenIcon(){
+    super.screenIcon();
+    const screen=$('#full');
+    if(!screen)return;
+    screen.innerHTML=icon(document.fullscreenElement?'restore':'wide');
+    this.card.querySelector('.screenNote')?.remove();
+  }
+  fullScreenError(){
+    // A paused game clock cannot dismiss a toast, and the sheet would cover it.
+    if(this.card.querySelector('.screenNote')||!this.card.querySelector('#full'))return;
+    this.card.querySelector('.heading').insertAdjacentHTML('afterend',
+      '<p class="screenNote" role="status">Браузер не разрешил полный экран.</p>');
   }
   garage(count){
     const score=`<span class="garageScore">${icon('check')}${count} / ${LEVELS.length}</span>`;
@@ -7181,6 +7363,7 @@ class PortraitMenus extends Interface{
     if(pane.scrollTop!==top)pane.scrollTop=top;
   }
   command(cmd,button){
+    if(cmd==='sound')return this.mute();
     if(!Object.hasOwn(OPTIONS,cmd))return super.command(cmd,button);
     const a=this.a,value=OPTIONS[cmd].values[button.dataset.index];
     if(value===undefined||a.save[cmd]===value)return;
@@ -7228,16 +7411,15 @@ class PortraitHUD extends PortraitMenus{
   layout(){
     const h=this.a.s.h,r=$('#hud').getBoundingClientRect(),frame=this.frame.getBoundingClientRect();
     if(r.height<5)return;
+    const bottom=r.bottom-frame.top;
     if(this.frame.classList.contains('work')){
       // Short viewports may put the hint over the top fasteners. Move only
       // the hint below the work area, keeping the panel and aim unchanged.
       const panel=this.a.g.work.panel,aspect=this.a.s.cam.aspect;
       const edge=h*(.5+ORBIT.optics.panelBias-.5*ORBIT.optics.panelWidth*aspect*panel.h/panel.w);
       const bench=$('#bench');
-      bench.classList.toggle('hintBelow',bench.getBoundingClientRect().bottom-frame.top+49>edge);
-      return;
+      bench.classList.toggle('hintBelow',bottom+49>edge);
     }
-    const bottom=r.bottom-frame.top;
     const reserve=Math.max(26,.038*h);
     // Keep progress by the HUD. On the shallowest screens use the gap above the pad.
     const top=bottom+reserve<h*.27?bottom+8:h*.636;
