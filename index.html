@@ -172,18 +172,18 @@ body{height:100svh;height:100dvh;background:radial-gradient(ellipse at 50% 35%,#
   --left:max(14px,env(safe-area-inset-left,0px));--right:max(14px,env(safe-area-inset-right,0px));
   --glass:linear-gradient(155deg,#173344ef,#051522ec);
   --float:0 4px 14px #02101b3b,inset 0 1px 0 #e7feff38;
-  --pad:min(45cqw,22.3cqh);--control:min(15.8cqw,8.4cqh);
+  --control:min(15.8cqw,8.4cqh);
   background:var(--night);box-shadow:0 0 0 1px #e8faff21,0 9px 74px #000b}
 #world,#game,#center,#win,#load,#overlay,#split{position:absolute;inset:0;width:100%;height:100%}
-#world{display:block;touch-action:none;cursor:grab}
+#world{display:block;touch-action:none;cursor:crosshair}
 #world.held,.work #world{cursor:grabbing}
 #frame:before,#frame:after{content:'';position:absolute;pointer-events:none;z-index:1;left:0;right:0}
 #frame:before{top:0;height:17%;background:linear-gradient(180deg,#00132494,#0c253a32 42%,transparent)}
 #frame:after{bottom:0;height:31%;background:linear-gradient(0deg,#00101cc9,#041a2d4d 52%,transparent)}
 #frame[data-screen=photo]:before,#frame[data-screen=photo]:after{display:none}
-#frame:not([data-screen=game]) :is(header,footer,#center,#guide,#pin,#approach,#detail,#bench,#benchTools,#gesture,#curtain){display:none}
+#frame:not([data-screen=game]) :is(header,footer,#center,#guide,#detail,#bench,#benchTools,#gesture,#curtain){display:none}
 #frame:not([data-screen=load]) #load{display:none}
-#hud,footer,#center,#detail,#toast,#guide,#benchTools,#gesture,#pin,#curtain,#debug,#approach{
+#hud,footer,#center,#detail,#toast,#guide,#benchTools,#gesture,#curtain,#debug{
   position:absolute;pointer-events:none;z-index:2}
 /* One row of tools and progress. Only the menu consumes touches. */
 #hud{top:var(--top);left:var(--left);right:var(--right);display:grid;
@@ -198,7 +198,7 @@ body{height:100svh;height:100dvh;background:radial-gradient(ellipse at 50% 35%,#
 .step{
   font-size:0;flex:1;display:grid;justify-items:center;gap:0;align-content:center;
   min-width:0;border-radius:13px;padding:3px 0 4px}
-/* Keep the accessible names. The current tool name also sits on the stick. */
+/* Keep the accessible stage names behind the illustrated progress row. */
 .step span{--size:clamp(23px,min(7.2cqw,3.55cqh),32px);
   width:var(--size);height:var(--size);position:relative}
 .step span>svg{width:100%;height:100%;filter:drop-shadow(0 1px 2px #021019a6)}
@@ -237,106 +237,44 @@ body{height:100svh;height:100dvh;background:radial-gradient(ellipse at 50% 35%,#
   padding:8px 13px;border-radius:24px;text-align:center;font-size:clamp(12px,3.54cqw,16px)}
 #toast,#detail{top:var(--status,10%);animation:notify .21s ease-out}
 #toast{z-index:3}
+#frame:not([data-screen=game],[data-screen=reveal]) #handoff{display:none}
+#frame:has(#handoff:not([hidden])) :is(#detail,#toast,#benchHint,#guide,#gesture){visibility:hidden}
+#handoff{
+  pointer-events:none;position:absolute;z-index:5;left:50%;top:var(--noticeY,12%);transform:translateX(-50%);
+  width:max-content;max-width:95%;display:flex;align-items:center;gap:2.4cqw;padding:6px 9px 6px 11px;
+  border:1px solid #afffee61;border-radius:18px;text-align:left;box-shadow:var(--float);
+  background:linear-gradient(112deg,#105149f7,#0b253af8 54%,#081e2ff7);
+  font:900 clamp(10px,2.95cqw,14px)/1.16 NS;letter-spacing:-.01em;animation:notify .21s ease-out}
+#handoff>i{background:var(--good);color:#082a32;width:min(6.7cqw,3.8cqh);aspect-ratio:1;
+  flex:none;display:grid;place-items:center;border-radius:50%;box-shadow:0 0 12px #61ffb247}
+#handoff>i svg{width:72%;height:72%;stroke-width:3.8}
+#handoff span{color:var(--good)}
+#handoff b{display:block;color:white;margin-top:2px;font:1000 clamp(12px,3.58cqw,17px)/1.13 NS}
+#handoff .nextArt{flex:none;width:min(9.3cqw,5.3cqh);aspect-ratio:1;display:grid;place-items:center}
+#handoff .nextArt svg{width:94%;height:94%}
+#frame[data-screen=reveal] #handoff .nextArt{display:none}
+@media(prefers-reduced-motion:reduce){#handoff{animation:none}}
 #detail{padding:7px 14px;gap:11px;font-size:clamp(12px,3.3cqw,15px)}
 #partMeter{height:5px;width:min(22cqw,88px)}
 #toast svg,#guide svg{height:20px;width:22px;color:var(--gold)}
 #toast.done{background:var(--good);color:var(--ink)}#toast.phase{background:var(--a);color:var(--ink)}
 #toast:is(.done,.phase) svg{color:inherit}
-#guide{bottom:calc(var(--bottom) + var(--pad) + max(48px,7cqh));padding:8px 14px;
+#guide{bottom:calc(var(--bottom) + 10cqh);max-width:57cqw;text-align:center;font-size:clamp(12px,3.55cqw,16px);padding:8px 14px;
   font-weight:950;background:linear-gradient(120deg,#061927e8,#112a3bd6)}
 #guide svg{width:24px;height:23px}
-#pin{width:32px;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;
-  border:3px solid var(--gold);box-shadow:0 0 0 2px #311b00b5,0 0 11px 2px #ffc02188}
-#pin:before{content:'';position:absolute;inset:-9px;border-radius:50%;border:2px solid var(--gold);animation:pulse 1.15s ease-out infinite}
-#approach{left:50%;transform:translateX(-50%);bottom:calc(var(--bottom) + var(--pad) + max(48px,7cqh));pointer-events:auto;
-  font-size:15px;min-height:44px;background:var(--gold);color:var(--ink);border-radius:24px;padding:8px 18px;font-weight:1000}
-@keyframes pulse{from{scale:.85;opacity:.97}to{scale:1.31;opacity:.05}}
-@keyframes notify{from{scale:.95;opacity:.82}to{scale:1;opacity:1}}
-
-/* Independent thumbs. Only real controls catch pointers, not the space between them. */
-footer{inset:auto 0 calc(var(--bottom) + max(27px,3.8cqh));height:var(--pad);
-  display:grid;place-items:center;grid-template-columns:1fr var(--pad) 1fr}
+/* No touch zones over the background. The final rinse has a single nozzle toggle. */
+footer{bottom:calc(var(--bottom) + 2.8cqh);right:var(--right)}
 footer button{pointer-events:auto;touch-action:none}
-.rail{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(7px,1.53cqh,16px)}
 .aux{border-radius:50%;flex-direction:column;gap:4px;height:var(--control);width:var(--control);
   background:linear-gradient(140deg,#1c3e53ed,#041421ef);font:950 clamp(10px,2.95cqw,13px)/1 NS;
   border-color:#ddf8ff65;box-shadow:var(--float),0 0 0 3px #0514234d}
 .aux svg{width:40%;height:40%;stroke-width:2.32}
-/* Search stays under the right thumb when the optional turbo button appears. */
-.rail.right{display:grid;grid-template-rows:repeat(2,1fr);justify-items:center;align-content:center;align-self:center}
-#scan{grid-row:2}
-#scan svg{color:var(--gold)}
 .aux.active{background:var(--gold);color:var(--ink);border-color:#fff1b7}
-.aux.active svg,#scan.active svg{color:inherit}
-.washPad{position:relative;width:var(--pad);height:var(--pad);border-radius:50%;cursor:grab;
-  background:radial-gradient(circle at 50% 55%,#164059ab 0%,#051626d6 58%,#19394ade 68%,#cee3e9b0 69%,#31536ba3 71%);
-  border:1px solid #dbfbffad;box-shadow:0 10px 24px #0005,inset 0 0 0 3px #0f26389c,inset 0 6px 12px #0712219e;
-  transform:none;transition:box-shadow .16s;isolation:isolate}
-.washPad:active{transform:none}
-.washPad:after{content:'';position:absolute;pointer-events:none;inset:23%;border-radius:50%;
-  border:1px solid #ffffffe8;opacity:.39;box-shadow:inset 0 0 5px #0007}
-.washPad .compass{position:absolute;inset:0;width:100%;height:100%;color:#e6f9ffcb}
-.compass circle:nth-child(2){color:var(--a)}
-#stick{position:absolute;z-index:2;left:calc(50% + var(--dx,0%));top:calc(50% + var(--dy,0%));
-  transform:translate(-50%,-50%);width:47.2%;aspect-ratio:1;border-radius:50%;pointer-events:none;
-  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5%;
-  color:#071e2b;border:2px solid #fffefaec;
-  background:radial-gradient(ellipse at 44% 17%,#fff9,transparent 58%),linear-gradient(158deg,var(--a) 42%,color-mix(in srgb,var(--a) 73%,#083451));
-  background-color:var(--a);box-shadow:inset 0 -4px 1px #00172939,inset 0 2px 2px #ffffffd6,
-    0 0 0 3px #031726c9,0 6px 12px #0009;transition:left .118s ease-out,top .118s ease-out}
-.washPad.pressed #stick{transition:none}
-.washPad.on{cursor:grabbing;border-color:var(--a);box-shadow:0 0 0 3px #182f3ab0,0 0 18px #3ee6ff8c,inset 0 1px 16px #091c27ce}
-.washPad.on #stick{box-shadow:inset 0 -3px 4px #00172954,0 0 0 2px #08293c9c,0 0 16px var(--a)}
-.washPad.intro #stick:after{content:'';position:absolute;inset:-3%;border:2px solid var(--a);border-radius:50%;
-  animation:pulse 1.65s ease-out infinite}
-#powerIcon{width:48%;height:42%;display:grid;place-items:center;
-  filter:drop-shadow(0 1px 1px #041e31bf) drop-shadow(0 0 3px #041e3166)}
-#powerIcon svg{width:100%;height:100%}
-#powerText{font:1000 clamp(11px,min(3.76cqw,2.1cqh),17px)/1 NS}
-#ray{position:absolute;top:calc(50% - 5px);height:10px;left:50%;border-radius:8px;width:33%;
-  background:var(--a);opacity:.73;transform-origin:0 50%;transform:scaleX(0);pointer-events:none}
-#target{position:absolute;z-index:3;transform:translate(-50%,-50%);width:12px;height:12px;
-  border-radius:50%;background:var(--gold);border:2px solid white;box-shadow:0 0 0 2px #381d00d9;pointer-events:none}
-#coach{position:absolute;top:calc(100% + 9px);font-size:clamp(11px,3.37cqw,15px);font-weight:950;
-  letter-spacing:.01em;text-shadow:0 0 4px #001728,0 1px 7px #000}
-
-/* The invisible input strip spans the full width. Its first contact owns
-   the drag even if the thumb then passes over a camera or nozzle button. */
-#freeCue{display:none}
-.free footer{bottom:0;height:31cqh;align-items:end;padding-bottom:calc(var(--bottom) + 2.8cqh)}
-.free .rail{z-index:2;grid-row:1;align-self:center;pointer-events:none}
-.free .left{grid-column:1}
-.free .right{grid-column:3}
-.free .washPad{
-  position:absolute;inset:0;width:100%;height:100%;padding:0 0 calc(var(--bottom) + 2.8cqh);
-  border:0;border-radius:0;box-shadow:none;background:none;cursor:grab}
-.free .washPad:is(:active,.on){transform:none;box-shadow:none;cursor:grabbing}
-.free .washPad>:not(#freeCue),.free .washPad:after{display:none}
-.free .washPad:before{content:'';position:absolute;inset:0 5% auto;height:1px;
-  background:linear-gradient(90deg,transparent,#e0f7ff42 16%,#c9e6f977 50%,#e0f7ff42 84%,transparent);
-  box-shadow:0 1px 4px #06203255;transition:opacity .2s}
-.free #freeCue{display:grid;justify-items:center;gap:6px;color:white;pointer-events:none;
-  filter:drop-shadow(0 1px 4px #001425);transition:opacity .16s,transform .16s}
-.cueMove{display:flex;align-items:center;justify-content:center;gap:13px}
-.cueMove>svg{width:18px;height:18px;color:#dcf7ff}
-.cueMove>svg:first-child{transform:rotate(180deg)}
-.cueMove i,.cueMove i svg{display:block;width:clamp(27px,8cqw,36px);height:clamp(27px,8cqw,36px)}
-.cueMove i{color:var(--a)}
-#freeCue b{font:900 clamp(12px,3.6cqw,17px)/1.2 NS;letter-spacing:.01em;text-shadow:0 1px 4px #061725}
-.free .learned #freeCue{opacity:.83;transform:scale(.88)}
-.free .learned:before{opacity:.51}
-.free .washPad:is(:active,.on) #freeCue{opacity:.27;transform:scale(.78)}
-.free #guide,.free #approach{bottom:32.3cqh}
-.free[data-control=direct] #world{cursor:crosshair}
-.free[data-control=direct] #world.held{cursor:grabbing}
-.free[data-control=direct] .washPad{display:none}
-.free[data-control=direct] #guide,.free[data-control=direct] #approach{bottom:calc(var(--bottom) + 10cqh)}
-.free[data-control=direct] #guide{max-width:57cqw;text-align:center;font-size:clamp(12px,3.55cqw,16px)}
-.free[data-control=direct] #aim:not(.on){opacity:0}
-.free #pin{width:37px}
+.aux.active svg{color:inherit}
+#aim:not(.on){opacity:0}
 
 /* Workshop, comparison and the last-frame gallery. */
-.work :is(footer,#guide,#pin,#approach,#detail,#center){display:none}
+.work :is(footer,#guide,#detail,#center){display:none}
 #frame.sponge #aim.on{opacity:0}
 #frame[data-screen=photo] #hud{display:none}
 /* In the workshop the lower tool strip already lists the steps. Use the
@@ -419,17 +357,13 @@ footer button{pointer-events:auto;touch-action:none}
  .meter{border-radius:15px;padding-block:3px}
  .step{padding:2px 0 4px;border-radius:11px}
  .step span{--size:clamp(21px,3.82cqh,25px)}
- #guide{bottom:calc(var(--bottom) + var(--pad) + 35px);font-size:12px;padding:6px 12px}
+ #guide{font-size:12px;padding:6px 12px}
  #toast,#detail{font-size:12px;padding:5px 11px}
- #approach{bottom:calc(var(--bottom) + var(--pad) + 32px);min-height:44px}
  #bench{padding:7px 3cqw 5px}
  #benchTools{border-radius:20px;padding-block:9px;bottom:var(--bottom)}
  .benchStep{gap:5px}
  #benchTask{margin:3px 0}
- #stick{width:48%}
  footer{bottom:calc(var(--bottom) + 22px)}
- #coach{top:calc(100% + 5px)}
- .rail{gap:8px}
  .aux{width:max(45px,var(--control));height:max(45px,var(--control))}
 }
 @container(max-height:565px){
@@ -447,13 +381,11 @@ footer button{pointer-events:auto;touch-action:none}
  #guide{font-size:10px;padding:4px 9px}
  #guide svg{height:16px}
  #toast,#detail{top:61%}
- #benchName,#coach{display:none}
+ #benchName{display:none}
  #benchTask{margin-top:0;font-size:15px}
  #benchHint{font-size:10px;padding:4px 10px;top:calc(100% + 4px)}
  #benchTools{padding-block:5px}.benchStep{font-size:10px;gap:4px}
- .rail{gap:5px}
  .aux{width:44px;height:44px;font-size:9px}
- #powerText{display:none}#powerIcon{width:54%;height:54%}
  #win .score{flex-direction:row;gap:6px}
  #win .bottom{gap:4px}#win .ghost{min-height:44px}
 }
@@ -605,7 +537,6 @@ footer button{pointer-events:auto;touch-action:none}
 .photoButton{width:100%;margin:10px 0 3px}
 .card .devButton{font-size:12px}
 .preferences .sheetBody{padding-bottom:0}
-.preferences .controlNote{margin:-3px 3px 15px}
 .lesson>div{display:grid;grid-template-columns:clamp(31px,9cqw,42px) 1fr;gap:14px;padding:min(11px,var(--gap)) 1px;border-bottom:1px solid var(--line)}
 .lesson>div:first-child{padding-top:2px}
 .lesson>div>svg{margin-top:4px;width:100%;height:auto;aspect-ratio:1;color:#92eeff}
@@ -812,39 +743,14 @@ footer button{pointer-events:auto;touch-action:none}
   </header>
   <div id="detail" hidden><span id="part"></span><span id="partMeter"><i></i></span></div>
   <div id="center" aria-hidden="true"><div id="aim"><i></i><b></b></div></div>
-  <div id="pin" hidden></div>
-  <button id="approach" class="ghost" hidden><svg><use href="#i-orbit"/></svg>Повернуть</button>
+  <div id="handoff" role="status" aria-live="polite" aria-atomic="true" hidden></div>
   <div id="benchTools" role="list" aria-label="Этапы ремонта"></div>
   <div id="gesture" hidden><svg><use href="#i-hand"/></svg></div>
   <div id="curtain" aria-hidden="true" hidden></div>
   <div id="toast" role="status" hidden></div>
   <div id="guide" hidden></div>
   <footer>
-    <div class="rail left" role="group" aria-label="Обзор">
-      <button id="scale" class="aux" aria-label="Приблизить" aria-pressed="false"><svg><use href="#i-zoom"/></svg><span>Ближе</span></button>
-      <button id="lift" class="aux" aria-label="Вид сверху" aria-pressed="false">
-        <svg viewBox="0 0 28 28"><path d="m3.3 18.5 10.7-5 10.7 5-10.7 5zM14 13V3m-4.5 4.5L14 3l4.5 4.5M4 13l4-2m16 2-4-2"/></svg><span>Сверху</span>
-      </button>
-    </div>
-    <button id="trigger" class="washPad" type="button" aria-pressed="false" aria-label="Джойстик мойки. Удерживай и веди, чтобы направлять струю">
-      <svg class="compass" aria-hidden="true" viewBox="0 0 160 160">
-        <circle cx="80" cy="80" r="73" stroke-width="2.7" stroke-dasharray=".1 4.68" opacity=".42"/>
-        <circle cx="80" cy="80" r="72" stroke-width="2.5" stroke-dasharray="17 96.1" stroke-dashoffset="8.5"/>
-        <path d="m73 24 7-6 7 6m0 112-7 6-7-6M24 73l-6 7 6 7m112 0 6-7-6-7" stroke-width="3.3"/>
-      </svg>
-      <i id="ray"></i>
-      <i id="target" hidden></i>
-      <span id="stick"><span id="powerIcon"></span><span id="powerText">Вода</span></span>
-      <span id="freeCue" aria-hidden="true">
-        <span class="cueMove"><svg><use href="#i-arrow"/></svg><i></i><svg><use href="#i-arrow"/></svg></span>
-        <b></b>
-      </span>
-    </button>
-    <div class="rail right" role="group" aria-label="Мойка">
-      <button id="turbo" class="aux" hidden aria-pressed="false"><svg><use href="#i-power"/></svg><span>Турбо</span></button>
-      <button id="scan" class="aux" aria-label="Найти пропущенное место"><svg><use href="#i-find"/></svg><span>Поиск</span></button>
-    </div>
-    <div id="coach" aria-hidden="true"></div>
+    <button id="turbo" class="aux" hidden aria-pressed="false"><svg><use href="#i-power"/></svg><span>Турбо</span></button>
   </footer>
   <section id="split" hidden>
     <div id="beforeLabel"><i></i>До</div>
@@ -876,6 +782,7 @@ window.JET_ASSETS = {
   "aerosol.glb": "assets/aerosol.glb?v=8c60b3ca58",
   "wax.glb": "assets/wax.glb?v=1849de0e97",
   "cloth.glb": "assets/cloth.glb?v=44fd20d369",
+  "detailbrush.glb": "assets/detailbrush.glb?v=b0e1b07b64",
   "koa.glb": "assets/koa.glb?v=7834303379",
   "koa.skin": "assets/koa.skin?v=12fe653e7e",
   "koa-shade.webp": "assets/koa-shade.webp?v=9da3431436",
@@ -886,6 +793,9 @@ window.JET_ASSETS = {
   "driver.glb": "assets/driver.glb?v=795ecd8107",
   "roller.glb": "assets/roller.glb?v=4094398db9",
   "tab.glb": "assets/tab.glb?v=176d537815",
+  "gel.glb": "assets/gel.glb?v=b5a13831e5",
+  "buffer.glb": "assets/buffer.glb?v=f4b79d2d28",
+  "wiper.glb": "assets/wiper.glb?v=4b643146fc",
   "ranger.glb": "assets/ranger.glb?v=f19c176a28",
   "ranger.skin": "assets/ranger.skin?v=9b1ec7bf41",
   "ranger-shade.webp": "assets/ranger-shade.webp?v=9c36f2535b",
@@ -893,9 +803,6 @@ window.JET_ASSETS = {
   "ranger-yard.glb": "assets/ranger-yard.glb?v=3e008493c5",
   "ranger-yard-shade.webp": "assets/ranger-yard-shade.webp?v=aee882c8e0",
   "units.webp": "assets/units.webp?v=84966a92f8",
-  "gel.glb": "assets/gel.glb?v=b5a13831e5",
-  "buffer.glb": "assets/buffer.glb?v=f4b79d2d28",
-  "wiper.glb": "assets/wiper.glb?v=4b643146fc",
   "rescue.glb": "assets/rescue.glb?v=a5723a6443",
   "rescue.skin": "assets/rescue.skin?v=1ace66865f",
   "rescue-shade.webp": "assets/rescue-shade.webp?v=fc6def279c",
@@ -903,7 +810,7 @@ window.JET_ASSETS = {
   "apron.glb": "assets/apron.glb?v=7a60f83491",
   "apron-shade.webp": "assets/apron-shade.webp?v=7fecce6736",
   "hangar.webp": "assets/hangar.webp?v=2919331a62",
-  "detailbrush.glb": "assets/detailbrush.glb?v=b0e1b07b64",
+  "cup.glb": "assets/cup.glb?v=4120caad9e",
   "dune.glb": "assets/dune.glb?v=6565dc77cf",
   "dune.skin": "assets/dune.skin?v=c8d1c836eb",
   "dune-shade.webp": "assets/dune-shade.webp?v=f8ccc8768e",
@@ -923,7 +830,6 @@ window.JET_ASSETS = {
   "port.webp": "assets/port.webp?v=8224749f3c",
   "marine-yard.glb": "assets/marine-yard.glb?v=f0bd2cb6e9",
   "marine-yard-shade.webp": "assets/marine-yard-shade.webp?v=7f62850668",
-  "cup.glb": "assets/cup.glb?v=4120caad9e",
   "polar.glb": "assets/polar.glb?v=6acaaacdd3",
   "polar.skin": "assets/polar.skin?v=5cb1597f42",
   "polar-shade.webp": "assets/polar-shade.webp?v=2233035edd",
@@ -967,22 +873,23 @@ window.JET_PACKED = {
   "aerosol.glb": "assets/aerosol.glb.bin?v=8105199221",
   "wax.glb": "assets/wax.glb.bin?v=12bf9744fb",
   "cloth.glb": "assets/cloth.glb.bin?v=efb4f1809c",
+  "detailbrush.glb": "assets/detailbrush.glb.bin?v=af7865b068",
   "koa.glb": "assets/koa.glb.bin?v=35f0edb5e2",
   "koa.skin": "assets/koa.skin.bin?v=0ce51e0640",
   "forecourt.glb": "assets/forecourt.glb.bin?v=593f204958",
   "driver.glb": "assets/driver.glb.bin?v=414d1e9ff6",
   "roller.glb": "assets/roller.glb.bin?v=ebe83afacc",
   "tab.glb": "assets/tab.glb.bin?v=e2fce8f638",
-  "ranger.glb": "assets/ranger.glb.bin?v=f883d7f3a6",
-  "ranger.skin": "assets/ranger.skin.bin?v=afcb86c56e",
-  "ranger-yard.glb": "assets/ranger-yard.glb.bin?v=3c49531703",
   "gel.glb": "assets/gel.glb.bin?v=3dd763f357",
   "buffer.glb": "assets/buffer.glb.bin?v=cf7123e5b5",
   "wiper.glb": "assets/wiper.glb.bin?v=9b091d1197",
+  "ranger.glb": "assets/ranger.glb.bin?v=f883d7f3a6",
+  "ranger.skin": "assets/ranger.skin.bin?v=afcb86c56e",
+  "ranger-yard.glb": "assets/ranger-yard.glb.bin?v=3c49531703",
   "rescue.glb": "assets/rescue.glb.bin?v=aa97f21296",
   "rescue.skin": "assets/rescue.skin.bin?v=dff9131cb4",
   "apron.glb": "assets/apron.glb.bin?v=bb40146c67",
-  "detailbrush.glb": "assets/detailbrush.glb.bin?v=af7865b068",
+  "cup.glb": "assets/cup.glb.bin?v=307f11bb71",
   "dune.glb": "assets/dune.glb.bin?v=6f9c71ec87",
   "dune.skin": "assets/dune.skin.bin?v=994a32d899",
   "dune-yard.glb": "assets/dune-yard.glb.bin?v=9e0cabfd00",
@@ -993,7 +900,6 @@ window.JET_PACKED = {
   "marine.glb": "assets/marine.glb.bin?v=4d77f5bddb",
   "marine.skin": "assets/marine.skin.bin?v=8c9f672794",
   "marine-yard.glb": "assets/marine-yard.glb.bin?v=fe01c6cf46",
-  "cup.glb": "assets/cup.glb.bin?v=307f11bb71",
   "polar.glb": "assets/polar.glb.bin?v=d643ceca06",
   "polar.skin": "assets/polar.skin.bin?v=f7f0729323",
   "polar-yard.glb": "assets/polar-yard.glb.bin?v=c369c693a3",
@@ -1069,8 +975,11 @@ const CFG = Object.freeze({
     turnMs:848,pullDistance:.524,pullMs:643,peelDistance:.941,peelMs:1710,
     // Exclude the whole separate roof group or just the top of the tow cab.
     // Non-roof parts such as the fuselage must keep their side-facing surfaces.
-    roofs:{koa:[4],ranger:[4],polar:[4],tow:[0,3.126,1.87]},
-    spanByModel:{atlas:1.16}, // Cover the broad wing roots from a low side view.
+    // Ranger windows and curtains share group 4 with the horizontal canvas.
+    // Only the cap above them is optional. None of these bounds hides foam.
+    roofs:{koa:[4],ranger:[4,1.814],polar:[4],tow:[0,3.126,1.87]},
+    spanByModel:{swift:1.44,atlas:1.40}, // At eye level thin wings present a narrow edge.
+    edgeShare:.25,edgeFinish:.636, // Don't require tracing the last pixels of a nearly edge-on part.
     upperView:48,           // The final 24 baked views point down from above.
     seatAt:.9,              // Snap vinyl onto its outline over the last 10% of the drag.
     beadMs:637,             // Wax bead at each of the three marked points.
@@ -1080,7 +989,9 @@ const CFG = Object.freeze({
       {name:'Наклей по контуру',tool:16,motion:1,total:1,color:'#67ffcb'},
       {name:'Ототри битум',tool:17,model:'detailbrush.glb',motion:1,total:1,color:'#ffca54'},
       {name:'Нанеси воск',tool:18,model:'wax.glb',total:1,color:'#fff08b'},
-      {name:'Сгони воду вниз',tool:19,model:'wiper.glb',motion:1,total:1,color:'#83ecff'}
+      {name:'Сгони воду вниз',tool:19,model:'wiper.glb',motion:1,total:1,color:'#83ecff'},
+      {name:'Ототри шину',tool:20,model:'detailbrush.glb',radius:.124,motion:2.16,speed:2.07,edge:2.45,total:.865,color:'#ffca54'},
+      {name:'Натри шину',tool:21,model:'sponge.glb',radius:.158,motion:1.95,speed:1.92,edge:2.5,total:.88,color:'#6ff2dc'}
     ],
     tools: [
       {rate:.369}, {rate:1.04}, {rate:.365}, {rate:.77}, {rate:.153},
@@ -1254,7 +1165,7 @@ function mulberry32(seed) {
   };
 }
 const clamp=(x,lo=0,hi=1)=>Math.min(hi,Math.max(lo,x));
-function readSkin(buffer) {
+function readSkin(buffer,standing=null) {
   const b=buffer instanceof ArrayBuffer ? buffer : buffer.buffer.slice(buffer.byteOffset,buffer.byteOffset+buffer.byteLength);
   const [nx,ny,nz,count]=new Int32Array(b,0,4);
   const [cell,ox,oy,oz]=new Float32Array(b,16,4);
@@ -1269,7 +1180,9 @@ function readSkin(buffer) {
     if(x>=nx||y>=ny||z>=nz||part>23||view>=72||labels[j]!==255)throw new Error('Bad surface cell');
     labels[j]=part;spots[i]=j;counts[part]=(counts[part]||0)+1;
   }
-  return {nx,ny,nz,cell,ox,oy,oz,count,bytes,labels,spots,counts};
+  const exposed=standing?Uint8Array.from(atob(standing),c=>c.charCodeAt(0)):null;
+  if(exposed&&exposed.length!==Math.ceil(count/8))throw Error('Stale standing view data');
+  return {nx,ny,nz,cell,ox,oy,oz,count,bytes,labels,spots,counts,exposed};
 }
 // A = immutable resistance. Precompute only these few bounded ellipsoids on load.
 function soilField(spec,k){
@@ -1324,9 +1237,29 @@ const FINISHES={
           depth:.067,tools:[17,15,16,11,12],print:[0,1408,1011,217]},
   atlas: {tools:[13,15,8,16,11,12],print:[1536,340,512,336]}
 };
+// A second detail has its own mask, local sequence and camera position. All
+// coordinates are on the display model, in the same world units as the wash.
+const SECONDARY={
+  koa:   {kind:6,label:'Переднее колесо',at:[.905,.343,1.244],w:.738,h:.738,depth:.11,tint:'#152b39',tools:[20,21]},
+  ranger:{kind:2,label:'Стекло тента',at:[.861,1.53,-1.202],w:.666,h:.313,depth:.024,tint:'#9be2fc',tools:[14,7,19,8]},
+  rescue:{kind:1,label:'Низ двери',at:[.705,.722,.122],w:.63,h:.302,depth:.153,tint:'#fd551c',tools:[5,10,6,8]},
+  dune:  {kind:1,label:'Боковая панель',at:[1.65,.967,-1.145],w:.565,h:.334,depth:.074,tint:'#cb9758',tools:[13,5,10,6,8]},
+  swift: {kind:5,label:'Бортовой номер',at:[.504,1.376,3.257],w:.775,h:.324,depth:.18,tint:'#ffc746',tools:[17,18,8]},
+  marine:{kind:2,label:'Стекло кабины',at:[1.492,1.691,1.766],w:.733,h:.345,depth:.126,tint:'#9be2fc',tools:[14,7,19,8]},
+  polar: {kind:6,label:'Заднее колесо',at:[1.267,.515,-1.512],w:1.103,h:1.103,depth:.204,tint:'#183238',tools:[20,21]},
+  tow:   {kind:5,label:'Знак на борту',at:[1.518,1.338,-.097],w:.382,h:.255,depth:.048,tint:'#ffba25',tools:[17,18,8]},
+  aurora:{kind:1,label:'Боковая панель',at:[1.77,1.072,-1.553],w:.856,h:.225,depth:.08,tint:'#638497',tools:[5,10,6,18,8]},
+  atlas: {kind:5,label:'Полоса на борту',at:[1.664,3.137,4.922],w:1.088,h:.441,depth:.217,tint:'#ffc746',tools:[17,18,8]}
+};
 function panelFor(spec,pace){
   const p=PANELS[spec.file],extra=pace&&FINISHES[spec.file];
   return extra?{...p,...extra}:p;
+}
+function sitesFor(spec,pace){
+  return [panelFor(spec,pace),pace&&SECONDARY[spec.file]].filter(Boolean);
+}
+function workToolsFor(spec,pace){
+  return sitesFor(spec,pace).flatMap(panel=>panel.tools);
 }
 function toolFor(id){
   return CFG.heads[id]||CFG.portraitPace.extras[id-CFG.heads.length];
@@ -1339,8 +1272,7 @@ const dents=[[.193,.455],[.508,.293],[.794,.564]];
 const tarSpots=[[.183,.605],[.496,.371],[.819,.589]];
 const beads=[[.216,.633],[.505,.425],[.782,.404]];
 const lanes=[.195,.5,.805];
-function makePanel(spec,pace){
-  const panel=panelFor(spec,pace);
+function makePanel(spec,pace,panel=panelFor(spec,pace)){
   if(!panel)return null;
   const w=CFG.mapWidth,h=Math.round(w*panel.h/panel.w),N=w*h;
   const need=new Uint8Array(N);
@@ -1360,16 +1292,18 @@ function makePanel(spec,pace){
         d=Math.min(d,Math.hypot((u-x)*span,(line-bias-tilt*u)*thick)+n);
       }
       d=Math.max(d,2.4*Math.max(Math.abs(u),Math.abs(v))-.666);
-    }else if(panel.kind===2)d=Math.hypot(u*.88,v*.94)+.017*Math.sin(u*29+v*11);
+    }else if(panel.kind===6)d=.31+Math.abs(Math.hypot(u,v)-.355)*1.24;
+    else if(panel.kind===2)d=Math.hypot(u*.88,v*.94)+.017*Math.sin(u*29+v*11);
     else d=Math.max(Math.abs(u)*.867,Math.abs(v)*.982);
     need[y*w+x]=Math.round(255*clamp((.443-d)*8.55));
     cap+=need[y*w+x]*255;
   }
-  return {panel,w,h,need,cap,amount:0,trail:new Uint8Array(N),mask:new Uint8Array(N),turns:[0,0,0,0],pull:-1,rev:0};
+  return {panel,w,h,need,cap,amount:0,trail:new Uint8Array(N),mask:new Uint8Array(N),
+    residue:pace?new Float32Array(N):null,turns:[0,0,0,0],pull:-1,rev:0};
 }
 function overall(g){
   const base=CFG.stages.length,weight=g.work?CFG.washShare:1;
-  return workPhase(g)?weight+(1-weight)*(g.phase-base+g.coverage)/g.work.panel.tools.length:
+  return workPhase(g)?weight+(1-weight)*(g.phase-base+g.coverage)/(g.plan.length-base):
     weight*(g.phase+g.coverage)/base;
 }
 function resetPanel(w){
@@ -1542,7 +1476,11 @@ function pressPanel(g,from,to,tool,t,elapsed){
     if(g.phase===g.plan.length-1){
       g.coverage=1;g.clean=1;g.won=true;g.wonAt=t;
     }else{
-      g.phase++;g.coverage=0;g.phaseAt=t;resetPanel(w);g.clean=overall(g);
+      g.phase++;g.coverage=0;g.phaseAt=t;
+      const panel=g.sites[currentStep(g).site];
+      if(panel!==w.panel)g.work=makePanel(g.spec,g.pace,panel);
+      else resetPanel(w);
+      g.clean=overall(g);
     }
   }
   return 1;
@@ -1581,8 +1519,7 @@ function panelTarget(g){
 function createState(num,skin,pace=null) {
   const spec=LEVELS[num-1];
   if(!spec||!spec.parts.every((_,i)=>skin.counts[i]>0)||skin.counts.length!==spec.parts.length)throw new Error('Unexpected sections');
-  const work=makePanel(spec,pace);
-  if(work&&pace)work.residue=new Float32Array(work.mask.length);
+  const sites=sitesFor(spec,pace),work=makePanel(spec,pace,sites[0]);
   // Only the active edition gets this tuning. Never change the shared heads or
   // a saved field, so the two variants can be exercised in one simulation.
   const heads=pace?CFG.heads.map((h,i)=>{
@@ -1590,24 +1527,28 @@ function createState(num,skin,pace=null) {
     if(h.x)for(const axis of ['x','y','z'])tuned[axis]*=pace.spanByModel[spec.file]??pace.washRadius;
     return tuned;
   }).concat(pace.extras):CFG.heads;
-  const plan=CFG.stages.concat(work?work.panel.tools.map(i=>heads[i]):[]);
+  const plan=CFG.stages.concat(sites.flatMap((panel,site)=>
+    panel.tools.map((id,step)=>({...heads[id],site,step}))));
   // Keep the original spatial field for runoff, GPU uploads and save files.
   // Index only the mandatory contacts in a separate, edition-local score map.
   const roof=pace?.roofs[spec.file],score=pace?skin.labels.slice():skin.labels;
   const counts=skin.counts.slice();
   if(pace)for(let i=0;i<skin.count;i++){
     const j=skin.spots[i],part=score[j],k=i*5,b=skin.bytes;
-    if(b[k+4]<pace.upperView&&(!roof||part!==roof[0]||
-        roof.length>1&&(skin.oy+(b[k+1]+.5)*skin.cell<roof[1]||skin.oz+(b[k+2]+.5)*skin.cell<roof[2])))continue;
+    const top=roof&&part===roof[0]&&(roof.length===1||
+      skin.oy+(b[k+1]+.5)*skin.cell>=roof[1]&&(roof.length===2||skin.oz+(b[k+2]+.5)*skin.cell>=roof[2]));
+    const seen=!skin.exposed||(skin.exposed[i>>3]&(1<<(i&7)));
+    if(!top&&seen&&b[k+4]<pace.upperView)continue;
     score[j]=255;counts[part]--;
   }
   const weight=spec.weight.reduce((s,v,i)=>s+(counts[i]?v:0),0);
   return {
-    num,scene:spec.scene??num,spec,skin,plan,work,pace,heads,score,roof,field:soilField(spec,skin),phase:0,phaseAt:-1,coverage:0,
+    num,scene:spec.scene??num,spec,skin,plan,sites,work,pace,heads,score,roof,field:soilField(spec,skin),phase:0,phaseAt:-1,coverage:0,
     // Bounds are inclusive at the low end and exclusive at the high end. No renderer in the core.
     region:null,wetRegion:null,fullUpload:true,
     film:new Float64Array(skin.labels.length),wet:[],filmAt:0,
     parts:spec.parts.map((name,i)=>({name,amount:0,cap:Math.max(1,counts[i])*255,optional:!counts[i],
+      narrow:!!pace&&counts[i]>0&&counts[i]<skin.counts[i]*pace.edgeShare,
       weight:counts[i]?spec.weight[i]/weight:0,complete:!counts[i],at:-1})),
     won:false,wonAt:0,pressureMs:0,changes:0,revision:0,clean:0
   };
@@ -1633,7 +1574,8 @@ function refresh(g,t){
   const stage=currentStep(g);
   for(let i=0;i<g.parts.length;i++){
     const p=g.parts[i];
-    if(!p.complete&&p.amount>=p.cap*(i===g.spec.high?stage.high:stage.finish)){
+    const target=p.narrow?Math.min(stage.high,g.pace.edgeFinish):i===g.spec.high?stage.high:stage.finish;
+    if(!p.complete&&p.amount>=p.cap*target){
       p.complete=true;p.at=t;
     }
   }
@@ -1698,8 +1640,9 @@ function dab(g,at,tool,t,strength,yaw=0,pitch=0){
         // in worked foam, so the strands really bend along the player's path.
         if(wiping(tool))F[o+1]=Math.max(F[o+1],Math.round(255*(1-Math.sqrt(d))));
         const label=g.score[j];
-        if(label!==255&&next!==F[o]&&!g.parts[label].complete){
-          g.parts[label].amount+=next-F[o];hits++;
+        if(next!==F[o]){
+          if(label!==255&&!g.parts[label].complete){g.parts[label].amount+=next-F[o];hits++;}
+          else if(g.pace&&label===255&&k.labels[j]!==255)hits++; // Cosmetic work still moves water and foam.
         }
         F[o]=next;
         if(!F[o+2])g.wet.push(j);
@@ -2124,8 +2067,8 @@ uniform vec3 uKnock,uFocus;
 uniform vec2 uWindow;
 uniform sampler2D uPanel;
 uniform vec4 uDamage,uJobInfo,uBolts,uBodyOps,uDecalOps,uFinishOps,uDetailOps;
-uniform vec3 uRoof;
-uniform vec2 uPanelLens;
+uniform vec2 uPanelLens,uMountedScale;
+uniform vec4 uMounted;
 float treatment(float status,float mask){
   return status>.5?1.:status<-.5?0.:mask;
 }
@@ -2287,7 +2230,57 @@ vec3 waterBlade(vec3 color,vec2 q,float grit,float fade){
   float arrow=1.-smoothstep(.002,.009,max(abs(vx)-.045,abs(q.y-top-.055+abs(vx)*1.44)-.009));
   return mix(result,vec3(1.,.773,.121),arrow*(1.-step(1.,moved)));
 }
+vec3 rallyPlate(vec3 colour,vec2 q,float ratio,bool mounted,float show,float cloth,
+                float rubbed,float grain,float grit,float oxide,float light,float intensity){
+  // An enamel rally number with four recessed chrome fasteners.
+  vec2 f=q-.5;
+  float wiped=mounted?1.:uMode!=0.?show:cloth;
+  float studsDone=step(.5,uDecalOps.w);
+  vec2 b=abs(f)-vec2(.455,.409);b.y*=ratio;
+  float rim=length(max(b,0.))+min(0.,max(b.x,b.y))-.032;
+  float fade=1.-smoothstep(.0,.006,rim);
+  vec3 edge=mix(vec3(.058,.093,.132),vec3(.838,.896,.947),.5+.47*sin(397.*rim+f.y*5.7));
+  vec3 plaque=mix(colour*.756+vec3(.014,.019,.022),edge,1.-smoothstep(.004,.016,abs(rim+.011)));
+  float dust=(1.-wiped)*(.63+grit*.364+oxide*.36)*intensity;
+  plaque=mix(plaque,(vec3(.57,.356,.192)+grain*.37+grit*.31)*light,sat(dust));
+  float field=(1.-smoothstep(.309,.391,abs(f.x)))*(1.-smoothstep(.332,.445,abs(f.y)));
+  vec3 original=mix(colour,plaque,fade);
+  if(mounted)colour=mix(original,colour,field*.79);
+  else if(uMode==0.){
+    vec3 primed=mix(original,vec3(.157,.221,.245)*light+.12*grain,field*wiped*.972);
+    vec3 enamel=uDetailOps.x< -1.5?original:mix(original,colour,field*.79);
+    colour=transfer(primed,enamel,q,field,grain,rubbed);
+  }else colour=original;
+  vec2 bolt=vec2(f.x<0.?.092:.908,f.y<0.?.157:.843);
+  vec2 uv=(q-bolt)*vec2(1.,ratio);
+  float d=length(uv);
+  if(d>.094)return colour;
+  float spin=f.y<0.?(f.x<0.?uBolts.x:uBolts.y):(f.x<0.?uBolts.z:uBolts.w);
+  if(mounted)spin=1.;
+  else if(uMode!=0.)spin=show;
+  else if(studsDone>.5)spin=1.;
+  float loose=1.-spin;
+  float ring=1.-smoothstep(.002,.005,abs(d-.048-.004*sin(uTime*6.*uWind)));
+  if(uMode==0.&&uJobInfo.z==9.&&loose>.001)
+    colour=mix(colour,vec3(1.,.709,.081),ring*.914);
+  float shadow=length(uv-vec2(.004,.009)*loose);
+  colour*=1.-.78*(1.-smoothstep(.024,.043,shadow));
+  float angle=spin*16.493-.79,c=cos(angle),s=sin(angle);
+  vec2 slot=abs(mat2(c,-s,s,c)*uv);
+  float groove=1.-smoothstep(.002,.004,min(slot.x,slot.y));
+  float bevel=smoothstep(.019,.024,d)-smoothstep(.026,.029,d);
+  float gleam=.87-.31*sin(atan(uv.y,uv.x)*2.-spin*10.)+.18*sin(d*550.);
+  vec3 chrome=mix(vec3(.585,.675,.72),vec3(.774,.895,.967),spin)*gleam;
+  chrome+=bevel*(-.22-uv.y*26.);
+  chrome*=1.-.91*groove*(1.-smoothstep(.012,.017,d));
+  return mix(colour,chrome,1.-smoothstep(.026,.029,d));
+}
 vec3 workshop(vec3 colour,vec3 p,float show,float grain,float ao,vec3 sun){
+  if(uMounted.w>0.&&abs(p.x-uMounted.x)<uMounted.w&&(uMode==0.||show>.5)){
+    vec2 mountedUV=.5-(p.zy-uMounted.zy)*uMountedScale;
+    if(all(lessThanEqual(abs(mountedUV-.5),vec2(.5))))
+      return rallyPlate(colour,mountedUV,uMountedScale.x/uMountedScale.y,true,1.,1.,1.,grain,0.,0.,1.,0.);
+  }
   vec3 r=p-uDamage.xyz;
   float kind=uDamage.w;
   if(kind<.5||abs(r.x)>uJobInfo.w)return colour;
@@ -2310,6 +2303,25 @@ vec3 workshop(vec3 colour,vec3 p,float show,float grain,float ao,vec3 sun){
   float grit=texture2D(uDock,q*1.52).g-.51;
   float oxide=texture2D(uGrime,q*vec2(.81,.55)+.171).r;
   float light=clamp(ao*.372+dot(sun,vec3(.09,.24,.14))+.41,.51,1.14);
+  if(kind>5.5){
+    // Keep the sidewall tread and lettering. The brush lifts road dust and
+    // leaves a pale lather. The second pass reveals dark, satin rubber.
+    float rad=length(f);
+    float band=smoothstep(.244,.292,rad)*(1.-smoothstep(.422,.463,rad))*smoothstep(.04,.373,intensity);
+    float clean=treatment(uDetailOps.y,rubbed);
+    float treated=treatment(uDetailOps.z,rubbed);
+    if(uMode<0.){clean=0.;treated=0.;}
+    float scuff=smoothstep(.27,.75,oxide+grit*.43+.084*sin(236.*rad));
+    vec3 dust=vec3(.49,.342,.223)*(.88+grit*.46)*light;
+    vec3 dirty=mix(colour,dust,.38+.52*scuff);
+    float streak=.5+.5*cos(rad*316.+6.*grit);
+    float froth=clamp(.19+.54*scuff+.09*streak+.17*brush.b,0.,.9);
+    vec3 soapy=mix(colour,vec3(.79,.904,.955)*light,froth);
+    float glint=pow(max(0.,dot(f/max(.01,rad),vec2(-.54,-.84))),6.);
+    vec3 shine=vec3(.13,.16,.19)*glint*(.59+.27*streak);
+    vec3 fresh=colour*mix(vec3(.58,.65,.718),vec3(1.),smoothstep(.34,.69,colour.g))+shine;
+    return mix(colour,mix(mix(dirty,soapy,clean),fresh,treated),band);
+  }
   if(uDetailOps.y>=-1.&&uDetailOps.y<.5&&uMode<=0.){
     vec2 unit=vec2(1.,uJobInfo.x/uJobInfo.y);
     vec3 cleared=uDetailOps.y==0.?uBolts.xyz:vec3(0.);
@@ -2404,45 +2416,7 @@ vec3 workshop(vec3 colour,vec3 p,float show,float grain,float ao,vec3 sun){
     vec3 under=mix(colour,mix(spent,base,lifted),cover);
     return transfer(under,colour,q,cover,grain,rubbed);
   }
-  // An enamel rally number with four recessed chrome fasteners.
-  float wiped=uMode!=0.?show:cloth;
-  float studsDone=step(.5,uDecalOps.w);
-  vec2 b=abs(f)-vec2(.455,.409);b.y*=uJobInfo.x/uJobInfo.y;
-  float rim=length(max(b,0.))+min(0.,max(b.x,b.y))-.032;
-  float fade=1.-smoothstep(.0,.006,rim);
-  vec3 edge=mix(vec3(.058,.093,.132),vec3(.838,.896,.947),.5+.47*sin(397.*rim+f.y*5.7));
-  vec3 plaque=mix(colour*.756+vec3(.014,.019,.022),edge,1.-smoothstep(.004,.016,abs(rim+.011)));
-  float dust=(1.-wiped)*(.63+grit*.364+oxide*.36)*intensity;
-  plaque=mix(plaque,(vec3(.57,.356,.192)+grain*.37+grit*.31)*light,sat(dust));
-  float field=(1.-smoothstep(.309,.391,abs(f.x)))*(1.-smoothstep(.332,.445,abs(f.y)));
-  vec3 original=mix(colour,plaque,fade);
-  if(uMode==0.){
-    vec3 primed=mix(original,vec3(.157,.221,.245)*light+.12*grain,field*wiped*.972);
-    vec3 enamel=uDetailOps.x< -1.5?original:mix(original,colour,field*.79);
-    colour=transfer(primed,enamel,q,field,grain,rubbed);
-  }else colour=original;
-  vec2 bolt=vec2(f.x<0.?.092:.908,f.y<0.?.157:.843);
-  vec2 uv=(q-bolt)*vec2(1.,uJobInfo.x/uJobInfo.y);
-  float d=length(uv);
-  if(d>.094)return colour;
-  float spin=f.y<0.?(f.x<0.?uBolts.x:uBolts.y):(f.x<0.?uBolts.z:uBolts.w);
-  if(uMode!=0.)spin=show;
-  else if(studsDone>.5)spin=1.;
-  float loose=1.-spin;
-  float ring=1.-smoothstep(.002,.005,abs(d-.048-.004*sin(uTime*6.*uWind)));
-  if(uMode==0.&&uJobInfo.z==9.&&loose>.001)
-    colour=mix(colour,vec3(1.,.709,.081),ring*.914);
-  float shadow=length(uv-vec2(.004,.009)*loose);
-  colour*=1.-.78*(1.-smoothstep(.024,.043,shadow));
-  float angle=spin*16.493-.79,c=cos(angle),s=sin(angle);
-  vec2 slot=abs(mat2(c,-s,s,c)*uv);
-  float groove=1.-smoothstep(.002,.004,min(slot.x,slot.y));
-  float bevel=smoothstep(.019,.024,d)-smoothstep(.026,.029,d);
-  float gleam=.87-.31*sin(atan(uv.y,uv.x)*2.-spin*10.)+.18*sin(d*550.);
-  vec3 chrome=mix(vec3(.585,.675,.72),vec3(.774,.895,.967),spin)*gleam;
-  chrome+=bevel*(-.22-uv.y*26.);
-  chrome*=1.-.91*groove*(1.-smoothstep(.012,.017,d));
-  return mix(colour,chrome,1.-smoothstep(.026,.029,d));
+  return rallyPlate(colour,q,uJobInfo.x/uJobInfo.y,false,show,cloth,rubbed,grain,grit,oxide,light,intensity);
 }
 vec3 triplanar(vec3 p,vec3 n){
   vec3 w=n*n;w*=w;w*=w;
@@ -2510,8 +2484,7 @@ void main(){
   vec3 p=vP;
   vec3 grit=vec3(0.);
   float grain=texture2D(uDock,(vP.xy+vP.z*vec2(.761,.442))*(uTool>.5?6.7:1.04)).g-.50;
-  bool roof=abs(vParam.y-uRoof.x)<.45&&p.y>=uRoof.y&&p.z>=uRoof.z;
-  if(uTool<.5&&vParam.y<20.&&!roof){
+  if(uTool<.5&&vParam.y<20.){
     int i=clamp(int(vParam.y+.5),0,5);
     finish=uMode>0.?1.:(uMode<0.?0.:uDone[i]);
     if(uWipe>=0.&&uMode!=0.){
@@ -3095,8 +3068,8 @@ class Stage {
       uInspect:0,uFocus:V3(),uPolish:0,uMode:0,uWipe:-1,uTool:0,uPower:0,uRotor:0,uWindow:new T.Vector2(),
       uCam:new T.Matrix3(),uCone:V3(),uDrift:0,uMirror:this.mirror.texture,uMirrorPV:new T.Matrix4(),uMirrorOn:1,
       uPanel:null,uDamage:new T.Vector4(0,0,0,0),uBolts:new T.Vector4(),uJobInfo:new T.Vector4(),
+      uMounted:new T.Vector4(0,0,0,0),uMountedScale:new T.Vector2(),
       uBodyOps:new T.Vector4(),uDecalOps:new T.Vector4(),uFinishOps:new T.Vector4(),uDetailOps:new T.Vector4(),uPanelLens:new T.Vector2(),
-      uRoof:V3(-1,0,0),
       uRing:V3(),uSoap:null,uPhase:0,uJob:0,uPuddle:null,uStep:V3(),uKnock:V3(),uBlast:0,uGrain:1,uVanish:0
     });
     this.finishLayer=new FinishLayer(this);
@@ -3132,7 +3105,8 @@ class Stage {
         l.back?texture(l.back+'.webp','sky'):null,binary(location+'.glb'),texture(location+'-shade.webp','shadow')]);
       if(this.seq!==key){sky.dispose();shadow.dispose();back?.dispose();bayShade.dispose();return;}
       const geo=geometry(asset);
-      payload={n,geo,wind:windMap(l),reflection:reflectionMesh(geo,l.pad||1),sky,shadow,back,skin:readSkin(skin),hull:hull(geo,this.optics?.frames?.[n-1]),props:geometry(props),bayShade};
+      payload={n,geo,wind:windMap(l),reflection:reflectionMesh(geo,l.pad||1),sky,shadow,back,
+        skin:readSkin(skin,this.optics?.standing?.[l.file]),hull:hull(geo,this.optics?.frames?.[n-1]),props:geometry(props),bayShade};
       if(this.cached){
         this.cached.geo.dispose();this.cached.wind.dispose();this.cached.sky.dispose();this.cached.shadow.dispose();this.cached.back?.dispose();
         this.cached.reflection.dispose();this.cached.props.dispose();this.cached.bayShade.dispose();
@@ -3151,7 +3125,6 @@ class Stage {
     const U=this.U,k=g.skin;
     U.uWindMap.value=payload.wind;U.uSky.value=payload.sky;U.uBack.value=payload.back||payload.sky;U.uShadow.value=payload.shadow;U.uCold.value=l.cold??(g.scene===2?1:0);
     U.uPad.value=l.pad||1;U.uLevel.value=g.scene;
-    U.uRoof.value.set(g.roof?.[0]??-1,g.roof?.[1]??-100,g.roof?.[2]??-100);
     U.uYard.value=payload.bayShade;
     U.uAz.value=l.initial+(l.az??(n===1?.108:-.18));
     U.uSun.value.fromArray(l.sun||(n===1?[-.8,.57,.31]:[-.73,.46,.56])).normalize();
@@ -3223,27 +3196,42 @@ class Stage {
   }
   // Fit the projected hull in an exact, bounded frame. This is also the playable
   // camera in the portrait edition. Occlusion, projection and picking use one lens.
-  pose(yaw,pitch,zoom=1,panX=0,panY=0){
+  pose(yaw,pitch,zoom=1,panX=0,panY=0,eye=null){
     if(this.walking){this.poseValid=false;this.walking=false;}
-    if(this.poseValid&&yaw===this.yaw&&pitch===this.pitch&&zoom===this.zoom&&panX===this.panX&&panY===this.panY)return;
+    if(this.poseValid&&yaw===this.yaw&&eye===this.fixedEye&&(eye!=null||pitch===this.pitch)&&zoom===this.zoom&&panX===this.panX&&panY===this.panY)return;
     this.poseValid=true;this.panX=panX;this.panY=panY;
-    this.yaw=yaw;this.pitch=pitch;this.zoom=zoom;
+    this.yaw=yaw;this.fixedEye=eye;this.zoom=zoom;
     const cam=this.cam,tan=this.tan;
-    const c=Math.cos(yaw),s=Math.sin(yaw),a=Math.cos(pitch),b=Math.sin(pitch);
-    const out=V3(s*a,b,c*a),right=V3(c,0,-s),up=out.clone().cross(right);
+    const c=Math.cos(yaw),s=Math.sin(yaw);
+    const out=V3(),right=V3(c,0,-s),up=V3();
     this.out=out;this.right=right;this.up=up;
     const horizontal=tan*cam.aspect*(this.optics?.width??.712);
     const vertical=tan*(this.optics?.height??.62);
-    let l=-Infinity,r=-Infinity,t=-Infinity,d=-Infinity;
-    for(const p of this.hull){
-      const x=p.dot(right)/horizontal,y=p.dot(up)/vertical,z=p.dot(out);
-      l=Math.max(l,z-x);r=Math.max(r,z+x);
-      t=Math.max(t,z+y);d=Math.max(d,z-y);
+    // At standing height only the gaze tilts to fit the body. Estimate that
+    // angle from the previous pose, then solve the projected hull at this yaw.
+    // The points also bound long tails and low wheels in perspective.
+    let distance,x,y,priorError,priorAngle;
+    for(let i=0;i<8;i++){
+      const a=Math.cos(pitch),b=Math.sin(pitch);
+      out.set(s*a,b,c*a);up.crossVectors(out,right);
+      let l=-Infinity,r=-Infinity,t=-Infinity,d=-Infinity;
+      for(const p of this.hull){
+        const px=p.dot(right)/horizontal,py=p.dot(up)/vertical,z=p.dot(out);
+        l=Math.max(l,z-px);r=Math.max(r,z+px);
+        t=Math.max(t,z+py);d=Math.max(d,z-py);
+      }
+      distance=Math.max(l+r,t+d)*.5;
+      x=(r-l)*horizontal*.5;y=(t-d)*vertical*.5;
+      if(eye==null||i===7)break;
+      const error=y*a+distance*b-eye;
+      if(Math.abs(error)<.00004)break;
+      const slope=i?(error-priorError)/(pitch-priorAngle):distance;
+      priorError=error;priorAngle=pitch;
+      pitch-=error/(slope>.1?slope:distance);
     }
-    let distance=Math.max(l+r,t+d)*.5;
-    const x=(r-l)*horizontal*.5;
-    const y=(t-d)*vertical*.5;
+    this.pitch=pitch;
     this.center=right.clone().multiplyScalar(x).addScaledVector(up,y);
+    if(eye!=null)this.center.y=eye-distance*out.y;
     this.distance=distance;
     cam.position.copy(this.center).addScaledVector(out,distance);
     cam.up.copy(up);
@@ -3290,7 +3278,9 @@ class Stage {
     let flash=false;
     for(let i=0;i<g.parts.length;i++){
       const p=g.parts[i];
-      U.uDone.value[i]=+p.complete;
+      // Optional surfaces keep responding to every pass, including the roof.
+      // Seal the remaining suds on entry into the workshop.
+      U.uDone.value[i]=+(p.complete&&(!p.optional||workPhase(g)||g.won));
       U.uFlash.value[i]=p.at<0||reduceMotion?0:clamp(1-(t-p.at)/CFG.sweepMs);
       flash=flash||U.uFlash.value[i]>0;
     }
@@ -5103,16 +5093,17 @@ class HandTools{
     }
   }
   draw(t,dt,tool){
-    const id=tool.head,stage=this.s,a=stage.w/stage.h,body=this.body;
+    // The tyre uses the detailing brush, then a soft sponge held like a cloth.
+    const id=tool.head===20?17:tool.head===21?8:tool.head,stage=this.s,a=stage.w/stage.h,body=this.body;
     if((id<4||tool.lower>.99)&&t>=this.tail)return;
-    const swap=id!==this.id;
+    const swap=tool.head!==this.id;
     this.cam.left=-a;this.cam.right=a;this.cam.updateProjectionMatrix();
     this.u.px.value=stage.canvas.height*.5;
     const moving=!reduceMotion;
     const on=tool.active;
     if(swap){
-      this.id=id;this.down=false;
-      if(id>=4&&id!==16)body.geometry=this.models.get(id);
+      this.id=tool.head;this.down=false;
+      if(id>=4&&id!==16)body.geometry=this.models.get(tool.head);
       this.aim.set(id===4?.308*a:.554*a,-.977);
       this.vel.set(0,0);
       this.force=0;
@@ -5160,8 +5151,8 @@ class HandTools{
       this.liner.position.set(seam,y,-.13);
       this.liner.scale.set(.181*span*(.735+.462*compressed),span*2*base.h/base.w*(base.kind===3?.767:.814),1);
     }
-    const radius=stage.g.heads[id].radius;
-    const size=id===17?.473*span:id===18?.514*span:id===19?.627*span:
+    const radius=stage.g.heads[tool.head].radius;
+    const size=tool.head===21?.396*span:id===17?.473*span:id===18?.514*span:id===19?.627*span:
       id===4?(on?.398:.486):id===9?.502:id===6?.596:peel?.356:id===13?.392*span:
       id===10||id===15?.415*span:id===14?.518:id===11?.521*span:radius?3.77*radius*span:.5;
     let scale=size*(on?1:1.027)*(1-.095*compressed*(id===4||id===8?1:0));
@@ -5595,8 +5586,10 @@ class WashAudio {
     }else if(dirt)this.burst(1546+r()*782,.137*distance,.121);
   }
   touch(id){
-    this.hand=id;this.lastRub=-Infinity;this.nextFizz=0;
     this.report('touch-'+id);
+    if(id===20)id=17;
+    if(id===21)id=4;
+    this.hand=id;this.lastRub=-Infinity;this.nextFizz=0;
     if(!this.ctx||this.off)return;
     if(id===4){
       this.burst(938,.239,.131);this.blip(172,61,.042,.118);
@@ -5784,6 +5777,7 @@ class Haptics{
 }
 
 </script>
+<script>window.JET_STANDING={"koa":"//8AOAAAB/////////////8M/P//////////8P//P/jf//////////////////////////8PAMD/+f////n/////B/j///D//wH+/z/A//////////////n/////////////////////////////////////////////////////////////////////5/+f///nh////////////////////////////////////////38BAADo////BwDg/f//////////////////B/75+///H///////////////z/wfAOAPAADA////////////f/7hAAAAABD2/+/////X/3/+jB8AfsDw/////////3n+AwAAAGD////f/////5//AAAAADDn////////////z38AAADgHX6zH//h//////////wHAAAAvhv+P/z8fODgGB3u////////8z8AACAAAIAbAM7n////gfe//////////A8EAAAw78H/////H5gxwP//////f/8hAAAA77cDAOP/////4zEe/v////////xDAAAA8P2yguD//////w9u//////9//ocAAAA84MctCJD0//n///8Hzv//////f/6HAAAAvM5fUxA47P////8/8P////////wPAQAAGADe968JANz+f/7///+B8/////////wPAQAACADU719BANCF////////Pvz///////sfAgAA8ACvv/cJAnABDP////8/jxGA/v///////BdIAAAA+g8A/Pf/zw8AAP//////+3lmgP///////+fPhg0AAPD7APC9AA0QQAAG8L////99eIwD////////P79DAAAABmChEAAABOf/z5+fH37iAP78+f////////xDAAAAAlDQIAAAAP0LP+KH//////////MfAgAABIDCIAAAABjn////////////+Q8BAAAEAAocCAAAAPz///////////8QAAAgAFAAAwQAAAD//////////z//QwAAgABAQSAAAAD4///////////8DwEAAAKAAggQAAAA8P//////////zz8EAAACAAUwIAAAAOD///////////wPAQAAAAABGCAAAAD+/////////+d/CAAAAAAgYIAAAADg/////////3/+hwAAQAAgMEAAAADA///////////5HwIAAAAAAihAAAAA4P///////////A8BAAAAQAEJEAAAAMD///////////kPAQAAAFAACQgAAADg///////////8hwAAAACggAQEAAAA8P///////////w8BAIAAUJBAAAAAwP///+///////z8EAAACgAIJBAAAAPz////2//////+HAABAAChIIAAAAID////f7P//////PwQAAAgABRIIAAAA4P///zf7//////8PAQCAAFBICAAAAPj///+3//////8PAQCAAAUABAAAAPz////7//////9DAAAgABQACAAAAOD///////////9/CAAA8D8A/C8AAEAAAAAA///////////ne+ABAOA/4C9FCQAAAOD///////////wfAgAA/AcA/gsAAARAAADw/////////3/+hwAAAAAABAA0AAIAAP7/////////z/8QAAAAAEAAAA0kYADw/////////z//QwAAAAAABAAaJDAA+P////////+f/yEAAAAAAAJAg8EAAPz/////////n/8hAAAAAAABAGgYDACA//////////9//iEAAEAAoACABjAAAP7/////////n/8hAAAAAKAAoAEMAID//////////5//IQAAAAGAAqABAwAA/v////////+//xAAAIAAQAEaMAAAMM73///////////zHwIAABAAKGhgAADwfugBX/j///////9//kMAAAACAEWHGAAA+P9//vz84WcewOfP/7/9////P/8QAACAAKCaYwAAAPz///+/D45x4P///////+dvCAAAQABQzXcAAPz/////fp4Z4P///////3/+hwAAAASA6n4DAADA8P////93jALw///////nHwIAABAAaP+PAQAQ/v//////9/D//////+d/CAAAQABo/w8HAID9//z///8D5///////z/8QAACABWjz/7wAAMD+/////wP////////Pf8MGAADg5wHgef/n//7/DwYC9v/5////B87//////z//DRsAAID/////JdjA+v+fAQDB//////8f2P7///////kfAgAA8P9vxN8OCADA/v///z8e4+H//////3/+gQAAAAwAG35/IQCc/////4ExBvj////////7BwIAAPz7/ikBnM////8D73f////////P/wBAAADgwfz7Awz/H35+PvDgGDtc/v//////z38AAAAAAMDnDwD+8z/+4f/////////5DwAAAPwBwJz/////////vf//z38AAADglwD+/////+/3bv9/8p8AAAD5DzD8///////2//vv//////kzDAAwvAD/////////////////P/MbDAAAAPj/////////////b38/AMAPAAD4/////////////////5n/z///Pzz///////////////////////9/ACGA////H/gB8v///////////////////////////////////////3////7/Jw7A//+fj/////////+///////////////////////////////MDAOP////x////////////////////////+f////8f+P////+f//////////v/////////////////94b8wfj/MQDg///////////////////////8P/////////9vBv7//9///////////x38h0No/////3AA/v///////wM=","ranger":"/3/9///2N/z5P//f//////9//v/////f////////////////////9z8fAD//7/7t//r//w//f/////////////93//+fzz9sn0vWe/X+/9///7/f/4dl/vn/////////////////////////d8i8933HG+9x4JsO/39s4AAAAAD+////////////P+05xzmOcRwHnO//sMHn////////3z/++BcHHh14HBxwAHgIgAcGCzxgwcMD0f4AAAAAAAAA/P//////////////A//n///7wf8/F/+/4/8I/4/wf+D/4P/A/+D/APgfIPwBAAAA4P8A8P8H8P8/4P//5/////////////////8fHwAA+P////+//////wMAAAD+YQAg8P///9v/////////v/b+HwD8//8/gP///wf4//9//v//////////////////////////+///////////v/8PEMYA8OYfAPgf+Pu+H/7x///n3////////////x3AQAAAAAD//z0QABoEPgAeBD4AP/Oz//8//P//h4AAGAADwADAMAsTTGJgAHJgYABy4MAA5MADwAMAgEMAAAAAPhgAHTAA/AAMgP9/4P//P3z+f+a8gewBAEcAAAAA+P9/fwPA93Ae4AP48bb/f+D//z/8/58ZDvAIG3AAAAAwAgAAAID/3///EI///z984P/v/QP/T7Rt2zYznI8AAAAA+PcbTL5z/v8/+f/KB/4/2f/MzAznAwEAAAAQAAzj/8///x/4/Qf+n2T+t5kZzwcCAAAAAMAw/P/8n/f///GJB/4/mZmf2d32eQABAAAAAgDvf/P5/9//j58/8P/JzPzM3HWaBwAAAACQvf/M//9/7v8fH/h/GJmfmZmZQj8AAAAAAOz+M+f/9v8v/T9n4P/BzMzMzMxMsR8AAAAAAAC2/8z5//+//49j4P/B8/Mzs1vLAQAAAAAAPN+Z8//2//9/Bwb+H/ifn5n/fw4AAAAAAMAQ/5n99v7/n/8/OAP/w8A/87///xwAAAAAADAA7zn/////////MzCPAQz8M/uZ///lAAAAAAAAoMG5///+//9/8P8M/P8//8z/93IAAAAAAADgz2/e////+39PBv7/////7lrzAAAAAAAAAH7u/Lf///7/7wP////hz//stpsHAAAAAAA8HL///PP///7v/x/4//8P////+80DAAAAAKCB+/f74Qf//7x//p///8D/5/+Mjbv3wx8AAAAA8OX/8f/H/8P/gfbz/+H7///A/yczMwNg7z8A/P8PfyAAAAAAwA/5/wH+//+2+f////////8Z5v8fAPj//8MHAgAAAADww/z///8fn////3/+////4If/////x/8/+P8nAGBmzIcAAAAAAH7I/////////wcAgAcAAL7////9z//+/8P///////////////3/PwTg//////9/AACAjwAAAACAH5j//////x8AADgAAHgAAPDw/z8A///////PE4EDAg4AgCEAAAAA8P//Dz84////AAAwnIffA/AHAgAAAACTA2AAmP//AAAwnIe3B8AfCAAAAACTA8AAzP9/AAA4z8PbA8AfAAAAAADzAxiA+f8PAAAzh7cHAD+AAAAAAJgHGID//w8AADOHtwcAfgAgAAAA4Adg+P//AAAwc3h7AOADAAAAAADAAwzA//8HAIAZh7cHgB8AAAAAAADwAAPw//8BAGDG4e0B6AcAAAAAAAAPGID//wMYAABmOL09AP0AAAAAAAB4gAH4/wAAfgAAmJnD2wPQDwAAAAAAAHIAw/8HAMAAADAAAAwAwMwc3h6gHwAAAAAAAPgBAwD/HwBgZmbmAF68OwA+AAAAAAAA+AEG+P8AAMzMzBw8fP8G5IAfAAQAAADgAQbg/wMAAJiZMePoWufHAfDYuzf/9////8/N4Fv5gQMAAAJgAAAAADzAAPx/AAAAZgxj5nSzbQPw53j9//9vdgCAQ4ABAAAAgAcYgP8PAADAzMzMdcy2AUAEAADIzPHwBwIAAAAADzAA8/8BAACYGec5p7ctAfCHAAAAAAAPMPx/AAAAxjBmxgEC4Bv41f8D/x+A+fT9//6/////////////DwAAAADHCAAAAADgAQwA//8/AADA8/6fB8CzPQAAAMAP/v9v/v3////o///////////3/+//////////f/j///9/+PP/////3g/+//8DQA4AA8C/5wUAAGAAAAwAwAAA0AAAmAEALADAtAcAAAC//737/zf///n//3P/O//3/////r+Y/f//v/////9/3o/R////////g///fwBgHgAwAP4PwAAMwzAYxvjjx/////////////////+H/////4f/////////////////////fwAAAIDJAYQBAOAAP8ABHOO2fX9/f39Psn8/AADA////////////////////////////////////////////B5gcQhgAJiYIgmD+8/Pz8+dhAACA/////////39MhhAGgP/////fHAAAYJiHf0Iedoz7////AQAAZgAYIcMf+P/n/////5n///8PAAAwAAAwYMB/4P8H///+//////3fZvYPAAAw//n/w/+B/8P/B/4f+P8H/h8Y+J/5fwD+P/z/pb9lZj4AAMAAAPyTAQBomecDAAD8hx+AHeAAfgAGAPj/HACAdjMfAABgP////wH+/Hnghx/Ae7bPngMA0M77AAAAA/j53////z98/Od/MGwOAEA7Mx8AAGDgx3/8///PA///gzEHAKCdmQ8AALCfz+D5//9/EP+/PwcAoJ3nAwAADGAAPOf/897/84F3wA8AQDszHwAAYAE0z9nv/3////CH/wAAtPN8AACAB54z8////5//+QG+AQBoN38AAIDHc+b8v/3/t//PAwMA0DIzHwAAYNw5c/7/////GQYAoDUzHwAA4P2dOZ+//b/3/z0GAKCdmQ8AAPAw/5k5//v7//490A0AQMvMeAAAgIWG/jnz5////39+AP4AALTMzAcAABgAGPOfmf//////AD6AHwCA9v/2AAAAO39tz5nh//8B/u+PAwDw/x8AAGAA8P+/Pc/w/87jX/5gyAEA+P8PAAAwAOD/v3keeP/v+fAHv8X4HACA////DQAAMADw//fDPwB4APw/eAC+AfBnPhj0HACA///zDwAA8I5/AN4X+P/8v/x+/p/ZBQb9cwAA/nM9AADAAAAAwD8M2UwOAAD///8BAABOAQAAIgAANADAAwAAGCC8Gv7/////AP8//3/g//////9/////DwAAAAAAADjg//8B////9////////////f//PwA2wA8A/P8A4P8fAPz/BwAA/v/////////8///8//9f9///////////////////////////////////////////8f//D/b/5/D///D+////T/L///////+//f//AwD8P/D/g2Ge9z/P4+8AAPf///8P+P8DAL4PAPz/P2AAAGDA////////////////////wP//////////////Aw==","rescue":"4P///+f///////////////8P////9///////////8///Q8L//////5/83j8D5///J37vZ+D8////////+P/nn/v+///////z////f/j///9hAA/g/////3+M/+EHPOD///n/f4z3/wMecAAAAACP8fDzAQ84AAAAwOPx/PADPMACAABAj8fzwz8ADAD//8b//3icz//7///D///w/z/4////H/j/GeD/n///////n/f/QPv/nwHz3/8H5v//c/7//wf++z/8D7/3/7/5H/DP+/9//gP///////8P//3///+//cN//v////////8H/////////x/+f/+///9///f7H/z+////////////5/n/fT7////v4R94/v//////////eej///////9xs3/we/j5/////////Rv38/7vb/a9M+4fePzv/v////////8///32f3i/g/8A/H/+///////////8////BWgA/v/bv+P//////////8/3+fsDwAD8/+/f/wAO3D//////////n/3/2TfAAP//7r+c04cH//n/////////////9n/O46QB/p/J+jwPAD5W////////////////5wHgJxQ64PP///9/+///////92bD/iGU9v///////////+/NAvEPofT/////////Z+n/vTcw+A+h6P//////////z3/vDYN/COX//////////6//3psB/yGU/v///5///9/v/z8j4BsC7aX//////8////+/Nwz8Q9DS/v////8/v//B7x///zPAPwSUkv3/////b/7zg/P4+WeEfwiUpP3//////2zgncebvdnn4f4hlMz+////2v9/brjHj2dveP588/iF8Zbs//9///+/h3f48eyZ/e178wuDX/L//////+1t8HD8+DNj9u1Lf8PwXP///////7v9H38/3nh4//m9xycM3tL//////7///79/PDPj3P8Pj28Yfun//////////j9jBs9PmN/+///////////AcDgAvxB8+///f///P9//PxKDc/AJAb79//9///8/e/////n7/YTAl/7//////59//////w9/4DcEzpL9///////5f/z/////v0Ep7f//////588C/f/v/Xz7C6VU/////v9//8wwfv/P557XB76X/nv//3/+////fzbA7P/z4//+x///////////+/9mDtz/L/SBx+/9/////////95sYP8B6N/7/PlPAP2/1w0CAP+D+f////////49c47D+QdJ+v////3//9/7nfN//kGS/v///////88G5ucfQNr/////////3zPGeP4D+P//////////s7cH/wDm//v///////+/Gf/wb4A0////////f357PP9C/2B+6f//+////3/+//C//9uB/73/////////ef+A/bz92+cSyf///////////z341cz/L/r/////////P98/4Ld5/ifEm+f/8/z/////ef+b3+7/B5h//v///////3//zw/+n8D45/////////98////8/8T8oT+f/7////z//fHe4CZ6f///////P9++PH79/////////+Hv////////////0N+/vf///////+/fwA=","dune":"////VwcAwH8AAP////////////////////////////3/7/////////////9/AACA//////////////8f////n/3//5/3////3v3///+7////////////////////fwDA////////////wP///wMfAACA78D///////////v/3/8ff/j9///v/////+8f/pwPAAAAAOAAAAAAAADM/Pel//f//+/z//+/P3/+zwMAAAAAQAAAAADP+0u////f7///3wfv7///AQAAAAAgAAAAAP//7/9/AAAAAPj9OwAAAO/+///9+Pj///8DAAAAgP//wf//////////////AAAAAAC/9/3/f38+/////weAw//8//n/A/C//+/z/v////8A8MP/Hw8GgASAAfyH8cf7/////w8c/DAwACQAjNknAB4e/v////8HHv7jwQCQADDtMDAAAIEBPP4Bz///f+CBfzwIABIAhH9g4AN88H14cID//x84/HgwACQAzP///////////////////wcAAP72//9ngBPuZv7uDxx+PBgAEgDm////////////////////////////3/8PAAD4w/f+Xyvs//+DgYkEAxmYwPz/////////////XwCA/wdCb2zv/4H+//+DgYkEAAAAqLu7uzsBAAAA9L/B+v8//v//A2AAAMAAAABC/wf8XwAAAIA4MzMzEwAAAEB/+P3/B////wMABgCAAwAAPPq+7/u+zwkAAACgH4Dn///g//8/AMABAMAPABCYASD/7/sJAAAAQP8AwMb3///H////AIABAAATAIBjBrD8/30VAAAAQD8A4BgOBzhA/v//AwAAPAAAAAA/wAFmBgCH+//////fAAAAAKA8AMDh+f7jB+f//38AAAAwAAAAAGAAEGBmAPDb///vBQAAAL4H4IH//x/o//8HgAEAAAMCDge4+////r//7x8AAADg/fz//5ME8zt/9wMAHgASeDMDzgHv////+38AAAB6/v//f8j//w8AHABCAAcDfqD////7PwAAAEv9////4///P4ABgAM20P///8/+AwAAcAyq3/75/P//wf//f2AAcOCD+//2fgAAAAwHfuEHeP7/H/7//8MBHPDw//+7twUAAMDrfgDg8/v/fs/////AgAMH///srQEAAPADgGNgMAAC////Yzhw8P/P3hsAAAADDwAYYPh//Hn+///j4MDB/z+2/AAAgAcAgA+Ax///D/7//zv8wMH/P+z5AQA8AACAn////0H///8cOPj/D/P8AODBAAD/////hGB25+9+ADwA4AEMPPj//8M8PwAOAQDw////j/7/fwAO8AAGHvz/H/L8ADgBAAB+/v//h/7//82BB///hzw/AI4BAADgB4D3//8H/v//vx8Q8P8f8vwAeAgAgB8AFp//j9/z//9/Hnjw/z/k+QHAAwMAfADgMAMDGPL//39YYMH//5DnBwBgABgAPgB4PPz/d/j//38OHPj//zHPDwAAYADDB/D+/x/8//+/AwP//5n3AwAA4GE+////8P//fwCwwIP/f6b9AAAABwP+////+P//3wIP/v/Z8wMAAGf4/f///8DcLc3/7h8zMPD/z54eAAAUA/z5//+H/P//v8MzOPD/z94SAAAcg/wB4PP//4f/////YayCB+7//z6bAQAAvw8fAB4f3z/88fz///8BADigiAcNgw/c//fEPgAAgN1/AIDDcDzAQP7///8BAOAAAgR4IAwM+P//d9s+AADgbw/Aw+b/3/z////DBYD5Bw/8/3/b/g8AAP6A9/8//P///wHwwBj8f/CA/f+/v9///4Pv+f//h////z8ADOAB/wMH/v//f78/ADjg/f//v/8f/v///wAAAA8YcMDvAxvw////3+//4c8A/v///0D//78fAAAADgAAAHiAGPjA/////99/ABgA+O+f9/8/MP7d/PkHAAAHAAAAPBjwB/7/////7g/wH+APCPjw/f8P////AQAAGAAAAOAM+APu/////x8DA/79AwLD8H188HP+//8DAMABAABvwP8A///////+/wMG7gEDDt6PH/gw////AQDAAQDgAwAO8P//H8D//////////78B/4ABP37//8P///8AAHAAA/gDQAf8/38A//////////////8/4D/Df/c//P//BwDgAQbwAXgAAHyA/////f//////P8B/s9/+/8H//38AAADgP8AA///8BwAAwH/P///////n/3fcv//w//8/AAAAEIABmAHg////n///89v+H8n//z8AAAAQwAOYAeD//5dI/sef/2fu+P/3/x8CAAAQAvj/B/D/D8D3//+/B38Y/P//f+C/mb//IAAAAEBwgP9/gP3/3v9/Ft4BA773gx9+HjCA/v+fhwMAAACHAwAAAL/9/5v/OAEAIIABj8/D9///h0P/////wmf//4ap/wDwbTze////fwAAAAAM/f///8LH/v87AP5j/AcAAPgB8Pv////v////f8PQ//////z3/H////9+v/v//3//////G4b5/3//3v4dAAD8/v///fj+////////LwAAAEDj8Z//h+s97/9///////+/v///f/////8Ow/+P/4ef31/6/9///7/v////f/4/4P///wH/AQAAAP7/P/4fAAAYHnh/+Lzf//+/D/r/F95/9wf8//8/YAEAwv+G///9v//HZ/f//+8AAACcH/7////3////BgD4/8sGAP/////////AA//A4YP//8b7v/3/////AwD8/2//////////v3l+AAEaDCgc/n+w//nt////+//////v/zds/P9y5v//5///f//////////++ff/7//9//MRwP/v9v//////////4I8EEv7/+f//////////////////BwAA/z//////1/3/u/3//f//////+//+v//7v//bv/1LfeIHfuC/98H///z//1/79///fw==","swift":"/3fgf/sHOOf83P//9+/4//H7/+9/93D+////f+B9///f////O9//PvD/P/z//38evv//////////5/7///v/v//2P/+P7H/+N4H//78f/vztgfcb8v//////////////3v///TNnvmcQgLAJh234/////////////18CsG1LD89LG5chQMAjHMrhAwD/////////////v3T+/9mGYQAAHgcevPn/////////////SxjvnzGbgYGHD2eA+f////////////8lS/9v2wwDwIcDADzA/////////////zD4X8beMAD+AR6A////////////HyD++4YB8A88GPz//////////////38hAP6AB4D//////////5e8/wMzAP4AB4DP/////////8T8P2MG4A9wAPjw////////E7z/n80A/AMHgIf//////98g8/8vBPAHGAAP/P////8f+3/7UKD/BwzAA////////59/9v5/+P/BMPMDB+CBz/////+P8f/8AgAeAOgfAPyH/wDgAQCY+QAD8MDn/3+2f/DAv58fAIABAP4BADgABwDgARCAmQ8wgAf4/p//fzD4vV+AbBbgAAAAAAAADwAAwH/AAXiAz5+w/8HAB37ALHAAAAAAABgAAADAfzCAA/C84P8HBtx1wYEBAAAAAAwAAABwDwfgADxE/n8Y3LueAAAAAAAAAAAAwB8YiAEA/p/BupEAAAAAAAAAAAAA/IfDIwH8P4NvBAEAAAAAAAAAAADgf2aBgfwf/zgHAAAAAAAAAAAAYPNsCcF/8vz/t+88AAAAAAAAAAAAw5t5HvD///8vb////z8AAAAAAAAAABC8mecx//////959v/7/xMgAAAAAACAgfd4JOb/////f7y93W/ab2AAAAAAAICBn3lm5v+///+/3/9/z3v7/3tT98MBAAAAAAAcwM8kM/P///99Nlf//3/+xwEAAAAAwAD4GWBm2v///+8/qnn7/77/+g8HAAAAADwAPw/MDPP//9/+c/f79n//zwEAAADwAMg5YGYA+P///7fd9Tz+++W/AwAAAAAAszlAZoD/////v7Lv9/+ffwYAAAAAgPcCZAb4nH/T3vdvBgAAAACA9wJmBpjV//85AAAAAAC8FyAzwP/f+zkAAAAAAO8FyAxg//+fAwAAAABwL0BmAP7/fwcAAAAA/AMwA/r//x8AAAAA/gGYgf/f7wcAAACAfwBm4P/7fgQCAAD+AZmB/9/7GRgAAN4DbGb+f7/tcAAA/ANsZv5/32xgAAC/gWfm//d7gwEA/Cw8M/+/u3c4APCzsMf8/+7ecQDAz8Ie8/+7e+cAgP8xM+wx/79z7xx48Hh4ZobN4P8/94bBcWDgeAiZwf/P8h/H4ECBw4OZGfx/9g+HcaCB42HYWP7//88DDh58Hpb+3///OwcOH+4N///D//9nJjB48Ev/zP3//zwDwAMv/X+D8f8/gwAAPJj9/58/vH3+/zkTAPzw7/9/P/i9n///////PBsGD2///xzO+f//////////////753j8f//DP7//382+f8/gPn///88/v8PYP7////3/v9fYv7////////Z7P3//+///4sx////////Ivj////5/38zvP///8P//3n+////4f//X3rH8JhI8///B/7j8v//////f+Azt////////2H4/9//v/P///////+fg////+/73///////P8/3nP///////////9/n8P///3Hvaf////////7P////3/7/////+/+55/3///u/+v//////////g/f//3v/+Yfn/////9m//f//////+f///////fb//3/+n3n+//9ne/j////NYO///5/3/v//f+b//2f+/3+G/f//8///7///Z3j//w////D/xv//8P////Af//wfAA==","marine":"//////////8D/P//+f/////////////////////////+/9/////////////////////v///9/////z9C9u974P3//////////3/7//////////9/+/////////////8fAAAA4P53gPv/GP//////O+///////////8D8//8AAPBfoP/f////wP//////+P///////wAAAAD+Z///7//////7//P/T/9/////z///z///v/z/9v/P////3voFAAAg//+/////0f//zP/+33/+////////AwAAMAAAAFglkAAAZv74wP///////x8AAIAHAACg/f9/+B/+/////////xwAAIAAAAD2/////////8//P////P/z////w//9z/////8/DPx//l8yeo8PwwdBHwB/AP95/g//uz795//w/////xshAgcAAP//h//g8zwOD2AAQOD/P/+H//88/w4VKjgAAPz//vwH4Hn8//MAPACN95//w3n49/0/VKjAAQDg1+/P/3P+/wce4P+/ORwu8P7/uQAFDgAABvj/z////8EYP/95cCjw/x9dgBQ4AAAwADjn/////+/P/w5jgfe/jxaABxoAAPwf9//////3P393PPzg39unBcCBGAAAvI/////f/m0//7/n4NtNFgADPQAAvHj/////v/fzv+dx8K2HEACDHgAAPP/////373/+vw3ferQAGOgBAGC5/f////8/9vn/3OC362EBMMADAMAAzP/////vvM//Owc4t/KPXQCYABgAAIyf/////8P9z3+3w/+XNEeAPqAAAJAAf/z///8HDIT/5//dYXb0hf/8IYAGAABAAAAAw/+/+f/fH3wAD4bx78//bbjPlnahAAAA8HkD+IADfAA+ABdwHmT+9/lvGyyEDABACAEAAOABAMA/APD///////8/AACYce/P/5kB3j1zJADCPwAAQB7gH4A/gH8A/wD/AfgP8H/4V+7x8fl/7+AblgRI+A8AAEwAegB/AH4A/gHwB/Af4P/g//1n7vt/G771mAAJ/wAAAAUAaIACEEBIZrv3/z939OOZAAn/AQCAffbHH94/Hg+ABWAC///7P2f010yAhH8AAID09w/+//8fHoAB/5//43HQ/30mQMJ/AABg/8EN////e8D+5//mwH4/EyDhHwAA4AM44P////8xn///PQfo98MESPwPAADsMfj/////3/L/HzOg388ESPgPAADs/f//////tv//mAH6/TABEv8DAABL+///////9z//xwzQ758JkPEfAAD46///////9z//xwzQ748EygAAAGwAAPif4f//j/9/AwDv+/////////N/ZoDMfP+PIYAAAAAYwKDj6f//////133+jxkg8y80AAAOMAAAAAAM/P////9z/8//MQPk57v9I2QAgAAQYAgP0O/v//9/L/4//8cM0E/PSaEEAM7zPjwAAwD+//7//x7QAPg//88ZoN+fFEoA+PP9QYfzAP1+n7//fw/AA3AQWO///4fnAP3+TIAEYPf/5+f+MccGHzT4ABYAAQAH///+H88H+/1MgAT88/+Hbef+AfDA88D7gPfBzwe+H36/fn78Ljw//49T6H9MgAT8/z//74eAw0kpSaEk/c//wyn0PxMgw///8+z9AECylKRU9v//4/lwvx8TIMP//79/AjHbbGX/8/94DtDvZwJk+P+fvX8AaLbZZv/z/zwH6PdjAmT4/1/6B4CmlqzK/uf/ZoB+PyZAhv8z178APWZRSansf/4PM0C/fyZAhv//pX8AcMMwKSUplNT//8cM0O+PBMjw////PwD48PPh++D3w+fH7we/Xz8veo8/P/+HGSA72+czhDD8///zTyAAQAAAgOft3p//YwbI/Bca/v9//Hs/AN9//PA9zwfgARwAD/z/93/MAPn53/4RwoD//zz//wCX7/8//v9/fAALoP3//w8zQL8/KZSB/3v/m9//02Bt/f///8AD6H/+jxmg358EyAD/////zvkHgO//////gz0//4/nAP1+JkAGYP//f9j/TEH7/////70//w/PAfr9mAAZAJb3/+dfemb8///////2z//j+XD/zwRIAAADBvv//77////////+5/85hf7HBEgAAIAAAAD8/////9///D9Oof8xARIAAAADANj//////++f/8cp9D8TIAEA8AFwAAb//////3/b/8/h1PofJkAGAA8AAwAA4P////+/r/8P/+2W538mQALgAQAYAEAv/v///w97/x/+//9DAmTABwBgAAAW8KHv///zAAPwf/7w//9PCmXgAYABAPjAP9/+//8HHoAHwMDznz+cv+fv+/D9DyEM4AAAzABNwIMP4AN4gA/wABgA7GHm/+///+eBmYUCcAAABgAAAJDMdu///38OZhYaAD4A4AAABAB9APwD8A8A/wD/A/xP+D/+f/4z9/3/NwczFwoAwAHAAcAD/wD8AfwB/Af4B+A/wP/B37kXx+f//w7MLDQAAAAf4AAAAAD4596f//9zYOZCAwAA8OjhBjjwgQfwAeADGDiQ+d/n//8cmNlsAAAAvt7/f///f3wAn5H+P///58DMuw0AAMAK9cH///8/4AHwP///zYGZmQEAACYAAADUj3/6/P9/MOfn//8cmMQsAwAAY4D9/rP///+/3c///znw8zPzBgCADS/9//////+//PP/fw7seWYAAAAAAACAAgAA9v7/cJ7/f/v3P///H54/HecwAACwBwCADwAAwP///58pAGj9/v/P4//////5w/3f/+c173cAAOD/+////////x8AAAD+////c/j/7d/++cP/tzd78///////PwAAwP///+/x////4+Pz//+/zx/+z8+/9////9/////7//8/APj+//3/f//84Xn/v/s+//z/+fnn////9//9////f/D///8PAAB8////HjA2/5/Zz7v/P5///////////y8A/P////v//70AAAAd8/7/f8H/5//n8/Pz////////B/z/////////////D+AfHv/8//3/v/X/+f/Nzv////8HAAD47+//////////////f///f//////A/z7/z+fnBwAA3v//v/8DAADw////////n9n+//l/M+f+////Xv////v/////////97M/f/9ecs5/APj/////////////////////vf9+3v//D+f4////////nwEAAJj///8H////PwD8PwD//+P/fwAM/P//PwAAAID//////5///////38AAADA///////j//8HgP//////AeDhf/7//////wfAP+ABPAAAAP///7/1v//////////////////////////////7//9////77Q80","polar":"////9/3v//f////3//////7//////////////////3///////9//eTy77//9/////9//Z//fv+eDf/2v////////////////////dsNkf6v//P///v///////9+wiap/ATLef529e+/eB2463O8Zwdr4AAAA8Pn////////////////////////////R8p5z2OPMOQ809bD3Nmz2b/D/////////////CwREfPgP/If+gT/gH/7jf/EfOPD/H/7/D+D//wD8/38A////gP////P///////////////////////////////D/n///f/////+//wn4n+D/G/7///////////////8/5D+4/wcAAAAA+B/+F///D3/A///4gf/vOADfBwwA5gUB2AsC4DsQgPkEAcALAfzz////////////////////PwAAAAAAPHxpPxI/AAAA/r//9///////3wMAAIDv/////3/gAwAAgP///x8AAAAAAAAAAACAD/z//X/////n7+f////2/////+//////PTgAAPj///8BAACA///f/z/z/5n/B/w/4R8A/L/////7//P/w1+QJOHjgc+lRUurpdXSarW06P//////fwEAAIAKAAAAwP//////+fPz599fAACA/nuB/wf8H/B/gP/D/9sPBv7///f/z////8//6//j/3CAfzhmjGEYhnkMnX8AAAD4AQAAgP//////AcD/v/3//wf+///zPPBnZoYxDDPDdB4AAAAAIPP/ACQAcAAIIB4A8P8//8/z8P+3mRmm8wYAAADG//8EAID//////////////f///v+fLEEP8DcA7wP4fIB84H/mQfAf//M8/Dczs7afRuYFAIwT1P////////8HAMC69ef7//F4/v//R974v5wf/M/z8J/9///////nrX8CgOH/sutxAPr//f///wB4AADw7///73+f////wD7+539mHv79/3c3yfL/CQCGZzH/bwAaAAAA+O///3/u////wL3m/M/Mw/////9/zv83MCsxd08AGAAA///7/57///9P4gjwPzMP////z7n/X4GkwMwcAWAAAAAA7Pn/3/7///////y98T/Pw/v//+f8/09gpMDMHAFgAABk8/9//P///7//P5AB+J/Nw////zn//xMYKTAzRwAYAADt///hf///////3wCA/3ke/v//z/n/38CkwMwcAWAAAPr/P/Pf///v/Z8B+J+Zh/v//+fc/y8gKTAzRwAYAIDT75n5/////78B8D8zD+f//985/5/ASIGZOQLAAACMHMfsv/f/v/t/AfifmYf////vnP9PMCqYmSMADADAKDQf5v///////38DwP/MPPz//3/n/P8DAABcAMAGAAAMAPAAAB4AwAcA4AAAQDIAAA1aD/f///////8PGOB/nof////POf9/AACADzwADAgYAAcAAADgDBz+P///////s9fnf56H////75z/TwCAkQIz4wAAwP//+f////8mEyP+53n4////5/x/AgAjBWaOBwAAAPjvZ/7///8f+L0//mfz8P///znn/xMAjCQwczwAAGD78////v///x/wn3/+Z+bh////c87/FwAgKTAzDgAA7Nx///75vf//f/CH7/d//M/zcP///8/5/wQAjBSYGQcAAH5w////B/7/f0E/+Hf/v9+bj+E//M/m4f///5zz/wkAMFJgZhwAAFjJ7/91wD8SIQD//3/+PzcP9///////8/+fAICRAjPjAADA/sP/P+N//wP8///zz///9/u//f8vAGBSYGYcAAD4fyD29/uf/7/////n//P/+R//dufPe+73/P//BgBOCswcDwAA/APM8+///f////////+/9/////+c/08AwEiBmeMBAID9AwN+wP//w+P5/////3/+//8/5/x/AgAAgoAn/jWE4z/+DwAA/A8HIB7////////c//9/5/x/AQAAAOIbhD4P8J//8f9/ALAf/vz///+f////55z/bwAAAHBI8wMH4P///8////+d8/8BAAAAAAABCQAAAAD94AH+////+f//P+f8fwAAAACANAHIDAYMCPrhj/////85////nPP/DwAA8MEuxP8hcHvohwPw////5/z//3PO/38AAPxvy//zfA7TD3/+////z////+ec/w8AAABQL/z/+24Y9MMB+P////P///855/8DAADAtPz//zOQD3/+////z////3fO/zcAADMt/1/yAPLhAP7////5////5/x/BwDOtPD/XwLIhwPw////5////zvn/wMAAFgL//8lgHz48////3/+/////+f8fwAAAKbl/882gHw4AN/+////5/7/////f/6/AwA4puX//5+B8OHPf6nz//+c8+85M8M5M3P+/H8DAMBIeuH//3/nIHw4AF+a//////n/+////3/O/wcAAACelv///7lfPvzw////P////985/x8AAABwwsMDv9/h4///P+TDA/z////z////nfP/HQAAwGnxYwDuN/zw//9v+XAA/v////z//3/n/H8DAACAAyAQhv///w/+wf/nw5//////8////8/5/wAAAABAgP//AfLhAPz////5////zvl/AAAAgAMAAAAgAAAAwMAHgA/8H/Lhz//////5////nPPfAAAAAPsBAAAA/v////98OAD///9//v//P+f4DwAAAADR//////PhAf7///85////HB7+EwAAADADAADAAAAAAPnwAP/////8//+fwaHHf54FAACA8sEB+P////P//5+n9+OHn///57GfAQAA2Asf+PP///9/zn//7//9////u/3/////tef///+/7///////////BwAAANjx4QD8////c+3///3/////////+f///3/+////3f////8HAAAA+P//////////mQ/++P///z/H3vjv///////f//////v/////////+///58MD/P////9/3o3n////////////////+////////////////3wAwAH8/4eH////////H/r9/8/////////////////54JF8/Pf/////7xx4Xv/993//8P/w////////////379///n/H/7/4/8f/gfgH8D/8H/4+PH////////z//kDAAT4NwAAwBsfAODj/f///3////////////+B/w8A+P/v/+//H/4f/g/8P380+H8BAAB4I/H97/8/Pv5/gID//+gP8P+zYP0AAAB8AACAB/j/0wFfwDsAf4HeAfgX8B388+x//A/A+gf4XwAA+g/4/vw9+Pfh/+Pxx//+YfDzPwf8/wH+PgAAHwAAwN//gO//////xx9+Wz/+B4OfAZgAAAQAAPz4f+D///8/fnxjMP4Hg58BmAAABACAv/fh//////PnM/gfDH4GYAIAEAAAAFiA3vP/e/73/z+w94X/weBnACYAAAEAIAAcD/f3///P//ePhf/B4GcAJgAAAQDA+h/O/v///9//BwfA/2DwMwATAIAAABB8DrP/////9/6fAYD/weBnACYAAAEAYPU+Y/+3////vwHwPwD8DMAEACAAAPT+j5m/uf//9/8MgP+B4GcAJgAAz/+fPf///////zMA+B8MfgYAAID5/39xuv9//P///3//P0AA/A8GPwMAAMAAAM7/z+7////5/53/+R8MfgYAAIABDDXw/3/29////w/m+vwPBj8DAADAAAAcGv5v5///f9788T8Y/AwAAADj/7/Rwf/H+f//gX8+DA3+B4CfAQAAYP79///fCDjv////8R5+GB//g8HPAAAAMP/+//f///8f/g/vDx7++R+S8fM/GPwMAAAA8//vD/7///fP/we+D/zPLHj4n//B4HcCAAA5kP8B/v///4///2Bw7gQAAPIA8Q8AYCie55m3n/n//7////z/+f/n/48/eODc/////+D//3//////58DA/5//v///////gz8M4+wAAAC48///z////////x8AAADP/P//8//+/w87AAAAGB7j/v/W//8n/v9/7AAAAADgt9v5/5/79/M4h///////////HwAAAAAA/wcAeP///9//n/////9//P///////////////////////3+///9///////////////9/DgAAcP0/AABwOwAAAACQkP///////////////////////////3///y/9/+P9/+////////////////9////79/+/P/j//x/8/////z8AAAAAgP8BAPf/////////////DwD4//////+/vf///w8=","tow":"8P////8PAPj//wH+//8fAAAAAP7///////////////8fgO////1ePgAA8HsBA/z////x+AcAAH7vAwIA/08pP/hC//b8/BAhGED8sGfQcP3j////Af7//xd5DsD//////////////////wD/Z3AA/v//+/8f/v///3/+9///GP87//nz//////3zP/D/////D8P//zfsfwPA/v////8//P//////8/////P7v3/wP/D////bsND//5////zf3////z///////v///////////////wdA4H8g///3/9vA/w/+//////z//P/4/73///+b3//eHwAA4P///////////wP/A/////+/vdD/3///AnmPf/7/+X/w//H//f/M/7/9/+D/Bd8fgP/9fH74AAAAzsz///////8f+IH//////////8H/h/+/2QUCAAAAAJAJ/+8BAICE7L29vb0NPPDz7Ljx////kYcjR+cHwAN4MAA+AD8AA/CfAQCAzw8IDwkHDw4JDwkDEABM8CT/////////9/34xwP/PADw0ACDnxvQfAEA9c8AAMABgAd4gAcAwAM8wADw/4cA/Pz+//8/DDbAAOD/AryI4D8DAAAPf/yY8WPGjxk/ZvyY8X/+////////DwHA////H8Oc//uBDvDPAADw////////gfYfOI/3/v8P/AAffvj/HwAb/mcAAPjPc2ZmDgD8//9HwHv+//8D+AAAPATC8/8fAB/+gwcAwAEAOAAAwAAAwD8zMzMHAAb4////Q8r//+cDwPP/ez8A8DCYYWD4Z2bmnAMD////Dw/D/v83m/9/+wEAD8M5HBj+/////8DA////8DP///n///8HAAfC83Bg+P9//v8DA////8D//f/j////HwDAH+DPcWD4Z2Zm5gDA//8fGIgD+P/P/7///b8AANgVWJ/hwPCf58zMHAAY/v8/ED7895////sfANgPlMOB4Z+ZmZkDAP///wAPP/r3//+H///dAMA0wRwODP/MzMwcAPj//wMBLvjP73//74P+/9TrAMDbORwY/pmZmTkQ8P//BwIH76H+APgH/AP9/7x77h8AODOHA8N/njMzc0Dg9///DwSA/wcAzsxxYPz/P/9zAOD//x9g4P8HAM6chwPD/////xwY+P//AwEG4ADcAeCHd8GV886zPwBwZh4ODP////9zYOD///////////8PBAAP/AA8PP9c+MP7fHkGAM7O4cDw////PwcG/v9g8D/w/wMB+PPn//9//P8PAwAjmTkcGP7////nEJz5weD//w/w/7/////xZwDgPzOHgeH//7//PRic+cHg//8HAgyAwf8/////RwAAeCMTOYeB4f/PmZk5AHD3B4P//////weC6f/+///9HwCAT6afhwPD/zMzMweAMz8Y/P//P/z/fwDo/+f/////AQAeDM7DgeH/mdmdAwBnfjDo/wH+////H+Dj/5v+/9/7AQAHgHM4MPz/OXc3B4BzPxj8/////8MjxP//n///v/sBgAcAczgw/D9nZuYAwPsfDP7///+/gcn//+fz9///AAB8AHjGwPD/zO49B4DzPxj8/////x8YALzt////////PwAAHwDwORwY/v///+cAwP8fDPr/////HzAA5PP///7/NwAAYBAAyOHA8P///z8HAP7/YPD///9/Hvz88////z8A3g0AzAPI4cDw////PwcA/v9g8P///38Afv7/f/zz//MB/v4PAAyQY2D4////5wDAP//P//PbdP////8BAvj5//8//k9P98Fv/v+d3QMAA8wwMPz///8/BwDm/v//gT30P/B54H/47+n/AwAL5XBg+P3//+cAwP////8HAPj/YQBg/AD/AQD+J/n/gf8f/H2A7wP8f/7/+f/3/5//f/7///////////8HCAD/j/k/AAD+DwD8D/AH+P/n/x8Y/t//APwAAAB8AADm/8P//4HxBzgADAAAwP////8/AP///5//f/7//wPwAPABAAD4AwD8B4D/A/B/APgfAP7////3+/9v6P0fIAD/fwBgmJmZAwAwAPzP//8D8/8DAMPMzBwAgPUf9v6/f+D/HwAYZmb+AAD839/H////H4D/DwAMwAADDDBgDgDA//Gw93YzDwzA/wcYgAEYgAEYANg7AAB7+H3Y87+3B+b/c+CBBw88AJz/OQAA////9/D+f1ug////wJ3nDqD/AfD///////////////////f/3///////H87zPz8A/////wEA/v//////2/Vb+MAA/P///wMA////A8DPbD8w/////wDA////APAz/4b9/////wGA////AfD//x+P/QD8//9/AOD//3/gj0dmYAD+//8fAPj//x94F4k2MP///w8A/P//D/x/AG7Y////AwD///8PbyEkBAjAgAd4gAc8PDzwwAMP/Pzn//z//////8P/n2RggBgHH/j//7f//wf/OyQDA/D//////x/8gD/gB3z/888//cz///b///CHkwh0wAfgAYAHwAPAA8ADwAf4I/jt///nw/D/b///P/7eAAAAAC49gAco4ArQAOD/Hwz+////f8EeAICK9f/feP//HqCHLhb/weD/////B34AAID4+/f//w/8pOPxPzz4/////4EfAOD/////f3/+Hwx+2///P/ADAKCZGSDo5v//////wRl+8GDOs/3/////9///2/+A9/s/AECe/8P//X///////f4PDNz7w3/7/3/73/7vv/33f/vvf/tv/9t/+w8A/C/Q/wL9JwDQHwCA//////9D///////3//wjEAO8397e3t7e3t7e3t7e3nsAeHgAeABgy9////////cf9v9P6f//3T/+AYABDjAAYACAAQDAAABgAAAwAAAGAIABAMAAADAAAAwAAAYAAAMAwAAAsAANAMPDud9/n5uVv1v/////jz8CIAbAA8AjEA/gAZ7Hw+PxeDwPDw+PBx544PPz8/Pz87j//3+S/+d7v7/3w58ffAARwJ9h/icA+R+A//mf//+f//mf//mf//kf3znnx89vPw8cnP/////7/fffe8k/yDngAz+ABPAA4AH8//////8wIID//w//4f8AAAADAAACcABgAAAAAAAO8JD//+Ef+B8/AAAAwIEHAwAA///v////8///9Y/j49/D/wPwAf7+BwAAwA8AfgDwAAAsSwAIE5cAQDoDAADwAAAAHgAAgIcBgONhAHA8DgAcjwOA4/cA8d57BHhvALIH6O9XqN8P4O//Qj94APCBD/5ADHz/A/7D9v///38AAPifB8D5nwfg+Z8H4PmfB+D5nwfg+Z8H4Pm/B+D9vwfg/b8H4P0/BAD0/w8AAAAMwAO4AQB8gImD8fgP+B+2////////////BwAAAMbAPB7/A/zD9///////b/8AAADAz8/7S///////+f////////////////8/z/9//gMAAAAzAQA+vO1te//b////////////+//f/y/9AwAAAOPYx//4/wP4w79/AGBm////////P/wHAAAAA/Dwf/7H//8/sf/v6////////8N/AAAAAwCM75f/z////3/////////wHwAAMAAAP/7/z///7///////P/wHAAAMgKb7/+c/////3///////D/8BAAADgF/////+/7//////////4T8AAGAA9P///////////////x/+AAAAA4D+/6/+//f+////////4Q8AAIABYPv/nw888P+9//////////AfAAAAGHz////D5////////////4f/AAAAwACA/f//h//v/+///////4f/AAAAwAn///////+9//////8//AcAAAA+AADAHwAA+HOAAOL///8f/x8eOn77//////AfAAAAOAAMAAAwBOD//////+PD/x/4wwOD/9v/////f/gPAAAAHAAAAP77/7+f/83/z/x//5//f/j/+f/5f/D7vPn///9/hvn/l/4BAACABwAA4P///////4fZDAD8P/f/v/f////zzHPv3////+d//v//AAAAwP5n3J////7////t///t/////////b8HAAAAdgB4gx5O////////3/P/9gEAAID/////BwaA4XAf+P////////+/5////////wD/D+AAAADA/P8fAHj//////v+f5/////////////////////////7////539v/B4ADw/////AP9P/7/////////////////////////////yMYDAYBAAAA+P//////////////IAAQ+P//f///////////////////////P/+//4H//f///3/+//9/4P//HwAAAAD+/////////////////8f/5///////////////v/////////////////9//7+/////7//////////////////////////x/z/e+///////////////////BwD4//////////P/////////vwA=","aurora":"////////////////////D/z///////////////////8ZGAbGgTFw9///////7////8H///+/////////P/A/AMD///////+Dwf///w8AA8AAAOD/////////////fwD8////////z////+////////////////8D/gf8////////m7NnD/z////////7////9///9////0799/P///+HAYb///v//+vj/wMA//8/w98Pn///f8///z/35oc/P4x/DCsQgDzyAiBA/f/5/+Cff9v3brb//9////87tPz//UACAAQAAADDgWfsefv//73////PN/P/P/wAAAAAAP88/////////8P/e+f///4PAAAAwP/z8+/9/73cO///AAAAAHzggW+A/Jf/3vn/BwAAAGAACE8AgM++nf9/AAAAAAaA3hgDAEDM387/PwAAAAADwB8YeNL7b+f/HwAAAIABoH/G+b+d/38AAAAABoD45/9v5/8fAAAAgAEgyW/Y/v/t/P8DAAAAMAD0vW37387/PwAAAAADwNnr3/5/O///AAAAAAwA4f///////wA/3HL/7fz/AwAAADAABAAA/v////////////////8DAAD+AQAP/7/9+/sHAAAAYACI/wcAAPwAAD/88bx5YHfn/x8AAACAASD+/wcAAPwBAB74gB/4g//x357z/w8AAADAAJD/HwAAsAcAGHjO/w/AAAAAAAAwAOT/BwAA+AEAD+AB8AA+cADn/w/wAAAAAAAcAPL/AwAA/AAAA3j84HO+vdD5/wcAAABgAPif//v/PwAAwA8AeIDvdzv//wAAAAAMAID/n3//7+8AAOD/4Af8/9v5/wcAAABgAAHw+f76+/8YwL/P/87n//+38/8PAAAAwAAGDvC5////fx+79+ADuJ/f/rfz/w8AAADAAHwA///////v+3H8h//57f/b+f8HAAAAAwCA9+/////9P98DR8ltfv7/387/PwAAAAMAQPv///9/f/4AuPzlAcDj/2vn/x8AAGAAAPz8/////2wDgPs/APDhhzfbFDr//wAAYAAA/N////89MwDAPgDAgw/4AT/wB//m7c7ffwAAAwBw+/////3dAAD2AwAMMOf/HwAYAMDv///+vj8bAIDx9gCAAx4AP/wAz/n/BwADAPzv/72N3wYA7IDz4wcADDj84NnDP7/Q+f8HgAMAfO//z9JvA/gAYwb8AAA//5/b+f8DPAAAwAEA//93G/ot8ABh5vkB+P+38/8DMAAAGATw///f0LWwAXajz///b+f/HwAMALj9/9/Q91gAAxbCz2//2/n/B2AAwP///Y6uhw2wYCL8/PZ/O///ABgA8P//u6G3BRtANM7n///t/P8HYBDAd/9/S78N8AFMDfgB4Pn/7fz/B4ABBPf7/96Cvw0AOuD88ACAHz+4n/XO/z8AcACC9///f+33AADYefYDAH7+4QfgAfzw3x/O/38AgAEAfv////nfBgBg/wEABpjz/w8AAAYA+N///3//ZgMAzD8AwIEDfOAhztn/fwAAGJDg9////+93AwD+BwCYwwc4zAP/fKGz/38AAAAGP/D//v///9sdAPYDAD//n7Xz/x8AAAADD/z5/////z/3APcB4P/fzv8/AAAAAx/4+/////3/5/y/n///387/PwAAAMCBH/j///////9/Hjx+nt/+t/P/HwAAAMD7/f3P9////9////vhx2//t/P///8DAAAA4P89/+9//////////3t/P///387/hwcAAAAA+N/n/////////3/wA+D4/+38f3gAAAAAgP3//////xt+AMAPv7+5O/8fHgAAAADg/v//n+EHAPjgB/wAP/iAfz6c/w8PAAAAAODb////7/gDAEwAA3zO/4cDAAAAAPjv////3f8DBAwAAw44/x8cAAAAAOD/////jx8w4Mc/8AOeH/z7C5z/Dw8AAAAA8P//z3/3Dxjw/9/euvP/4QGAD3wABIB///8//oDA+f/25//DAwAPQADo/3///2Pc///b+f/wAMADEAAC8P8xv9m3/W/n/8MDAA9ACMD/jdk7XNr/dv4/PADwAIQA/N8A+A/f/v92/j8cAOAA/ADw/2cB/sw//+38f5wDgP9/AP5/AP5v/IPBv/3d+f94HgPw/wMw/N/8gQGbqcn87fw/wf////+DAQAAAIb/H+kBAOD3+3b+PwP/////A43/D8l7gLf//9/z53b+//////8D/////4AH3/9s4H/7////////v7e/d/7//////wPA8/9/5r///993AADou975///////7////N+b8/7/H+N/+/387AMC3d/75/////z8/JPz//v/3X/j//v//D9r5D/j////APwAAAAD/x///AgDA/3fDMwAA5v//n6TvPQAAAA78////wAIA/f/+/zfwwP/fj9///Pz+///9G/z///+/DQD8X///+///////4cGDGQDi+ND/A5/HcSz//////////+8DAP//////////f/iHjzeH/////////////fPv/wcA/v8BOPCAB/7/D/jz/8////8BAOaHn///////////////////////PwAA/v////////////////7v3/7t3/7lH//4j+/4jv/4j//4//9/+P+N/7f/G///Tw==","atlas":"/////wD//z8/f4C/Afj/////+/nz5wcAfgaA/////////3/8D/9h+M8HMIBvYOD/////////G/8/fgAG4OcBMADegAH//////////8f/P3gAGACeB8AA+AED/v//////////4/8fPgAD8DkADAA3wAD//////w/////PH/7wAADwOAAMADfAAP//////j/3/n/zADw8A8DwAGADeAAPs/////3/+//9LPj4HALgHAADgAQzg/////3/4//9/z8fPAwDvAQAA8AAD/P/////v////93z4HADuAAAAAAeD//////////95fHwegHcAAADgzP/////Pn///f8aHzwN4BgAAgP////9/fv///5/x+Q5wBAAAAP//////////n/G8AxwAAAD4///////////xvAMcAAAA////f+/c////P38AHAAA8P//f//////////8AACD4P//f97z//////+8AWD8/////v///393AuT//x/n/v///88/AP//v3f+/////39+4P9//f//////88P/f/8O99////8smf3/fv/7//////8X2v7////////////Ntv/+/////////1na/v7/////////LyH/w7/////////fY/75/7////////+1Zvay/9////////+/ZP/me//////////vn2TE/+/5//v/////Ty9xnP///v//////JYkBzP9//j////+/vSTkwff7/9/7////T0IP4O7///////8stMH+//////9noc36///e////z0LD////+f///s9CD///////////+X/b////sxD8////////H///2////rMQ/H/7//////////b//38Wgv//z9z7+/+//f//PwvB/zPP/3P+/w///y0Pv/9MCL673dzO8//P///f/vf//PEHJhCCeV73319fnf9v7/+/9/+f/z8wMAAAgBD4///+////////fwAAAAAAQJLm+cxPfugDx/+/9/////9c/P8H/wcAAAAAAICZ35//32zzv/+/9///////f8YBbAMcs//hfwAAAAAAAADgYMb/Z2//8////v////+f/+3/4/8D/j/+wQc+AAAAAAAAAAAehuH/39v////5/////9+cu////f/3/z+AAAQAAAAAAAAAAAAFZsD/z7z//////8/29/3///+/n3fvx8H/vX3/BwcAAAAAAAAAAAAAAAAAzMD////////7/w8z///2////H+u/Bv7/////PwAAAAAAAAAAAAAAAAAAADMA+P//////8///v23bM//b//W/5Lhr/P8fAID//wMAAAAAAAAAAAAAAAAAAADgSf7////////2/bf//99m53//n/8CoP8AAAAAAAAAAAAAAAAAAAAAAAAe5P9///ef+beff/+99PoPwP8AAAAAAAAAAAAAAAAAAAAAAAAkIb7/z//v3X/bXPa3u0zn4AMAAAAAAAEAAgAAAAAAAAAAJID//z//3nv7Z5tv/tI/8GMBAAAIAAAAAAAAAAAAAAAAABMB3P///zN/N/fefu/L//8BAAAMAAAAAAAAAAAAAAAAAABCwP3//zc//7LO7e33ng8AwAAAAAAAAAAAAAAAAAAAAIAAn//ffqb1uffX+/MfAGAAAAAAAAAAAAAAAAAAAAAA4P///3/m3s99/ffj8wAAAwAAAAAAAAAAAAAAAAAAAADwtv/3m5n3H+bvSQfPAwADAAAAAAAAAAAAAAAAAAAAAN7f+Pf/7fe8/t+rD78PAGAAAAAAAAAAAAAAAAAAAADA//////3fz+9/e/HjH98AAAMAAAAAAAAAAAAAAAAAAAD4////247//f2/Fz/43+8BAOABAAAAAAAAAAAAAAAAAAAA////b8z/nt/Hi4////5//gEA/gEAAAAAAAAAAAAAAACE+P///4f5e+9x4YMP9P/////8H8D/AQAAAAAAAAAAAAAACDH/////j/E/f4urFz5M/j//93/8DyAAAAAAAAAAAAAkAPb//3/7xv89by78wA/e/Xv//3/AATAAAAAAAAAAmmT+///Zt/973lzghT98/2eY/7sfA/iBHwAIABAAAMADMP///7f3/7+3xYUX+MPnP8/zn/vfvwb48wcAAAACAAMzwPz///f/f39niw98gW/7haHH98/HgAd4AMAHPgAMEvD////9/73v3mY+sxf4aXlJWsz/MwSG/2EA+PkBaQbw/v//+2fb3963zSv1CX2tn2R7Oz0w7hmAGfhh+P3//3O2+922/8/6/4HzIHA/zwz/z9Pvm+SfSQZI4M3m//P797/fn/v/xxz3r/3tPFbyPxdvYN//T/gPm2mPt7f7tyVp+38ktuGHhP8l/p4/z+///2/ePuf/8n/7t793nkJC8CAE/P///28f8x/7//kc/z/Gf/+/n3/k5/l974MHAOD9P/++eT3/8v9t77ff/vd3mv//Df35/vD//3/7vR/o87jiSTKBxMAbXrz/5983+32/7/yzXXezucPmff97O4Pb6x7fe+9/tvdA2dszbx4zzB74w4///////+e5/XY8/l8w/v3/////////WYj3////////zwL4////////ktB///////8vCeH/////////JSH4N////f//XwcSgv+G//////+/BAD/2P//////vz0Q+JPk/////3/JAzD/7/fHtPn//////xcI4N9385hm///////ePwMAsH/vh630/////3/eMxIAf6b3/1b0/////z/3TAjw/+/9/7dk/////9/+0Az4//+f4f////////+zQMA8////f/5/6Nz///////9/uMf7/////////w8//////3/+//95+v////////9/5v/////n/fv/////37l/+////+d/+/////vZ////////////AQ=="}</script>
 <script>window.JET_FRAMES=[[1441,1448,7194,7195,7199,7200,7201,7205,7206,7207,7211,7212,7213,7295,7296,7297,7383,7389,7395,7407,8839,8846,15207,15208,15212,15213,15214,15218,15219,15220,15225,15226,15302,15303,15304,15371,15377,15400,20163,20165,20167,20168,20235,20237,20238,20240,20920,22506,22507,22509,22510,22581,22582,22584,27877,27882,27883,27912,27918,27919,28047,28048,28049,28051,28052,28053,28054,28055,28056,28058,28059,28091,28092,28097,28098,28127,28128,28133,28134,28148,28154,28160,28166,28172,28178,28252,28253,28256,28257,28258,28259,28262,28263,28264,28376,28592,28685,28686,28691,28692,28698,28704,28740,28741,29030,29246,29335,29336,29341,29342,29347,29353,29424,29425,29986,29987,30022,30146,30152,30153,30154,30155,30156,30157,30158,30159,30160,30161,30162,30163,30195,30196,30201,30202,30231,30232,30237,30238,30251,30252,30258,30264,30270,30276,30281,30282,30356,30357,30360,30361,30362,30363,30366,30367,30368,30373,30480,30696,30789,30790,30795,30796,30802,30808,31134,31350,31439,31445,31451,31457,33078,33079,33279,34445,35768,35788,35792,35812,37454,37455,37456,37655,37656,38821,38822,40190,40194,40214,40218,40238,41833,41834,42033,42034,43199,44545,44549,44569,44573,46212,46213,46412,46413,47578,48951,48971,48975,48995,49565,49566,49567,49568,49592,49593,49594,49595,49596,49597,49598,49599,49611,49612,49613,49614,49615,49616,49617,49685,49686,49687,49688,49690,49707,49708,50239,50245,50246,50252,50259,50260,50266,50280,50288,50294,50301,50309,50315,50316,50322,50329,50330,50336,50337,50343,50344,50351,50518,50519,50525,50526,50532,50533,50539,50540,50546,50547,50553,50554,50560,50561,50567,50568,50574,50575,50581,50589,50595,50603,50609,50616,50617,50623,50631,50644,50651,50652,50658,50659,50665,50666,50672,50673,50679,50680,50686,50687,50693,50694,50700,50701,50707,50708,50889,50901,52082,52094,52704,52705,52755,52756,54006,54007,54184,54189,54273,54274,54678,54743,54870,54968,54969,55018,55027,56457,56458,56541,56542,56544,56626,56628,56629,56712,56796,56884,57004,57005,57011,57019],[2084,2092,2100,2124,2132,2140,2260,2262,2263,2264,2267,2268,2269,4934,4961,5295,5296,5856,5877,5878,6219,6220,6313,6329,6384,6385,6386,6387,6388,6389,6390,6391,6392,6393,6394,6395,6396,6399,6588,6594,6595,6600,6601,6616,6617,6618,6619,9635,9636,9671,9672,9772,9773,9776,9777,9778,9779,9782,9783,9784,9785,9788,9789,9790,11315,11747,12855,12856,12859,12860,12861,12862,13647,13648,13738,14016,14017,14020,14021,14134,14135,14136,14137,14138,14139,14140,14143,14145,14146,14147,14480,14481,14872,14880,14881,17559,17560,17563,17566,17576,17580,18405,18406,18407,18417,18427,19625,22704,22775,22776,22799,22847,22848,22869,22919,22920,22943,23818,23819,24462,24468,24469,24553,24645,24651,24763,24803,26560,26632,26655,26703,26704,26775,26776,26847,26848,27961,27962,28600,28827,28863,28896,28998,29057,29061,30335,30424,30537,30538,30539,30544,30545,30638,30639,33552,33624,33695,33696,33720,33767,33768,33839,33840,34953,34954,35634,35640,35641,35719,35786,35792,35915,35951,37983,37984,38008,38055,38056,38127,38128,38200,38223,39099,39772,39947,39987,40029,40150,40196,41507,41709,41710,41711,41716,41717,41805],[3969,4612,5049,5057,5061,5069,5073,5097,5101,5963,5970,5977,6088,6093,6098,6103,6108,6113,6118,6123,6128,6133,6138,6143,6148,6175,6176,6177,6178,6179,10705,10745,12452,12453,12454,12464,12465,12466,12524,12525,12526,12527,12562,12563,12564,12586,12590,12591,12614,12615,13382,13386,13575,13579,18231,18684,18692,18700,18712,18736,19601,19602,19609,19616,19729,19734,19739,19744,19749,19754,19759,19764,19769,19774,19779,19784,19810,19811,19812,19815,19816,26091,26092,26093,26103,26104,26105,26155,26164,26165,26166,26201,26202,26203,26239,26243,26244,26263,26264,27027,27031,27220,27224,28331,28332,28338,28415,28416,30270,30271,34059,34060,34061,34062,34063,34064,34065,34066,34067,34068,37736,37737,37738,37742,37743,37744,37749,37879,37885,37950,37951,37994,38009,38013,38017,38021,38083,38094,38095,38107,38258,38259,38260,38264,38265,38266,38271,38370,38376,38452,38453,38492,38498,38502,38506,38510,38563,38575,38576,38587,38653,38695,38696,38737,40051,40055,40163,40164,40165,40166,40167,40168,40169,40170,40177,40216,40217,40218,40219,40220,40221,40222,40223],[3574,3598,3624,3644,3648,3668,3672,3692,3696,3722,4162,4186,4212,4256,4280,4310,6220,6244,6269,6290,6314,6338,6367,6780,6804,6808,6828,6832,6857,6878,6882,6902,6906,6926,6930,6955,6976,6980,7000,7004,7024,7028,7052,7053,7074,7098,7150,21872,21896,21920,21944,21966,21970,21990,21994,22014,22018,22042,22484,22508,22532,22578,22602,22630,24542,24566,24591,24612,24636,24660,24689,25102,25126,25130,25150,25154,25179,25200,25204,25224,25228,25248,25252,25277,25298,25322,25326,25346,25350,25370,25375,25396,25420,25468,36864,36865,36866,37170,38358,38359,38360,38499,38505,38629,40456,40457,40462,40463,41414,41415,41418,41419,41771,41814,41838,41857,42620,42621,42624,42625,42969,43012,43042,43069,43762,43763,43775,43781,43782,43910,43916,43917,43975,43976,43980,44019,44020,44042,44046,44047,44167,44274,44331,46284,46390,46491,46496,46734,46777,46830,46941,48046,48086,48264,48370,48544,48545,48557,48563,48564,48661,48667,48737,48738,48742,48778,48791,48794,48795,48811,48930,49021,49078,51046,51137,51214,51240,51496,51535,51686,52808,52844,53026,53117,55246,55283,55497,55498,55554,55593,55610,55611,56408,57542,57543,57544,57545,57546,57547,57548,57549,57550,57551,57552,57553,57554,57555,57556,57557,57558,57559,57597,57598,57599,57600,57601,57602,57603,57604,57605,57606,57607,57608,57609,57610,57611,57612,57613,57614,57739,57884,57885,57886,57887,57888,57889,57890,57895,57896,57897],[10661,10662,10663,10664,10675,10676,10677,10678,10689,10690,10691,10692,10703,10704,10705,10706,13534,13539,13544,13549,13554,13559,13564,13569,13574,13579,13584,16098,16099,16100,16144,16145,16146,16147,16148,16160,16161,16162,16163,16164,16165,16166,16450,16451,17691,17701,17702,17735,17736,17750,17751,17752,17753,17754,17755,17756,17768,17769,17770,18049,18050,20324,20352,21055,21174,21175,21186,21187,21188,21198,21199,21200,21201,21202,21218,21282,21453,21454,23632,23657,23728,23753,24359,24477,24478,24488,24489,24490,24499,24500,24501,24502,24510,24522,24586,24757,24758,25017,25895,25925,25926,25927,25928,26302,26303,26304,27471,27472,27502,27503,27504,27505,27880,27881,27882,29667,29699,29700,29701,30077,30078,32072,32103,32104,32105,32480,32481],[532,533,534,535,536,537,538,539,540,541,542,543,637,638,690,691,692,959,965,2771,2775,3010,3016,3022,3105,3106,3111,3112,3219,3220,3226,3319,3320,3321,3661,3668,3669,3670,3932,3938,5742,5746,5747,6016,6022,6028,6098,6099,6100,6105,6106,6226,6232,6314,6319,6320,6321,8413,8484,8485,8509,8533,8556,8557,8628,8629,8653,8700,8701,8773,11621,11693,11764,11765,11836,11837,11908,11909,11980,29371,29442,29443,29491,29514,29515,29586,33011,33082,33083,33154,33155,33227,34760,34809,34896,34903,34910,34924,34931,34938,34979,34980,34981,34984,34985,34986,34987,34988,34990,34991,34992,35119,35120,35443,35444,35447,35448,36133,36176,36554,36979,36980,36996,36997,36998,36999,37000,37104,37202,37225,37582,37625,37996,38437,38438,38439,38440,38441,38442,38443,38553,38651,38681,38743,38744,38747,38748,38806,38822,38840,38844,38883,38906,38910,38918,38922,38926,38954,38955,39028,39032,39315,39554,39558,39800,39807,39835,39866,39870,41604,41670,42372,42541,42542,42721,42727,42728,44257,44258,44261,44262,44307,44323,44354,44358,44403,44407,44411,44419,44423,44427,44449,44527,44528,45053,45057,45299,45321,45345,45367,45371,48046,48088,48089,48340,48341,48784,48788,48823,48824,48857,52328,52329,52330,52331,52332,52333,52334,52339,52340,52341],[2025,2096,2097,2120,2121,2145,2168,2169,2240,2241,2264,2313,3139,5389,5461,5532,5533,5556,5557,5604,5605,5676,6718,6719,9211,9282,9283,9306,9307,9331,9354,9355,9426,9450,10468,10469,12935,13006,13007,13030,13031,13078,13079,14050,17133,17169,17288,17293,17294,17299,17300,17301,17304,17305,17310,17650,17651,17658,17659,17660,17667,17668,17669,17676,17677,17713,17714,18297,18521,18529,18530,19106,21657,21658,21662,21700,21701,21725,21726,21731,21732,21816,22218,22258,22296,22300,22505,22506,22511,22718,22834,22870,22903,23197,23225,23256,23260,26949,26950,26956,27886,27929,27952,27956,28129,28130,28135,28136,28214,28602,28638,28667,28671,28915,29102,29186,29226,29264,29268,29581,29605,29626,29627,29631,33353,33354,33360,34450,34602,34608,34614,35156,35159,35160,35651,35723,35795,35867,35939,36155,36371,36443,36515,36587,36659,36731,36803,36947,37019,37091,37163,38199,38200,38201,38202,38203,38204,38205,38206,38991,39365,40200,40201,40280,40281,40289,41110,41118,41119,41810,42741,42742,42768,43864,43866,43868,43869,43870,43871,43893,43895,43896,44182,44183,44184,44185,44186,44187,44188,44191,44193,44194,44195,45974,46160,46161,46162],[1753,1800,1801,1825,1848,1849,1896,1897,4339,4387,4434,4435,4482,4483,4530,18595,18642,18643,18667,18690,18691,18738,19661,21421,21468,21469,21516,21517,22392,23722,23723,23724,23725,23726,23727,23728,23729,23750,23755,23756,23786,23791,23792,23910,23915,23916,23917,23920,23921,23922,23923,23926,23927,23928,23929,23933,26082,26562,27120,27122,27143,27144,28512,29065,29067,29087,29095,29096,29275,29279,29660,29664,30352,30353,30354,30769,31158,31159,31160,31570,33493,33494,33501,33502,34402,34765,34793,34824,35733,35734,35926,35969,35996,36362,37389,37393,38827,38828,40986,40987,40994,40995,41878,42273,42297,42319,43241,43242,43434,43473,43870,44897,44901,46322,46323,47353,47396,47397,47398,47399,47437,47496,47497,47500,47501,47533,47534,47596,47597,47600,47601,47604,49037,49082,49083,49086,49087,49133,49134,49182,49183,49186,49187,49191,52160,52196,52259,52289,52313,52314,52315,52316,52318,52319,52322,52323,52324,52329,53634,53635,53636,53637,53638,53673,53674,53675,53676,53679,53680,53681,53682,53683,53684,53685,53686,53687,53688],[4036,4064,4084,4088,4114,4134,4158,4162,4182,4186,4212,4746,4750,4770,4774,4800,7098,7102,7122,7126,7151,7249,7662,7686,7690,7710,7714,7739,7760,7764,7784,7788,7808,7812,7837,7858,7862,7882,7886,7906,7910,7934,7935,7956,8032,22578,22582,22606,22626,22630,22654,22676,22700,22704,22724,22728,22752,23288,23292,23312,23316,23340,23438,25640,25644,25664,25668,25693,26204,26208,26228,26232,26252,26256,26281,26302,26306,26326,26330,26350,26354,26379,26400,26404,26424,26428,26448,26452,26472,26477,26498,26570,37304,37305,37306,37476,37482,37610,38798,38799,38800,39069,42406,42407,42408,42409,42410,42427,42660,42661,42662,42663,42683,43550,43551,43552,43553,43554,43555,43571,43904,43905,43906,43907,43908,43927,43994,43995,44006,44007,44013,44014,44207,44208,44212,44252,44274,44278,44294,44399,44506,45924,46030,46278,46321,46348,46374,46485,47194,47372,47478,47652,47653,47664,47665,47671,47672,47769,47845,47846,47850,47886,47899,47903,48129,48186,49561,49562,49653,49789,49916,49955,49973,50051,50106,50792,50828,51010,51101,52358,52360,52361,52362,52363,52364,52365,52366,53499,53812,54607,54608,54609,54610,54611,54612,54613,54614,54615,54616,54617,54618,54619,54620,54621,54622,54623,54624,54625,54626,54627,54628,54629,54630,55150,55151,55152,55153,55154,55155,55156,55161,55162,55163],[14951,14962,14973,14977,14978,14979,14980,14981,14982,14983,14984,14985,14986,14987,14988,14989,14990,14991,14992,14993,14994,14995,14996,14999,15001,15003,15004,15005,15006,15007,15008,15009,15010,15011,15012,15013,15014,15015,15016,15017,15018,15019,15020,15021,15022,15023,15024,15025,15028,15523,15524,15536,15537,15538,15539,15550,15551,15552,15553,15566,16564,16572,17855,17863,18966,18967,18991,18992,19300,19314,19315,19316,19417,19418,19419,19438,19439,19440,19573,19794,19795,19813,19814,19815,19816,19817,19818,19829,19830,19831,19851,19852,19870,19871,19872,19873,19874,19875,19876,19886,19887,19888,20277,20278,20286,20287,20332,20333,20341,20342,20369,20370,20378,20379,20477,20478,20479,20480,20485,20486,20487,20529,20541,23824,28857,28858,28985,28986,31844,31845,31846,31947,31948,31949,31968,31969,31970,32103,32324,32325,32343,32344,32345,32346,32347,32348,32359,32360,32361,32381,32382,32400,32401,32402,32403,32404,32405,32406,32416,32417,32418,32807,32808,32816,32817,32862,32863,32871,32872,32899,32900,32908,32909,32910,33006,33007,33008,33013,33016,33017,33018,33063,41260,41323,41324,41579,41580,44168,44729,44810,44929,44939,44940,44941,44942,44943,44950,44951,44952,44953,44954,44955,44956,44957,44961,44962,45264,45407,45429,45986,46129,46151,46687,46688,46742,46743,46779,46780,46887,46888,46938,47486,47487,47516,47517,47518,47519,47520,47893,47894,47895,47896,49113,49144,49145,49146,49147,49148,49522,49523,49524,49525,53210,53241,53242,53243,53244,53619,53620,53621,56966,60904,60905,60906,60907,61281,61282,61283,64626]]</script>
 <script>
 // portrait/rotary.js
@@ -5950,40 +5944,24 @@ class RotaryJet {
 const ORBIT=Object.freeze({
   width:430,          // Virtual gesture width in portrait units.
   drag:6.5,           // Maximum travel that still counts as a tap.
-  tapMs:365,          // A short tap on a model exposes its next quadrant.
   turn:3.47,          // Yaw per full-width swipe in radians.
-  tilt:2.27,          // Elevation per width of downward drag.
-  low:.025,           // Stay above the ground.
-  high:1.425,         // Nearly vertical, never flip the camera.
-  roof:1.102,         // Quick roof inspection.
-  zoom:1.49,          // Detail shortcut.
-  maxZoom:2.15,       // Maximum magnification via pinch.
-  turnMs:544,         // Duration of a quarter turn.
-  pitchMs:417,        // Duration of the roof shortcut.
-  zoomMs:275,         // Duration of the detail shortcut.
+  rise:.84,           // Eye travel per full-width swipe in metres.
+  low:1.26,           // Lean down to see the lower door.
+  high:1.80,          // Stand tall without climbing above the vehicle.
+  noticeMs:1180,      // Completion cue uses gameplay time and never catches a touch.
+  transferMs:960,     // Glide to a second independent work area.
+  maxZoom:2.15,       // The photo and result viewers support a pinch.
   keySpeed:1.81,      // Keyboard orbit speed in radians per second.
-  throw:.338,         // Visible knob travel. The finger can travel farther.
-  sticks:Object.freeze([
-    {name:'Точный',reach:.465,gain:.345},
-    {name:'Плавный',reach:.432,gain:.555},
-    {name:'Быстрый',reach:.338,gain:.902}
-  ]),
-  inputs:['stick','pad','direct'], // URL values for one-hand comparisons on a shared job.
-  padGains:[1,1.38,1.83],         // Equal pixels of reticle travel per finger pixel on both axes.
   fingertip:38,                   // Water contact visible above the fingertip on large faces.
   spongeLift:54,                  // Give the larger scrubbing pad room above the thumb.
   benchLift:54,                   // Raise brushing contacts. Precise pickups keep the touch point.
-  markerRadius:23,                // Half of the tappable diameter around a requested search mark.
-  aimX:.977,          // Reach the outer pixels without covering the controls.
-  aimMin:.452,        // Vertical reach, measured from the projected centre in NDC.
-  aimMax:.54,         // Keep the aim out of the header and away from the stick.
-  springMs:117,       // Spring back to neutral only after stopping the water.
   optics:Object.freeze({
     jet:RotaryJet,     // The turntable uses a rotating water column in the same mesh pass.
     angle:.414,       // Horizontal half-angle tangent on a typical phone.
     minTan:.606,      // Lower limit of the vertical half-angle tangent.
     maxTan:.986,      // Upper limit on the tallest phones.
     frames:globalThis.JET_FRAMES,
+    standing:globalThis.JET_STANDING,
     width:.94,        // Projected vehicle width budget.
     height:.439,      // Projected height budget, including the roof.
     focusY:.184,      // Object centre in NDC (40.8% down from the top).
@@ -5996,85 +5974,28 @@ const ORBIT=Object.freeze({
 const TAU=Math.PI*2;
 const azimuth=p=>p.yaw;
 const mixAt=(a,b,t)=>a+(b-a)*t;
-const portraitPitch=angle=>clamp(angle,ORBIT.low,ORBIT.high);
+const portraitEye=height=>clamp(height,ORBIT.low,ORBIT.high);
+const portraitPitch=angle=>clamp(angle,-.172,.245); // Only for the automatic comparison.
 const portraitZoom=zoom=>clamp(zoom,1,ORBIT.maxZoom);
 const polarYaw=yaw=>Math.atan2(Math.sin(yaw),Math.cos(yaw));
-const shoulder=level=>Math.max(.149,level.tilt+.059);
 
-// Lower gain near the middle, full edge reach on every setting. This absolute
-// response is instantaneous. Its analytic inverse also positions the search dot.
-const stickCurve=(v,gain)=>v*(gain+(1-gain)*Math.abs(v));
-const stickInverse=(v,gain)=>2*v/(gain+Math.sqrt(gain*gain+4*(1-gain)*Math.abs(v)));
-function stickPoint(dx,dy,aspect,feel=1){
-  const k=ORBIT.sticks[feel].gain;
-  const height=clamp(ORBIT.aimX*aspect,ORBIT.aimMin,ORBIT.aimMax);
-  return {x:stickCurve(clamp(dx,-1,1),k)*ORBIT.aimX,
-    y:ORBIT.optics.focusY-stickCurve(clamp(dy,-1,1),k)*height};
-}
-function stickOffset(p,aspect,feel=1){
-  const k=ORBIT.sticks[feel].gain;
-  const height=clamp(ORBIT.aimX*aspect,ORBIT.aimMin,ORBIT.aimMax);
-  return {x:stickInverse(p.x/ORBIT.aimX,k),y:stickInverse((ORBIT.optics.focusY-p.y)/height,k)};
-}
-// A relative pad has no home position. Clamp the cursor, never the displacement
-// since finger-down, so reversing at an edge immediately moves the tool back.
-function thumbPoint(x,y,aspect){
-  const dy=clamp(ORBIT.aimX*aspect,ORBIT.aimMin,ORBIT.aimMax),focus=ORBIT.optics.focusY;
-  return {x:clamp(x,-ORBIT.aimX,ORBIT.aimX),y:clamp(y,focus-dy,focus+dy)};
-}
-function thumbDelta(p,from,to,aspect,feel){
-  const k=ORBIT.padGains[feel];
-  return thumbPoint(p.x+(to.x-from.x)*k,p.y+(to.y-from.y)*k,aspect);
-}
-const HAND_PREF='sayshine.portrait.hand.v1';
-function handProfile(storage,search){
-  let saved=null;
-  try{saved=JSON.parse(storage.getItem(HAND_PREF));}catch{}
-  const param=new URLSearchParams(search).get('control');
-  const mode=[param,saved?.mode].find(m=>ORBIT.inputs.includes(m))||'direct';
-  return {mode,padFeel:[0,1,2].includes(saved?.padFeel)?saved.padFeel:1};
-}
 class Travel{
-  static sticks=ORBIT.sticks;
   static storageKey='sayshine.portrait.v1';
   static pace=CFG.portraitPace;
   static optics=ORBIT.optics;
   constructor(a){
     this.a=a;this.orbit=true;this.focusY=ORBIT.optics.focusY;
+    this.transferMs=ORBIT.transferMs;
     this.HUD=PortraitHUD;
-    let storage;
-    try{storage=localStorage;}catch{}
-    this.hand=handProfile(storage,location.search);
-  }
-  configure(mode,padFeel=this.hand.padFeel){
-    if(!ORBIT.inputs.includes(mode)||![0,1,2].includes(padFeel))return;
-    const a=this.a,changed=mode!==this.hand.mode;
-    this.hand={mode,padFeel};
-    // Opening a comparison URL does not replace a preference. An explicit
-    // settings choice does, including when made while previewing another mode.
-    try{localStorage.setItem(HAND_PREF,JSON.stringify(this.hand));}catch{}
-    try{
-      const url=new URL(location.href);
-      if(url.searchParams.has('control')){
-        url.searchParams.set('control',mode);
-        history.replaceState(history.state,'',url.href);
-      }
-    }catch{}
-    if(!changed)return;
-    a.input.releaseAll();
-    if(!workPhase(a.g))a.clearAim();
-    a.input.triedWash=a.input.triedTurn=false;
-    a.ui.inputGuide();
-    a.log('input','control',mode);
   }
   reset(t,view,saved){
     const a=this.a,l=a.g.spec,pose=saved?.pose;
     this.view=view;this.route=null;this.arrival=null;this.lift=null;
-    this.sidePitch=shoulder(l);
     const valid=pose&&[pose.yaw,pose.pitch,pose.zoom].every(Number.isFinite);
     view.yaw=valid?polarYaw(pose.yaw):l.initial;
-    view.pitch=valid?portraitPitch(pose.pitch):this.sidePitch;
-    view.zoom=valid?portraitZoom(pose.zoom):1;
+    view.pitch=l.tilt;
+    view.height=valid&&Number.isFinite(pose.height)?portraitEye(pose.height):CFG.eye;
+    view.zoom=1;
     this.last=t;
     a.s.gait={phase:0,amount:0};
     a.s.U.uStep.value.set(0,0,-100);
@@ -6088,9 +6009,9 @@ class Travel{
   }
   apply(){
     const s=this.a.s,v=this.view;
-    s.pose(v.yaw,v.pitch,v.zoom);
+    s.pose(v.yaw,v.pitch,v.zoom,0,0,v.height);
     const pos=s.cam.position;
-    v.x=pos.x;v.z=pos.z;v.height=pos.y;
+    v.x=pos.x;v.z=pos.z;v.pitch=s.pitch;
   }
   manual(){
     if(!this.route)return;
@@ -6098,136 +6019,17 @@ class Travel{
     this.route=null;a.endFX('orbit');a.cancelScan();
     a.lastTurn=a.t;a.later=a.t+320;
   }
-  change(yaw,pitch,zoom){
+  change(yaw,height){
     const a=this.a;
     this.manual();
     this.view.yaw=polarYaw(yaw);
-    this.view.pitch=portraitPitch(pitch);
-    this.view.zoom=portraitZoom(zoom);
+    this.view.height=portraitEye(height);
     a.lastTurn=a.t;a.idleAt=a.t+CFG.idleMs;a.later=a.t+420;
   }
-  turn(yaw,pitch,zoom,ms,target=null){
-    this.manual();
-    const a=this.a,v=this.view,from={yaw:v.yaw,pitch:v.pitch,zoom:v.zoom};
-    a.cancelScan();a.ui.clearMessage();a.save.looked=true;
-    a.lastTurn=a.t;a.idleAt=a.t+ms+CFG.idleMs;
-    this.route={time:a.t,ms:reduceMotion?0:ms,from,
-      dyaw:turnDistance(v.yaw,yaw),pitch:portraitPitch(pitch),zoom:portraitZoom(zoom),target};
-    a.fx('orbit',ms+1);
-    if(reduceMotion){this.tick(a.t);this.apply();}
-  }
-  quarter(sign=1){
-    const a=this.a,v=this.view;
-    a.log('input','quarter',sign);
-    this.turn(v.yaw+Math.PI*.5*sign,v.pitch,v.zoom,ORBIT.turnMs);
-  }
-  overhead(){
-    const a=this.a,v=this.view,high=v.pitch>.69;
-    if(!high)this.sidePitch=v.pitch;
-    this.turn(v.yaw,high?this.sidePitch:ORBIT.roof,1,ORBIT.pitchMs);
-    a.audio.click();a.log('input','roof',!high);
-  }
-  magnify(){
-    const v=this.view;
-    this.turn(v.yaw,v.pitch,v.zoom>1.08?1:ORBIT.zoom,ORBIT.zoomMs);
-  }
-  tick(t){
-    this.last=t;
-    const r=this.route;
-    if(!r)return;
-    const a=this.a,v=this.view,u=r.ms?clamp((t-r.time)/r.ms):1,k=smooth(u);
-    v.yaw=polarYaw(r.from.yaw+r.dyaw*k);
-    v.pitch=mixAt(r.from.pitch,r.pitch,k);
-    v.zoom=mixAt(r.from.zoom,r.zoom,k);
-    if(u<1)return;
-    this.route=null;
-    a.endFX('orbit');a.lastTurn=t;a.later=t+350;
-    if(r.target){
-      a.pin=r.target.point;a.marked=null;a.scanEnd=t+CFG.scanMs;
-      a.s.U.uFocus.value.copy(a.pin);
-      a.fx('scan',CFG.scanMs);
-      a.ui.message('Здесь · '+a.g.parts[r.target.part].name.toLowerCase(),1350,'find');
-    }
-  }
+  tick(t){this.last=t;}
   debugState(){
-    return {edition:'portrait',orbit:true,aim:{...this.a.pointer},dragging:!!this.a.input?.viewHeld,
-      stick:!!this.a.input?.joy,hand:this.hand.mode,padFeel:this.hand.padFeel,
-      controls:this.a.g&&workPhase(this.a.g)?'touch':this.hand.mode==='stick'?'joystick':this.hand.mode};
-  }
-  // Confirm a ray through the projected spot actually touches dirty geometry.
-  // Search only inspects the current pose. Rotation requires a separate command.
-  testPoint(p,x=0,y=0){
-    const a=this.a,g=a.g,s=a.s,world=V3(p.x,p.y,p.z);
-    const pos=world.clone().project(s.cam);
-    pos.x+=x;pos.y+=y;
-    const d=stickOffset(pos,s.cam.aspect,a.save.stickFeel);
-    // A held pointer can travel past the rim, but the golden dot itself
-    // must be directly touchable. Find another view for the far corners.
-    if(Math.hypot(d.x,d.y)*ORBIT.sticks[a.save.stickFeel].reach>.456||
-      Math.abs(d.x)>.994||Math.abs(d.y)>.994||Math.abs(pos.y)>.68)return;
-    const hit=a.picker.cast(s.cam,pos.x,pos.y);
-    if(hit.part<0||g.parts[hit.part].complete)return;
-    const idx=surfaceIndex(g,hit.point);
-    if(g.score[idx]===255&&g.skin.labels[idx]!==255)return;
-    const miss=world.distanceTo(hit.point)/g.spec.size;
-    const covered=g.field[4*idx]/255;
-    const cost=miss+.265*covered+(hit.part!==p.part?.145:0);
-    return {cost,part:hit.part,point:hit.point,yaw:s.yaw,pitch:s.pitch,zoom:s.zoom};
-  }
-  prepareTarget(p){
-    this.apply();
-    const candidate=this.testPoint(p);
-    if(candidate&&candidate.cost<.117){
-      Object.assign(p,candidate.point,{visible:true});
-    }
-  }
-  locate(p){
-    const a=this.a,g=a.g,s=a.s;
-    let best=null;
-    const tryPoint=(q,yaw,pitch,dx=0,dy=0)=>{
-      s.pose(yaw,pitch,1);
-      const h=this.testPoint(q,dx,dy);
-      if(h&&(!best||h.cost<best.cost))best=h;
-      return best&&best.cost<.074;
-    };
-    try{
-      // The player can complete a pass from the side. Search never requires a top view.
-      for(const dt of [0,.24,-.24,.57,-.57,1.08,-1.08,1.57,-1.57,Math.PI]){
-        for(const pitch of [Math.min(.33,p.pitch),.052,.32,.41]){
-          if(tryPoint(p,p.yaw+dt,pitch))return best;
-        }
-      }
-      // A voxel centre can lie just outside a mirror or the lip of a window.
-      for(const d of [0,.38,-.38,.8,-.8]){
-        for(const [x,y] of [[.009,0],[-.009,0],[0,.006],[0,-.006]]){
-          if(tryPoint(p,p.yaw+d,Math.min(.33,p.pitch),x,y))return best;
-        }
-      }
-      // Prefer a different dirty patch over an occluded or already clean hit.
-      if(!best||best.cost>.148){
-        const N=g.skin.count;
-        let tried=0;
-        for(let i=1;i<N&&tried<154;i++){
-          const idx=(p.index+i*431)%N;
-          if(dirty(g,idx)<.26)continue;
-          const q=spotPoint(g,idx),angle=q.view%24*Math.PI/12;
-          const pitch=[.078,.30,.41][Math.floor(q.view/24)];
-          tried++;
-          if(tryPoint(q,angle,pitch))break;
-        }
-      }
-      return best;
-    }finally{this.apply();}
-  }
-  seek(p){
-    const a=this.a;
-    let target=p.visible?this.testPoint(p):null;
-    if(!target)target=this.locate(p);
-    if(!target){a.ui.message('Поверни машину для обзора',1390,'orbit');return;}
-    const amount=Math.max(Math.abs(turnDistance(this.view.yaw,target.yaw)),
-      Math.abs(target.pitch-this.view.pitch),Math.abs(target.zoom-this.view.zoom));
-    const ms=amount<.008?1:Math.round(258+amount*171);
-    this.turn(target.yaw,target.pitch,target.zoom,ms,target);
+    return {edition:'portrait',orbit:true,eye:this.view?.height,aim:{...this.a.pointer},dragging:!!this.a.input?.viewHeld,
+      hand:'direct',controls:this.a.g&&workPhase(this.a.g)?'touch':'direct'};
   }
 }
 
@@ -6244,11 +6046,19 @@ class FinishLayer{
   }
   open(g){
     const U=this.s.U,w=g.work;
+    this.work=w;
     this.texture?.dispose();this.texture=null;
     this.version=-1;
     this.step=-2;
     U.uPanelLens.value.set(0,0);
     U.uDamage.value.set(0,0,0,0);
+    // The number and its fasteners stay on the door during the camera move
+    // and in the result. A completed plaque needs no second mask texture.
+    const number=g.sites[0];
+    if(number?.kind===3&&number!==w?.panel){
+      U.uMounted.value.set(...number.at,number.depth??.038);
+      U.uMountedScale.value.set(1/number.w,1/number.h);
+    }else U.uMounted.value.set(0,0,0,0);
     U.uPanel.value=null;U.uBolts.value.set(0,0,0,0);
     U.uJobInfo.value.set(1,1,0,0);
     if(!w)return;
@@ -6264,7 +6074,8 @@ class FinishLayer{
   sync(g){
     const w=g.work;
     if(!w)return;
-    const U=this.s.U,step=workPhase(g)?g.phase-CFG.stages.length:-1;
+    if(this.work!==w)this.open(g);
+    const U=this.s.U,step=workPhase(g)?currentStep(g).step:-1;
     const pos=g.won?w.panel.tools.length:step;
     // Each operation is absent (-2), pending (-1), being applied (0), or
     // finished (1). Only the current operation needs a per-texel working mask.
@@ -6279,6 +6090,7 @@ class FinishLayer{
       U.uDecalOps.value.set(status(15),status(11),status(12),status(9));
       U.uFinishOps.value.set(status(14),status(7),status(13),0);
       U.uDetailOps.value.set(status(16),status(17),status(18),status(19));
+      if(w.panel.kind===6)U.uDetailOps.value.set(-2,status(20),status(21),-2);
     }
     U.uFinishOps.value.w=U.uDecalOps.value.z===0?g.coverage:0;
     if(this.version===w.rev)return;
@@ -6302,6 +6114,7 @@ class Workshop{
   reset(t){
     this.bench.hidden=this.curtain.hidden=this.hint.hidden=true;
     this.enter=-1;this.readyAt=t;this.hintAt=t+2090;this.popAt=-Infinity;
+    this.slide=null;
     this.suggest=null;this.resetContact();
   }
   resetContact(){
@@ -6316,9 +6129,11 @@ class Workshop{
   ready(t){return t>=this.readyAt;}
   focus(t,resume){
     const a=this.a,g=a.g,w=g.work;
-    const step=g.phase-CFG.stages.length,first=!step&&!resume;
-    const transition=resume||reduceMotion?0:first?CFG.focusMs:CFG.swapMs;
-    this.readyAt=t+transition*(first?.81:.52);
+    const {step,site}=currentStep(g),first=!step&&!resume,between=first&&site>0;
+    const transition=resume||reduceMotion?0:between?a.travel.transferMs:first?CFG.focusMs:CFG.swapMs;
+    this.slide=between&&transition?{from:a.s.cam.position.clone(),duration:transition}:null;
+    if(a.s.finishLayer.work!==w)a.s.finishLayer.open(g);
+    this.readyAt=t+transition*(between?1:first?.81:.52);
     this.hintAt=t+transition+650;
     this.resetContact();this.suggest=null;this.hint.hidden=true;
     if(first||resume){
@@ -6330,7 +6145,7 @@ class Workshop{
     }
     const p=w.panel;
     this.bench.hidden=false;
-    this.label.textContent=p.label+' · '+(step+1)+' / '+p.tools.length;
+    this.label.textContent=(g.sites.length>1?(site+1)+'/'+g.sites.length+' · ':'')+p.label+' · '+(step+1)+' / '+p.tools.length;
     this.title.textContent=currentStep(g).name;
     const pullHint=g.pace?({12:'Тяни край вправо и удерживай →',13:'Потяни вниз и удерживай ↓'})[a.head]:null;
     this.tip.textContent=pullHint||({9:'Удерживай на каждом винте',12:'Потяни жёлтый край вправо →',13:'Коснись вмятины и тяни вниз ↓'})[a.head]||a.ui.workHint?.(a.head)||'';
@@ -6341,27 +6156,37 @@ class Workshop{
     this.apply(t);
     if(!resume){
       if(a.head===6)a.audio.shakeCan();
-      a.log('event','workshop',{step,tool:a.head,panel:p.label});
+      a.log('event','workshop',{site,step,tool:a.head,panel:p.label});
     }
   }
   apply(t){
     const a=this.a,s=a.s,p=a.g.work.panel;
-    const u=clamp((t-this.enter)/CFG.focusMs);
-    const veil=reduceMotion?0:smooth(clamp(u/.254))*(1-smooth(clamp((u-.255)/.516)));
+    const u=clamp((t-this.enter)/(this.slide?.duration||CFG.focusMs));
+    const veil=reduceMotion||this.slide?0:smooth(clamp(u/.254))*(1-smooth(clamp((u-.255)/.516)));
     this.curtain.hidden=veil<.002;
     if(!this.curtain.hidden)this.curtain.style.opacity=veil;
-    if(u<.25&&!reduceMotion){a.travel.apply();return;}
+    if(u<.25&&!reduceMotion&&!this.slide){a.travel.apply();return;}
     const [x,y,z]=p.at;
-    const close=smooth(clamp((u-.25)/.75));
+    const close=this.slide?1:smooth(clamp((u-.25)/.75));
     const zoom=1.38;
     const span=Math.max(p.h/(s.h<=321?.434:.488),p.w/((s.optics?.panelWidth??.57)*s.cam.aspect));
     // The top strip is reserved for the current tool and the bottom strip for the upcoming one.
     const d=span*zoom/(2*s.tan)*(1+.625*(1-close));
     const v={x:x+d,height:y+span*(s.optics?.panelBias??.033),z,yaw:Math.PI*.5,pitch:0,zoom};
+    if(this.slide){
+      // Pull back along the flank, pass the two parts in one shot, settle
+      // on the next detail. Input is released before the camera starts.
+      const k=smooth(u),from=this.slide.from;
+      const clearance=Math.max(.56,Math.hypot(v.z-from.z,v.height-from.y)*.65);
+      v.x+=(from.x-v.x)*(1-k)+Math.sin(Math.PI*k)*clearance;
+      v.z+=(from.z-v.z)*(1-k);v.height+=(from.y-v.height)*(1-k);
+      s.effects.tool.lower=1-smooth(clamp((u-.54)/.45));
+      if(u>=1)this.slide=null;
+    }
     s.walk(v);
     this.k=2*d*s.tan/zoom;
     this.worldY=v.height;
-    s.U.uPanelLens.value.set(d,this.worldY-y);
+    s.U.uPanelLens.value.set(this.slide?0:d,this.worldY-y);
   }
   toPanel(x,y){
     const p=this.a.g.work.panel;
@@ -6437,16 +6262,23 @@ class Workshop{
     if(a.active||a.bot||t<this.hintAt){this.hint.hidden=true;return;}
     if(!this.suggest)this.suggest=panelTarget(g);
     if(!this.suggest)return;
-    const target=this.project(this.suggest),sec=(t-this.hintAt)/1000;
+    const sec=(t-this.hintAt)/1000,wheel=g.work.panel.kind===6;
+    let mark=this.suggest;
+    if(wheel){
+      // Demonstrate a lap along the actual tyre, starting on an unfinished spot.
+      const angle=Math.atan2(mark.v-.5,mark.u-.5)+(reduceMotion?0:sec*2.7);
+      mark={u:.5+.354*Math.cos(angle),v:.5+.354*Math.sin(angle)};
+    }
+    const target=this.project(mark);
     if(a.input?.finger??navigator.maxTouchPoints>0)target.y-=a.input?.benchLift?.()||0;
     const bolt=a.head===9||a.head===18,quiet=reduceMotion,pull=a.head===13||a.head===19,peel=a.head===12;
     const sheet=a.head===16;
     const path=quiet?0:smooth(clamp((sec%1.69)/1.12));
     if(pull||peel||bolt||sheet||a.head===17)this.tip.classList.remove('fade');
-    const arc=quiet||bolt||sheet?0:Math.sin(sec*4.52);
+    const arc=quiet||bolt||sheet||wheel?0:Math.sin(sec*4.52);
     const x=target.x+(pull?0:peel?clamp(.827-target.x,.103,.293)*path:.106*arc);
     const y=sheet?target.y+(this.project({u:.5,v:.5}).y-target.y)*path:
-      target.y-(pull?.239*path:quiet||bolt||peel?0:Math.cos(sec*4.52)*.042);
+      target.y-(pull?.239*path:quiet||bolt||peel||wheel?0:Math.cos(sec*4.52)*.042);
     this.hint.hidden=false;
     this.hint.style.left=50*(1+x)+'%';this.hint.style.top=50*(1-y)+'%';
     this.hint.style.opacity=quiet?'.87':String(pull||peel||sheet?1-smooth(clamp((sec%1.69-1.11)/.34)):.68+.32*Math.cos(sec*3.86));
@@ -6470,11 +6302,10 @@ const turnDistance=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 // Separate campaigns can share a GitHub Pages origin. Only the original walking
 // edition can import records or checkpoints from earlier releases.
 const SAVE=typeof Travel==='function'&&Travel.storageKey||'sayshine.v1';
-const STICK_MODES=typeof Travel==='function'&&Travel.sticks;
+const EDITION_PACE=typeof Travel==='function'&&Travel.pace;
 const PREFERENCES=['mute','buzz','jetBuzz','quality','sensitivity'];
-if(STICK_MODES)PREFERENCES.push('stickFeel');
 function defaults(){
-  return {...(STICK_MODES?{stickFeel:1}:{}),unlockAll:false,mute:false,buzz:true,jetBuzz:true,sensitivity:1,classic:LEVELS.map(()=>false),quality:'auto',last:1,open:1,
+  return {unlockAll:false,mute:false,buzz:true,jetBuzz:true,sensitivity:1,classic:LEVELS.map(()=>false),quality:'auto',last:1,open:1,
     records:LEVELS.map(()=>0),seen:false,moved:false,looked:false,checkpoints:{}};
 }
 function loadSave(){
@@ -6510,7 +6341,6 @@ function loadSave(){
       base.looked=!!p.looked;
       if([.65,1,1.42].includes(p.sensitivity))base.sensitivity=p.sensitivity;
     }
-    if(STICK_MODES&&Number.isInteger(p.stickFeel)&&STICK_MODES[p.stickFeel])base.stickFeel=p.stickFeel;
     base.classic=records.map((v,i)=>!!v&&(!current||!!p.classic?.[i]));
     if(['auto','battery','ultra'].includes(p.quality))base.quality=p.quality;
     if(Number.isInteger(p.last)&&LEVELS[p.last-1])base.last=dest(p.last);
@@ -6525,14 +6355,14 @@ function loadSave(){
         const pct=clamp(Number(rec.pct)/100||0);
         rec.pct=Math.floor(share*(pct*75+(rec.phase===3?25:0)));
       }
-      const key=LEVELS[n-1].file,tools=panelFor(LEVELS[n-1],STICK_MODES&&CFG.portraitPace)?.tools;
+      const key=LEVELS[n-1].file,tools=workToolsFor(LEVELS[n-1],EDITION_PACE);
       if(rec.file&&rec.file!==key)continue;
       if(fourth){
         const wash=CFG.stages.length;
         if(rec.phase===wash){
           // The old optional release included a drying pass after a completed
           // rinse. Hand that player directly to the first close-up or the win.
-          if(!tools){
+          if(!tools.length){
             records[n-1]||=Math.max(1,Math.round(Number(rec.ms)||1));
             base.classic[n-1]=true;
             base.open=Math.max(base.open,Math.min(n+1,LEVELS.length));
@@ -6551,7 +6381,7 @@ function loadSave(){
         rec.phase=CFG.stages.length+index;
         rec.pct=Math.floor(100*(CFG.washShare+(1-CFG.washShare)*(index+oldPart)/tools.length));
       }
-      else if(third)rec.pct=Math.floor((Number(rec.pct)||0)*4/CFG.stages.length*(tools?CFG.washShare/.86:1));
+      else if(third)rec.pct=Math.floor((Number(rec.pct)||0)*4/CFG.stages.length*(tools.length?CFG.washShare/.86:1));
       if(CFG.stages[rec.phase]||tools?.[rec.phase-CFG.stages.length])base.checkpoints[n]=rec;
     }
     return {...base,records};
@@ -6583,7 +6413,7 @@ function packJob(g,view){
   const {x,z,yaw,pitch,height,zoom}=view;
   const job={file:g.spec.file,phase:g.phase,pose:{x,z,yaw,pitch,height,zoom},count:g.skin.count,part:g.parts.length,ms:Math.round(g.pressureMs),pct:Math.floor(g.clean*100)};
   if(workPhase(g)){
-    if(g.pace)job.tool=currentStep(g).tool;
+    if(g.pace){job.tool=currentStep(g).tool;job.site=currentStep(g).site;}
     job.code=encodeBytes(g.work.mask);job.turns=[...g.work.turns];
     if(g.work.trail.some(Boolean))job.trail=encodeBytes(g.work.trail);
   }else job.code=encodeBytes(g.field,4);
@@ -6599,11 +6429,12 @@ function restoreJob(g,saved){
       // across insertions instead of interpreting its mask as a different tool.
       if(g.pace){
         const before=PANELS[g.spec.file]?.tools[saved.phase-CFG.stages.length];
-        const id=saved.tool??before,index=g.work?.panel.tools.indexOf(id);
-        if(!(index>=0))return false;
-        trial.phase=CFG.stages.length+index;
+        const id=saved.tool??before,site=saved.site??0;
+        const index=g.plan.findIndex(op=>op.site===site&&op.tool===id);
+        if(index<CFG.stages.length)return false;
+        trial.phase=index;
       }
-      const w=trial.work={...g.work},head=currentStep(trial);
+      const head=currentStep(trial),w=trial.work=makePanel(g.spec,g.pace,g.sites[head.site]);
       w.mask=decodeBytes(saved.code,w.need.length);
       if(saved.trail)w.trail=decodeBytes(saved.trail,w.need.length)||w.trail;
       const q=saved.turns;
@@ -6614,7 +6445,7 @@ function restoreJob(g,saved){
       if(trial.coverage>=head.total)return false;
       for(const p of trial.parts){p.complete=true;p.amount=p.cap;p.notified=true;}
       trial.clean=overall(trial);
-      Object.assign(g.work,w);
+      g.work=w;
     }else{
       const f=decodeBytes(saved.code,g.skin.labels.length);
       if(!f)return false;
@@ -6769,14 +6600,15 @@ class Game {
     this.screenTo('load');
     $('#load p').textContent=LEVELS[n-1].place+' · '+LEVELS[n-1].name;
     if(fresh)delete this.save.checkpoints[n];
-    const files=[...new Set([4,...(panelFor(LEVELS[n-1],Travel.pace)?.tools||[])])].filter(id=>toolFor(id).model);
+    const files=[...new Set([4,...workToolsFor(LEVELS[n-1],Travel.pace)])].filter(id=>toolFor(id).model);
     const handMeshes=Promise.all(files.map(async id=>{
-      if(!this.handModels.has(id)){
-        this.handModels.set(id,binary(toolFor(id).model).then(geometry).catch(error=>{
-          this.handModels.delete(id);throw error;
+      const file=toolFor(id).model;
+      if(!this.handModels.has(file)){
+        this.handModels.set(file,binary(file).then(geometry).catch(error=>{
+          this.handModels.delete(file);throw error;
         }));
       }
-      return [id,await this.handModels.get(id)];
+      return [id,await this.handModels.get(file)];
     }));
     const [g,meshes]=await Promise.all([this.s.open(n,Travel.pace),handMeshes,shared]);
     if(!g||token!==this.pending)return false;
@@ -6863,22 +6695,20 @@ class Game {
   }
   clearAim(keepPin=false){
     this.settleAt=0;this.pointer={x:0,y:this.travel.focusY||0};
-    if(!keepPin){this.pin=null;$('#pin').hidden=true;}
+    if(!keepPin){this.pin=null;if(this.ui.pin)this.ui.pin.hidden=true;}
     this.guideAt=Infinity;$('#guide').hidden=true;
     this.s.effects.tool.target.set(0,this.pointer.y);this.ui.aim(0,this.pointer.y,false);
   }
   top(){
-    if(this.screen!=='game'||workPhase(this.g))return;
+    if(this.travel.orbit||this.screen!=='game'||workPhase(this.g))return;
     this.input.stopLatch();this.clearAim();
-    if(this.travel.orbit){this.travel.overhead();return;}
     const rise=(this.travel.lift?.to??this.view.height)<2;
     this.travel.platform(rise);
     this.ui.message(rise?'Подъёмник · вид сверху':'Снова на земле',1210,'lift');
   }
   zoom(){
-    if(this.screen!=='game'||workPhase(this.g))return;
-    if(this.travel.orbit)this.travel.magnify();
-    else{this.travel.manual();this.view.zoom=this.view.zoom<1.17?1.54:1;}
+    if(this.travel.orbit||this.screen!=='game'||workPhase(this.g))return;
+    this.travel.manual();this.view.zoom=this.view.zoom<1.17?1.54:1;
     this.audio.click();
   }
   select(i){
@@ -6903,7 +6733,7 @@ class Game {
     this.audio.unlock();
     if(this.head>=4)this.audio.touch(this.head);else this.audio.jet(true,this.head);
     this.s.effects.tool.ready(this.startAt,true);
-    this.aim(x,y);this.input?.syncTrigger();
+    this.aim(x,y);this.input?.syncTrigger?.();
     this.cleanAt(this.startAt);
     if(this.head>=4&&this.active)this.buzz(7);
   }
@@ -6927,7 +6757,7 @@ class Game {
     }else{
       this.audio.jet(false);this.fx('runoff',760);this.endFX('spray');
     }
-    this.input?.syncTrigger();
+    this.input?.syncTrigger?.();
     this.log('input','up');
     if(this.snapshot&&this.snapshot.clean!==this.g.clean)this.undo=this.snapshot;
     this.snapshot=null;
@@ -6963,7 +6793,7 @@ class Game {
         if(!this.snapshot)this.snapshot={field:g.field.slice(),parts:g.parts.map(part=>({...part})),
           clean:g.clean,phase,pressureMs:g.pressureMs};
         const index=surfaceIndex(g,h.point)*4;
-        const remaining=g.parts[h.part].complete?0:1-g.field[index]/255;
+        const remaining=g.parts[h.part].complete&&!g.parts[h.part].optional?0:1-g.field[index]/255;
         const clay=(g.field[index+3]||0)/255;
         if(rubbing&&this.prevHit){
           const d=this.prevHit.distanceTo(h.point)/g.spec.size;
@@ -7015,9 +6845,10 @@ class Game {
     this.ui.clearMessage();
     this.ui.select(this.head);this.ui.update(t,true);
     this.audio.phase(g.phase);this.buzz([12,36,23]);
-    if(!workPhase(g))this.ui.message(['','Покрой всю машину пеной',this.travel.orbit?'Разотри пену джойстиком':'Води пальцем по пене','Теперь смой пену'][g.phase],
+    if(this.ui.handoff)this.ui.handoff(t);
+    else if(!workPhase(g))this.ui.message(['','Покрой всю машину пеной','Води пальцем по пене','Теперь смой пену'][g.phase],
       CFG.phaseMs,currentStep(g).icon,'phase');
-    else this.fx(g.phase===CFG.stages.length?'close-up':'change-tool',g.phase===CFG.stages.length?CFG.focusMs:CFG.swapMs);
+    if(workPhase(g))this.fx(!currentStep(g).step?'close-up':'change-tool',Math.max(CFG.swapMs,this.shop.readyAt-t));
     this.log('event','pass-complete',g.phase);this.fx('coupling',380);
     this.lastGain=t;this.lastGuide=t;this.inspectOnce=false;
     this.checkpoint();
@@ -7040,11 +6871,13 @@ class Game {
     if(g.won&&this.screen==='game')this.finish(t);
   }
   cancelScan(){
+    if(this.travel.orbit)return;
     this.pin=null;this.marked=null;$('#approach').hidden=true;
     this.scanEnd=0;this.s.U.uInspect.value=0;
     this.endFX('scan');$('#pin').hidden=true;$('#scan').classList.remove('active');
   }
   find(){
+    if(this.travel.orbit)return;
     if(this.screen!=='game'||this.g.won||workPhase(this.g))return;
     const wasOpen=this.marked;
     this.input.releaseAll();this.travel.manual();this.clearAim();this.cancelScan();
@@ -7061,6 +6894,7 @@ class Game {
     this.ui.pinLocation();
   }
   approach(){
+    if(this.travel.orbit)return;
     if(this.screen!=='game'||this.g.won||workPhase(this.g))return;
     const p=this.marked;
     if(!p)return;
@@ -7076,6 +6910,7 @@ class Game {
     this.winAt=t;
     this.shop.complete(t);
     this.screenTo('reveal');this.fx('reveal',CFG.lowerMs);
+    this.ui.handoff?.(t,true);
     const old=this.save.classic[g.num-1]?0:this.save.records[g.num-1];
     this.save.classic[g.num-1]=false;
     this.newBest=!old||old>g.pressureMs;
@@ -7293,6 +7128,7 @@ class Game {
     const g=this.g;
     return {...this.travel.debugState?.(),screen:this.blocked?'rotate':this.screen,level:g?.num,phase:g?.phase,step:g&&currentStep(g).name,
       phases:g?.plan.length,repair:g&&workPhase(g)?g.work.panel.label:null,turns:g?.work?.turns.slice(),
+      sites:g?.sites.length,site:g&&workPhase(g)?currentStep(g).site+1:0,siteStep:g&&workPhase(g)?currentStep(g).step+1:0,
       stagePercent:g?+(100*g.coverage).toFixed(2):0,levels:LEVELS.length,percent:g?+(100*g.clean).toFixed(2):0,parts:g?.parts.map(p=>({name:p.name,clean:+sectionProgress(p).toFixed(3)})),
       active:this.active,head:this.head,won:!!g?.won,auto:this.bot,t:this.t,pressure:g?.pressureMs,unlockAll:this.save.unlockAll,
       records:[...this.save.records],mute:this.save.mute,jetBuzz:this.save.jetBuzz,buzz:this.save.buzz,haptics:this.haptics.supported,view:{...this.viewing},walker:{...this.view},route:!!this.travel.route,fps:this.fps,dpr:+this.s.dpr.toFixed(2),
@@ -7320,10 +7156,10 @@ class Interface{
     $('#pause').onclick=()=>this.menu();
     const sound=$('#sound');
     if(sound)sound.onclick=()=>this.mute();
-    $('#lift').onclick=()=>game.top();
+    if($('#lift'))$('#lift').onclick=()=>game.top();
     $('#turbo').onclick=()=>game.select(game.head===1?3:1);
-    $('#scan').onclick=()=>game.find();
-    $('#approach').onclick=()=>game.approach();
+    if($('#scan'))$('#scan').onclick=()=>game.find();
+    if($('#approach'))$('#approach').onclick=()=>game.approach();
     $('#skip').onclick=()=>game.showWin();
     if($('#side'))$('#side').onclick=()=>{
       game.sideways=true;game.orient();game.resize(true);
@@ -7401,11 +7237,13 @@ class Interface{
       $('#place').textContent=a.g.spec.place;
       $('#sequence').textContent=a.g.spec.number+' / '+String(LEVELS.length).padStart(2,'0');
     }
-    this.soundIcon();this.select(a.head);this.aim(0,0,false);this.detail.hidden=true;this.pin.hidden=true;
+    this.soundIcon();this.select(a.head);this.aim(0,0,false);this.detail.hidden=true;
     this.elevated=null;this.lastProgress=-1;this.partId=-1;
     this.guide.hidden=true;
-    $('#approach').hidden=true;this.pin.classList.remove('off');
-    $('#scan').classList.remove('active');
+    if(this.pin){
+      this.pin.hidden=true;this.pin.classList.remove('off');
+      $('#approach').hidden=true;$('#scan').classList.remove('active');
+    }
     this.resetGuide();
   }
   resetGuide(){
@@ -7436,14 +7274,17 @@ class Interface{
       element.setAttribute('aria-current',index===active?'step':'false');
     });
     this.lastProgress=-1;
-    $('#powerIcon').innerHTML=icon(i===1?'power':i===2?'foam':i===4?'sponge':'fan');
     const turbo=$('#turbo');
     turbo.hidden=g.phase!==3;
-    $('#trigger').hidden=i>=4;
+    const trigger=$('#trigger');
+    if(trigger){
+      trigger.hidden=i>=4;
+      $('#powerIcon').innerHTML=icon(i===1?'power':i===2?'foam':i===4?'sponge':'fan');
+    }
     turbo.setAttribute('aria-pressed',String(i===1));turbo.classList.toggle('active',i===1);
     turbo.querySelector('span').textContent=i===1?'Веер':'Турбо';
     turbo.querySelector('use').setAttribute('href',i===1?'#i-fan':'#i-power');
-    a.input?.syncTrigger();
+    a.input?.syncTrigger?.();
   }
   compare(seam,moving){
     const line=$('#splitLine');line.hidden=!moving;
@@ -7537,7 +7378,7 @@ class Interface{
     if(force||g.clean!==this.lastProgress){
       this.lastProgress=g.clean;
       this.steps.forEach((el,i)=>{
-        const value=i===CFG.stages.length&&workPhase(g)?(g.phase-i+g.coverage)/g.work.panel.tools.length:i<g.phase?1:i===g.phase?g.coverage:0;
+        const value=i===CFG.stages.length&&workPhase(g)?(g.phase-i+g.coverage)/(g.plan.length-i):i<g.phase?1:i===g.phase?g.coverage:0;
         el.querySelector('b').style.transform='scaleX('+value+')';
       });
       this.percent.textContent=Math.floor(g.clean*100);
@@ -7552,7 +7393,7 @@ class Interface{
     }else if(!this.detail.hidden)this.detail.hidden=true;
     if(a.pin&&!a.travel.route&&a.scanEnd>t){
       this.pinLocation();
-    }else if(!this.pin.hidden)this.pin.hidden=true;
+    }else if(this.pin&&!this.pin.hidden)this.pin.hidden=true;
     this.hints(t);
   }
   hints(t){
@@ -7715,16 +7556,13 @@ class Interface{
 const STAGE_ART=['water','suds','scrub','rinse','service'];
 const STAGE_ACTION=['Ополосни водой','Нанеси пену','Разотри пену','Смой пену'];
 const TOOL_LABELS=['Губка','Шлифовка','Краска','Полировка','Салфетка','Винты','Шпатель',
-  'Валик','Плёнка','Вмятины','Гель','Скребок','Наклейка','Щётка','Воск','Сгон'];
+  'Валик','Плёнка','Вмятины','Гель','Скребок','Наклейка','Щётка','Воск','Сгон','Щётка','Чернение'];
 function toolPic(id){
-  const n=id-4;
+  const n=(id===20?17:id===21?4:id)-4;
   return `<i class="toolPic" aria-hidden="true" style="background-position:${n%4*100/3}% ${Math.floor(n/4)*100/3}%"></i>`;
 }
 const shortTitle=level=>level.name.replace(/^.*«(.+)»$/,'$1');
 const OPTIONS={
-  control:{label:'Управление мойкой',titles:['Стик','Тачпад','По кузову'],values:ORBIT.inputs},
-  padFeel:{label:'Чувствительность тачпада',titles:ORBIT.sticks.map(m=>m.name),values:[0,1,2]},
-  stickFeel:{label:'Чувствительность джойстика',titles:ORBIT.sticks.map(m=>m.name),values:ORBIT.sticks.map((_,i)=>i)},
   sensitivity:{label:'Скорость обзора',titles:['Низкая','Средняя','Высокая'],values:[.65,1,1.42]},
   quality:{label:'Графика',titles:['Авто','Экономия','Высокая'],values:['auto','battery','ultra']}
 };
@@ -7805,25 +7643,14 @@ class PortraitMenus extends Interface{
     this.sheet(which,all?'Сбросить прогресс?':'Начать заново?',`<p>${msg}</p>`,{back:null,buttons,view:'confirmSheet'});
   }
   help(){
-    const mode=this.a.travel.hand.mode;
     const items=[
-      ['orbit','Осмотр','Проведи по кузову для поворота. Короткий тап поворачивает на 90°.'],
-      ['water','Струя','Веди джойстик, чтобы мыть. Отпусти, чтобы остановить струю.'],
-      ['scrub','Губка','Три пену джойстиком туда-сюда. Этапы меняются сами.'],
-      ['zoom','Обзор','Разведи два пальца или нажми «Ближе». Мыть крышу не нужно.'],
-      ['find','Пропуски','Нажми «Поиск». Веди стик к золотой точке. Для скрытой цели нажми «Повернуть».'],
+      ['hand','Мойка','Веди по машине, чтобы мыть. Отпусти палец, чтобы остановить струю.'],
+      ['orbit','Осмотр','Веди по фону, чтобы увидеть другой бок. Вверх и вниз можно немного менять высоту взгляда.'],
+      ['suds','Пена','Намылить можно всё. Верх можно пропустить на любом этапе.'],
+      ['scrub','Губка','Три пену прямо на машине. Губка чуть выше пальца. Инструменты меняются сами.'],
       ['service','Ремонт','Веди инструмент чуть выше пальца. Винты и точки воска зажми. Присоску и сгон тяни вниз.'],
       ['hand','Наклейка','Подними наклейку снизу на контур. Прикатай валиком и потяни защитную плёнку вправо.']
     ];
-    if(mode!=='stick'){
-      const pad=mode==='pad';
-      items[0][2]=pad?'Тяни машину для поворота. Короткий тап по кузову поворачивает на 90°.':
-        'Веди по фону вокруг машины, чтобы осмотреть её с другой стороны.';
-      items[1][2]=pad?'Веди пальцем внизу экрана. Подними и поставь палец поудобнее. Прицел останется на месте.':
-        'Веди по машине. Струя бьёт чуть выше подушечки пальца. Отпусти, чтобы остановить воду.';
-      items[2][2]=pad?'Води по нижней части экрана туда-сюда.':'Три пену прямо на машине.';
-      items[4][2]='Нажми «Поиск». Коснись золотой метки на машине. Если место скрыто, нажми «Повернуть».';
-    }
     // Lead with the current interaction when opening help from the workshop.
     if(workPhase(this.a.g))items.unshift(...items.splice(-2));
     this.sheet('help','Как играть',`<div class="lesson">${items.map(([pic,title,text])=>
@@ -7839,13 +7666,12 @@ class PortraitMenus extends Interface{
       const opt=OPTIONS[cmd];
       return `<div class="prefGroup" data-pref="${cmd}"><b id="${cmd}Label">${opt.label}</b>
         <div role="group" aria-labelledby="${cmd}Label">${opt.titles.map((title,i)=>
-          `<button data-cmd="${cmd}" data-index="${i}"${cmd==='stickFeel'?' data-feel="'+i+'"':''}>${title}</button>`).join('')}</div></div>`;
+          `<button data-cmd="${cmd}" data-index="${i}">${title}</button>`).join('')}</div></div>`;
     };
     const toggle=(cmd,symbol,title,disabled=false)=>`<button class="toggle" role="switch" data-cmd="${cmd}"${disabled?' disabled':''}>
       ${icon(symbol)}${title}<i aria-hidden="true"></i></button>`;
     this.sheet('settings','Настройки',`
-      ${group('control')}<p class="note controlNote" aria-live="polite"></p>
-      ${group('stickFeel')}${group('padFeel')}${group('sensitivity')}${group('quality')}
+      ${group('sensitivity')}${group('quality')}
       <p class="note qualityNote"></p>
       <div class="toggles">${toggle('mute',this.a.save.mute?'mute':'sound','Звук')}
         ${toggle('jetBuzz','fan','Вибрация струи',!supports)}
@@ -7858,22 +7684,12 @@ class PortraitMenus extends Interface{
   }
   refreshChoices(){
     const save=this.a.save;
-    const hand=this.a.travel.hand;
     // Change only the selected states. Preserve the scroll offset across
     // a WebKit relayout, including on devices with disabled haptics.
     const pane=this.card.querySelector('.sheetBody'),top=pane.scrollTop;
-    pane.querySelector('[data-pref=stickFeel]').hidden=hand.mode!=='stick';
-    pane.querySelector('[data-pref=padFeel]').hidden=hand.mode!=='pad';
-    const guide=pane.querySelector('.controlNote');
-    const tip={
-      stick:'Веди стик для мойки. Поворачивай машину пальцем.',
-      pad:'Води снизу, чтобы мыть. Прицел остаётся на месте, когда поднимаешь палец. Веди по машине для поворота.',
-      direct:'Веди по кузову, чтобы мыть. Веди по фону, чтобы осмотреть другую сторону.'
-    }[hand.mode];
-    if(guide.textContent!==tip)guide.textContent=tip;
     for(const button of this.card.querySelectorAll('button[data-index]')){
       const {cmd,index}=button.dataset;
-      const value=cmd==='control'?hand.mode:cmd==='padFeel'?hand.padFeel:save[cmd];
+      const value=save[cmd];
       const pressed=String(OPTIONS[cmd].values[index]===value);
       if(button.getAttribute('aria-pressed')!==pressed)button.setAttribute('aria-pressed',pressed);
     }
@@ -7897,10 +7713,6 @@ class PortraitMenus extends Interface{
     if(cmd==='sound')return this.mute();
     if(!Object.hasOwn(OPTIONS,cmd))return super.command(cmd,button);
     const a=this.a,value=OPTIONS[cmd].values[button.dataset.index];
-    if(cmd==='control'||cmd==='padFeel'){
-      a.travel.configure(cmd==='control'?value:a.travel.hand.mode,cmd==='padFeel'?value:undefined);
-      this.refreshChoices();return;
-    }
     if(value===undefined||a.save[cmd]===value)return;
     if(cmd==='quality')a.setQuality(value);else a.save[cmd]=value;
     persist(a.save);this.refreshChoices();
@@ -7924,55 +7736,31 @@ class PortraitMenus extends Interface{
 <script>
 // portrait/hud.js
 'use strict';
-// Wash and repair cues for the turntable. The active tool always advances automatically.
+// One short acknowledgement for each completed operation, including the last one.
+const WASH_DONE=['Грязь размочена','Пена нанесена','Пена растёрта','Кузов чист'];
+const TOOL_DONE={
+  5:'Поверхность зачищена',6:'Краска нанесена',7:'Стекло отполировано',8:'Поверхность блестит',
+  9:'Винты на месте',10:'Состав выровнен',11:'Пузырьки убраны',12:'Плёнка снята',
+  13:'Вмятины выправлены',14:'Гель нанесён',15:'Старый слой снят',16:'Наклейка на месте',
+  17:'Битум удалён',18:'Воск нанесён',19:'Капли убраны',20:'Шина очищена',21:'Шина блестит'
+};
 class PortraitHUD extends PortraitMenus{
   constructor(a){
     super(a);
-    this.coach=$('#coach');this.target=$('#target');this.zoom=$('#scale');this.roof=$('#lift');
-    this.zoom.onclick=()=>a.zoom();
-    this.approach=$('#approach');this.pad=$('#trigger');
+    this.notice=$('#handoff');
   }
   resetGuide(){
-    this.zoomed=null;
+    this.notice.hidden=true;this.noticeUntil=0;
     this.layout();
-    this.inputGuide();
-    this.aim(0,this.a.travel.focusY,false);
-  }
-  inputGuide(){
-    const a=this.a,mode=a.travel.hand.mode,direct=mode==='direct';
-    const free=mode!=='stick';
-    this.frame.dataset.control=mode;
-    this.frame.classList.toggle('free',free);
-    this.guide.innerHTML=direct?icon('hand')+'<span>Мой по кузову</span>':
-      icon('orbit')+'<span>Поверни машину пальцем</span>';
-    this.coach.textContent='Веди джойстик, чтобы мыть';
-    this.coach.hidden=free||a.save.seen;
-    this.pad.classList.toggle('intro',!free&&!a.save.seen);
-    this.target.hidden=true;
+    this.guide.innerHTML=icon('hand')+'<span>Мой по кузову</span>';
     this.guide.hidden=true;
-    this.pad.hidden=direct||workPhase(a.g);
-    const turn='Для осмотра веди по фону.';
-    const wash=free?'Води по нижней части экрана для мойки.':'Веди джойстик, чтобы направлять струю.';
-    a.s.canvas.setAttribute('aria-label',direct?'Веди по кузову, чтобы мыть. '+turn:
-      'Поверни машину пальцем. Короткий тап поворачивает на 90°. '+wash);
-    this.pad.setAttribute('aria-label',direct?turn:wash);
-    this.cue='';
-    if(mode==='pad'&&!workPhase(a.g))this.freeCue();
-  }
-  freeCue(){
-    const a=this.a,first=!a.input.triedWash;
-    const label=first?'Мойка · води здесь':wiping(a.head)?'Губка':a.g.heads[a.head].name;
-    const art=a.head===1?'power':STAGE_ART[a.g.phase];
-    if(this.cue===label+art)return;
-    this.cue=label+art;
-    $('#freeCue i').innerHTML=icon(art);
-    $('#freeCue b').textContent=label;
-    this.pad.classList.toggle('learned',!first);
+    this.aim(0,this.a.travel.focusY,false);
   }
   layout(){
     const h=this.a.s.h,r=$('#hud').getBoundingClientRect(),frame=this.frame.getBoundingClientRect();
     if(r.height<5)return;
     const bottom=r.bottom-frame.top;
+    this.frame.style.setProperty('--noticeY',Math.round(bottom+8)+'px');
     if(this.frame.classList.contains('work')){
       // Short viewports may put the hint over the top fasteners. Move only
       // the hint below the work area, keeping the panel and aim unchanged.
@@ -7982,15 +7770,25 @@ class PortraitHUD extends PortraitMenus{
       bench.classList.toggle('hintBelow',bottom+49>edge);
     }
     const reserve=Math.max(26,.038*h);
-    // Keep progress by the HUD. On the shallowest screens use the gap above the pad.
+    // On the shortest screens keep the progress pill below the vehicle.
     const top=bottom+reserve<h*.27?bottom+8:h*.636;
     this.frame.style.setProperty('--status',Math.round(top)+'px');
   }
   stageMark(index,done){
     return icon(STAGE_ART[index])+(done?'<em>'+icon('check')+'</em>':'');
   }
+  handoff(t,won=false){
+    const g=this.a.g,finished=won?g.phase:g.phase-1,previous=g.plan[finished];
+    const next=currentStep(g),change=!won&&next.step===0;
+    const past=won?'Заказ выполнен':WASH_DONE[finished]||TOOL_DONE[previous.tool];
+    const task=won?'До и после':change?g.work.panel.label:STAGE_ACTION[g.phase]||next.name;
+    const art=won?icon('check'):workPhase(g)?toolPic(next.tool):icon(STAGE_ART[g.phase]);
+    this.notice.innerHTML='<i>'+icon('check')+'</i><div><span>'+past+'</span><b>'+
+      (won?'':'Дальше · ')+task+'</b></div><div class="nextArt">'+art+'</div>';
+    this.noticeUntil=t+(won?CFG.lowerMs:ORBIT.noticeMs+(change?240:0));
+    this.notice.hidden=false;
+  }
   message(text,ms,symbol,cls){
-    if(this.a.travel.hand.mode!=='stick'&&cls==='phase'&&this.a.g.phase===2)text='Разотри пену туда-сюда';
     const art=cls==='phase'?STAGE_ART[this.a.g.phase]:symbol==='sponge'?'scrub':symbol;
     super.message(text,ms,art,cls);
   }
@@ -7999,7 +7797,8 @@ class PortraitHUD extends PortraitMenus{
       8:'Води салфеткой туда-сюда',10:'Разровняй состав шпателем',11:'Разгладь пузырьки валиком',
       14:'Распредели гель по стеклу',15:'Соскреби старый слой',
       16:'Перетащи наклейку на контур ↑',17:'Потри щёткой тёмные пятна',
-      18:'Задержись на каждой точке',19:'Тяни от меток вниз ↓'})[id]||'';
+      18:'Задержись на каждой точке',19:'Тяни от меток вниз ↓',
+      20:'Веди щёткой по кругу',21:'Разотри состав по шине'})[id]||'';
   }
   workTools(tools,step){
     return tools.map((id,i)=>{
@@ -8013,72 +7812,24 @@ class PortraitHUD extends PortraitMenus{
   }
   select(i){
     super.select(i);
-    const hand=i===4;
-    if(i<=4)$('#powerIcon').innerHTML=icon(i===1?'power':STAGE_ART[this.a.g.phase]);
-    this.pad.hidden=workPhase(this.a.g)||this.a.travel.hand.mode==='direct';
-    if(this.a.travel.hand.mode==='stick')this.pad.setAttribute('aria-label',hand?'Разотри пену джойстиком':'Веди джойстик, чтобы направлять струю');
-    else if(!this.pad.hidden)this.freeCue();
-    this.target.hidden=true;this.guide.hidden=true;
+    this.guide.hidden=true;
   }
   update(t,force){
+    if(!this.notice.hidden&&t>=this.noticeUntil)this.notice.hidden=true;
     super.update(t,force);
     if(force&&this.a.screen==='game')this.layout();
   }
-  direction(){
-    // The vehicle is always in the frame. Only show markers requested by the player.
-    if(!this.a.pin&&!this.target.hidden)this.target.hidden=true;
-  }
-  pinLocation(){
-    const a=this.a;
-    if(a.marked&&!a.marked.visible){
-      this.pin.hidden=this.target.hidden=true;
-      this.approach.hidden=false;return;
-    }
-    const p=a.pin.clone().project(a.s.cam);
-    const k=stickOffset(p,a.s.cam.aspect,a.save.stickFeel);
-    this.approach.hidden=true;
-    this.pin.hidden=false;
-    this.pin.style.left=(p.x+1)*50+'%';this.pin.style.top=(1-p.y)*50+'%';
-    if(a.travel.hand.mode!=='stick'){
-      this.target.hidden=true;return;
-    }
-    // Echo a small gold dot on the stick so the thumb can line up with a tiny miss.
-    const gain=ORBIT.sticks[a.save.stickFeel].reach*100;
-    this.target.style.left=50+k.x*gain+'%';this.target.style.top=50+k.y*gain+'%';
-    this.target.hidden=false;
-  }
+  direction(){} // The entire vehicle is kept in frame at the default zoom.
   hints(t){
-    const a=this.a,g=a.g,high=a.view.pitch>.69,zoomed=a.view.zoom>1.08;
-    if(high!==this.elevated){
-      this.elevated=high;
-      this.roof.classList.toggle('active',high);
-      this.roof.setAttribute('aria-pressed',String(high));
-      this.roof.setAttribute('aria-label',high?'Посмотреть сбоку':'Вид сверху');
-      this.roof.querySelector('span').textContent=high?'Сбоку':'Сверху';
-    }
-    if(zoomed!==this.zoomed){
-      this.zoomed=zoomed;
-      this.zoom.classList.toggle('active',zoomed);
-      this.zoom.setAttribute('aria-pressed',String(zoomed));
-      this.zoom.setAttribute('aria-label',zoomed?'Вернуть общий план':'Приблизить');
-      this.zoom.querySelector('span').textContent=zoomed?'Дальше':'Ближе';
-      this.zoom.querySelector('use').setAttribute('href',zoomed?'#i-out':'#i-zoom');
-    }
-    if(a.save.seen&&!this.coach.hidden){
-      this.coach.hidden=true;this.pad.classList.remove('intro');
-    }
-    const available=!a.active&&!a.input.viewHeld&&this.toast.hidden&&!a.travel.route&&!a.scanEnd&&!a.bot;
-    const mode=a.travel.hand.mode;
-    if(mode==='pad')this.freeCue();
-    const needs=mode==='direct'?!a.input.triedWash&&!a.save.seen:mode==='pad'?!a.input.triedTurn:!a.save.looked;
+    const a=this.a,g=a.g;
+    const available=!a.active&&!a.input.viewHeld&&this.toast.hidden&&this.notice.hidden&&!a.bot;
+    const needs=!a.save.seen;
     const guide=available&&needs&&t>a.lastTurn+540;
     if(this.guide.hidden===guide)this.guide.hidden=!guide;
     if(!available)return;
     const pause=t-Math.max(a.lastGain,a.lastTurn,a.lastGuide);
     if(wiping(a.head)&&!a.hintOnce&&g.coverage<.018&&pause>2280){
-      this.message(mode==='stick'?'Води джойстиком туда-сюда':mode==='pad'?'Води снизу туда-сюда':'Потри пену пальцем',2210,'sponge');a.hintOnce=true;a.lastGuide=t;
-    }else if(!a.inspectOnce&&g.coverage>.53&&pause>2440){
-      this.message('«Поиск» покажет пропущенное место',2380,'find');a.inspectOnce=true;a.lastGuide=t;
+      this.message('Потри пену пальцем',2210,'sponge');a.hintOnce=true;a.lastGuide=t;
     }
   }
 }
@@ -8090,27 +7841,21 @@ class PortraitHUD extends PortraitMenus{
 function capture(element,id){try{element.setPointerCapture(id);}catch{}}
 class Controls{
   constructor(a){
-    this.a=a;this.area=$('#world');this.pad=$('#trigger');this.nub=$('#stick');this.ray=$('#ray');
+    this.a=a;this.area=$('#world');
     this.contacts=new Map();this.keys=new Set();this.viewHeld=false;
-    this.joy=null;this.stroke=null;this.drag=null;this.primary=null;this.handoff=0;this.spring=null;
-    this.triedWash=false;this.triedTurn=false;
+    this.stroke=null;this.drag=null;this.primary=null;this.handoff=0;
     this.lastKeyAt=0;this.keyboard=null;this.mouseInside=false;
     document.addEventListener('pointerdown',()=>a.audio.unlock(),{capture:true,passive:true});
-    for(const surface of [this.area,this.pad]){
-      surface.addEventListener('pointerdown',e=>this.down(e,surface===this.pad));
-      surface.addEventListener('pointermove',e=>this.move(e));
-      for(const ev of ['pointerup','pointercancel','lostpointercapture']){
-        surface.addEventListener(ev,e=>this.up(e,ev!=='pointerup'));
-      }
-    }
+    this.area.addEventListener('pointerdown',e=>this.down(e));
+    this.area.addEventListener('pointermove',e=>this.move(e));
+    this.area.addEventListener('lostpointercapture',e=>this.up(e,true));
     this.area.addEventListener('wheel',e=>{
-      if(!this.orbiting)return;
+      if(!['photo','win'].includes(a.screen))return;
       e.preventDefault();
-      const v=a.viewing,zoom=portraitZoom(v.zoom*Math.exp(-e.deltaY*.0019));
-      if(this.playing)a.travel.change(v.yaw,v.pitch,zoom);
-      else v.zoom=zoom;
+      const v=a.viewing;
+      v.zoom=portraitZoom(v.zoom*Math.exp(-e.deltaY*.0019));
     },{passive:false});
-    for(const el of [this.pad,this.area])el.addEventListener('contextmenu',e=>e.preventDefault());
+    this.area.addEventListener('contextmenu',e=>e.preventDefault());
     window.addEventListener('keydown',e=>this.key(e,true));
     window.addEventListener('keyup',e=>this.key(e,false));
     window.addEventListener('blur',()=>this.releaseAll());
@@ -8125,7 +7870,6 @@ class Controls{
     return a.screen==='game'&&a.g&&!a.g.won&&!a.blocked&&!a.lost&&!document.hidden;
   }
   get washing(){return this.playing&&!workPhase(this.a.g);}
-  get mode(){return this.a.travel.hand.mode;}
   get orbiting(){return this.washing||this.a.screen==='win'||this.a.screen==='photo';}
   pos(e){
     const r=this.area.getBoundingClientRect();
@@ -8136,7 +7880,7 @@ class Controls{
     const a=this.a;
     // Broad passes leave space between the working face and the thumb.
     // Fasteners, transfer edges and other marked pickups use the exact touch.
-    if(![5,6,7,8,10,11,14,15].includes(a.head))return 0;
+    if(![5,6,7,8,10,11,14,15,20,21].includes(a.head))return 0;
     return 2*ORBIT.benchLift*a.s.cam.aspect/ORBIT.width;
   }
   benchPoint(p){
@@ -8144,23 +7888,6 @@ class Controls{
     if(!lift)return p;
     const top=this.a.shop.project({u:.5,v:0}).y;
     return {x:p.x,y:Math.min(p.y+lift,Math.max(top,p.y))};
-  }
-  syncTrigger(){
-    const a=this.a;
-    this.pad.classList.toggle('on',a.active&&a.head<=4);
-    this.pad.setAttribute('aria-pressed',String(a.active&&a.head<=4));
-    $('#powerText').textContent=CFG.heads[a.head]?.name||'';
-  }
-  setKnob(dx,dy){
-    const length=Math.hypot(dx,dy),k=ORBIT.throw*100/Math.max(1,length);
-    this.nub.style.setProperty('--dx',(dx*k).toFixed(3)+'%');
-    this.nub.style.setProperty('--dy',(dy*k).toFixed(3)+'%');
-    this.ray.style.transform='rotate('+Math.atan2(dy,dx)+'rad) scaleX('+Math.min(1,length).toFixed(3)+')';
-  }
-  place(dx,dy){
-    const a=this.a,p=stickPoint(dx,dy,a.s.w/a.s.h,a.save.stickFeel);
-    this.setKnob(dx,dy);
-    this.pumpAt(p);
   }
   pumpAt(p){
     const a=this.a;
@@ -8173,155 +7900,68 @@ class Controls{
   }
   // Classify the actual fingertip once, before lifting any tool for visibility.
   // Passing a window or wheel arch must never change the role of a gesture.
-  beginStroke(e,p,bottom){
-    const a=this.a,cam=a.s.cam;
-    let point=null,relative=false;
-    const direct=this.mode==='direct',hit=direct?a.picker.cast(cam,p.x,p.y):null;
-    if(!bottom&&a.pin&&!a.ui.pin.hidden){
-      const mark=a.pin.clone().project(cam);
-      const radius=direct&&hit.part<0?6:ORBIT.markerRadius;
-      if(Math.hypot((p.x-mark.x)*a.s.w,(p.y-mark.y)*a.s.h)<=radius*2){
-        // Only touching the visible search marker opts into its precise ray.
-        point={x:mark.x,y:mark.y};
-        relative=true;
-      }
+  beginStroke(e,p){
+    const a=this.a,cam=a.s.cam,hit=a.picker.cast(cam,p.x,p.y);
+    if(hit.part<0)return false;
+    const point={x:p.x,y:p.y};
+    if(e.pointerType==='touch'){
+      const lift=wiping(a.head)?ORBIT.spongeLift:ORBIT.fingertip;
+      const y=p.y+2*lift*cam.aspect/ORBIT.width;
+      const up=y<1?a.picker.cast(cam,p.x,y):null;
+      // Do not lift off a narrow lip, mirror or wheel onto a different part.
+      if(up&&up.part===hit.part&&!a.g.parts[up.part].optional&&
+        Math.abs(up.range-hit.range)<a.g.spec.size*.79)point.y=y;
     }
-    if(!point&&this.mode==='pad'&&bottom){
-      point={...a.pointer};
-      relative=true;
-    }
-    if(!point&&direct&&hit.part>=0){
-      point={x:p.x,y:p.y};
-      if(e.pointerType==='touch'){
-        const lift=wiping(a.head)?ORBIT.spongeLift:ORBIT.fingertip;
-        const y=p.y+2*lift*cam.aspect/ORBIT.width;
-        const up=y<1?a.picker.cast(cam,p.x,y):null;
-        // Keep a hit on a narrow lip, mirror or wheel under the actual finger.
-        if(up&&up.part>=0&&!a.g.parts[up.part].optional&&
-           Math.abs(up.range-hit.range)<a.g.spec.size*.79)point.y=y;
-      }
-    }
-    if(!point)return false;
-    this.keyboard=null;this.spring=null;this.handoff=0;
-    this.stroke={id:e.pointerId,from:p,point,relative,offset:point.y-p.y};
-    this.triedWash=true;
-    a.travel.manual();a.cancelScan();
+    this.keyboard=null;this.handoff=0;
+    this.stroke={id:e.pointerId,point,offset:point.y-p.y};
+    a.travel.manual();
     this.pumpAt(point);
     return true;
   }
   moveStroke(e){
-    const a=this.a,j=this.stroke,p=this.pos(e),aspect=a.s.cam.aspect;
-    j.point=j.relative?thumbDelta(j.point,j.from,p,aspect,this.mode==='pad'?a.travel.hand.padFeel:0):
-      {x:clamp(p.x,-1,1),y:clamp(p.y+j.offset,-1,1)};
-    j.from=p;
+    const j=this.stroke,p=this.pos(e);
+    j.point={x:clamp(p.x,-1,1),y:clamp(p.y+j.offset,-1,1)};
     this.pumpAt(j.point);
   }
   endStroke(cancel){
-    this.stroke=null;this.handoff=0;
+    this.stroke=null;this.keyboard=null;this.handoff=0;
     this.a.stop(!cancel);
-    // On the pad the next touch always starts at this exact cursor position.
     this.a.settleAt=0;
   }
-  pressStick(e){
-    if(!this.washing||this.joy||e.button!==0)return;
-    e.preventDefault();capture(this.pad,e.pointerId);
-    const a=this.a;
-    this.keyboard=null;this.spring=null;this.handoff=0;
-    // Only an explicit press on the requested search dot uses its exact ray.
-    // Sub-pixel CSS rounding alone can put a thin edge behind the bodywork.
-    // Store screen coordinates once, never follow the car or steer the view.
-    let mark=null;
-    if(a.pin&&!a.ui.target.hidden){
-      const r=a.ui.target.getBoundingClientRect();
-      if(Math.hypot(e.clientX-r.left-r.width*.5,e.clientY-r.top-r.height*.5)<=r.width*.5){
-        const off=stickOffset(a.pin.clone().project(a.s.cam),a.s.cam.aspect,a.save.stickFeel);
-        mark={x:e.clientX,y:e.clientY,off};
-      }
-    }
-    a.bot=false;a.travel.manual();a.cancelScan();
-    this.joy={id:e.pointerId,x:0,y:0,mark};
-    this.pad.classList.add('pressed');
-    this.moveStick(e);
-  }
-  moveStick(e){
-    const j=this.joy;
-    if(!j||e.pointerId!==j.id||!this.washing)return;
-    const rect=this.pad.getBoundingClientRect();
-    // Stick positions and the search dot share the pad's inner box.
-    const R=(rect.width-2*this.pad.clientLeft)*ORBIT.sticks[this.a.save.stickFeel].reach;
-    if(R<1)return;
-    let x=(e.clientX-rect.left-rect.width*.5)/R,y=(e.clientY-rect.top-rect.height*.5)/R;
-    if(j.mark){
-      const m=j.mark;
-      const t=smooth(clamp((Math.hypot(e.clientX-m.x,e.clientY-m.y)-1.5)/9));
-      x=mixAt(m.off.x,x,t);y=mixAt(m.off.y,y,t);
-      if(t===1)j.mark=null;
-    }
-    j.x=clamp(x,-1,1);j.y=clamp(y,-1,1);
-    this.place(j.x,j.y);
-  }
-  endStick(e,cancel){
-    if(!this.joy||e.pointerId!==this.joy.id)return;
-    if(!cancel)this.moveStick(e);
-    this.releaseStick(cancel);
-  }
-  releaseStick(cancel=false){
-    const a=this.a;
-    if(this.stroke)this.endStroke(cancel);
-    this.joy=null;this.keyboard=null;this.handoff=0;
-    this.pad.classList.remove('pressed');
-    a.stop(!cancel);this.syncTrigger();
-    this.setKnob(0,0);
-    if(!this.washing||this.mode!=='stick')return;
-    // The rebound is purely visual. Returning the thumb cannot paint a trail.
-    a.settleAt=0;
-    const p=a.pointer;
-    if(cancel||reduceMotion){this.spring=null;a.aim(0,a.travel.focusY);}
-    else this.spring={x:p.x,y:p.y,at:a.t};
-  }
-  stopLatch(){this.releaseStick(true);}
+  stopLatch(){this.endStroke(true);}
   nextTool(t){
     const g=this.a.g;
-    this.spring=null;this.handoff=0;
-    if(g.phase===CFG.stages.length||currentStep(g).tool===16||this.a.head===16){
+    this.handoff=0;
+    if(currentStep(g).step===0||currentStep(g).tool===16||this.a.head===16){
       this.releaseAll();return;
     }
-    if(this.joy||this.stroke||this.primary!=null||this.keyboard)this.handoff=t+CFG.swapMs*.814;
+    if(this.stroke||this.primary!=null||this.keyboard)this.handoff=t+CFG.swapMs*.814;
   }
   metrics(){
     const [p,q]=this.contacts.values();
     return q?{cx:(p.cx+q.cx)*.5,cy:(p.cy+q.cy)*.5,dist:Math.hypot(p.cx-q.cx,p.cy-q.cy)}:{...p,dist:0};
   }
-  beginView(hit=false,multi=false){
-    const a=this.a,m=this.metrics();
+  beginView(multi=false){
     this.viewHeld=true;
-    this.drag={...m,at:a.t,v:{...a.viewing},hit,multi:multi||this.contacts.size>1,moved:false};
+    this.drag={...this.metrics(),multi:multi||this.contacts.size>1,moved:false};
     this.area.classList.add('held');
   }
-  down(e,bottom=false){
+  down(e){
     const a=this.a;
-    if(bottom&&this.mode==='stick')return this.pressStick(e);
-    if(bottom&&!this.washing)return;
     if(a.screen==='compare'&&!a.scrub&&e.button===0){
       e.preventDefault();capture(this.area,e.pointerId);
       a.scrub={id:e.pointerId,seam:clamp((this.pos(e).x+1)*.5)};
       a.fxUntil.set('compare',Infinity);return;
     }
     if(!this.playing&&!this.orbiting||e.button>2||a.lost)return;
-    if(this.primary!=null||this.contacts.size>=2)return;
-    e.preventDefault();capture(bottom?this.pad:this.area,e.pointerId);
+    // The first finger owns the gesture until release. A second touch must
+    // never turn a wash into a camera move. Only photos accept a pinch.
+    if(this.primary!=null||this.stroke||this.contacts.size>=(this.playing?1:2))return;
+    if(this.playing&&e.button!==0)return;
+    e.preventDefault();capture(this.area,e.pointerId);
     const p=this.pos(e);
     a.bot=false;
-    if(this.washing&&this.mode!=='stick'){
-      if(this.stroke){
-        if(e.pointerId===this.stroke.id||bottom||this.mode==='pad')return;
-        // A second finger changes a direct stroke to a pinch. Lifting one
-        // finger leaves inspection active and never resumes spraying.
-        this.contacts.set(this.stroke.id,this.stroke.from);
-        this.endStroke(true);
-      }
-      if(!this.contacts.size&&e.button===0&&this.beginStroke(e,p,bottom))return;
-    }
+    if(this.washing&&this.beginStroke(e,p))return;
     this.contacts.set(e.pointerId,p);
     if(this.playing&&workPhase(a.g)){
       this.primary=e.pointerId;
@@ -8331,17 +7971,11 @@ class Controls{
       else this.handoff=a.shop.readyAt;
       return;
     }
-    let hit=false;
-    if(this.washing){
-      a.travel.manual();a.cancelScan();
-      hit=e.button===0&&this.mode!=='direct'&&a.picker.cast(a.s.cam,p.x,p.y).part>=0;
-      a.ui.guide.hidden=true;
-    }
-    this.beginView(hit);
+    if(this.washing){a.travel.manual();a.ui.guide.hidden=true;}
+    this.beginView();
   }
   move(e){
     const a=this.a;
-    if(this.joy?.id===e.pointerId)return this.moveStick(e);
     if(this.stroke?.id===e.pointerId){if(this.washing)this.moveStroke(e);return;}
     if(a.scrub?.id===e.pointerId){a.scrub.seam=clamp((this.pos(e).x+1)*.5);return;}
     if(!this.contacts.has(e.pointerId))return;
@@ -8367,18 +8001,17 @@ class Controls{
     const v=a.viewing,sensitivity=(this.washing?a.save.sensitivity:1)/(ORBIT.width*v.zoom);
     // Dragging a visible point to the right moves that face to the right.
     const yaw=v.yaw-dx*ORBIT.turn*sensitivity;
-    const pitch=portraitPitch(v.pitch+dy*ORBIT.tilt*sensitivity);
+    const height=portraitEye(v.height+dy*ORBIT.rise*sensitivity);
     const zoom=d.dist>1&&m.dist?portraitZoom(v.zoom*m.dist/d.dist):v.zoom;
     if(this.washing){
-      a.travel.change(yaw,pitch,zoom);
+      a.travel.change(yaw,height);
       if(!a.save.looked)a.log('input','orbit');
-      a.save.looked=true;this.triedTurn=true;
-    }else Object.assign(v,{yaw:polarYaw(yaw),pitch,zoom});
+      a.save.looked=true;
+    }else Object.assign(v,{yaw:polarYaw(yaw),pitch:portraitPitch(v.pitch+dy*sensitivity*.34),zoom});
     d.cx=m.cx;d.cy=m.cy;d.dist=m.dist;
   }
   up(e,cancel){
     const a=this.a;
-    if(this.joy?.id===e.pointerId)return this.endStick(e,cancel);
     if(this.stroke?.id===e.pointerId){
       if(!cancel&&this.washing)this.moveStroke(e);
       if(this.stroke)this.endStroke(cancel);
@@ -8392,15 +8025,12 @@ class Controls{
       this.primary=null;this.handoff=0;a.stop(!cancel);
     }
     if(!this.drag)return;
-    if(this.contacts.size){this.beginView(false,true);return;}
+    if(this.contacts.size){this.beginView(true);return;}
     const d=this.drag;
     this.viewHeld=false;this.drag=null;this.area.classList.remove('held');
     const tap=!cancel&&!d.moved&&!d.multi;
     if(tap&&a.screen==='photo'){a.leavePhoto();return;}
-    if(this.washing){
-      if(tap&&d.hit&&a.t-d.at<ORBIT.tapMs&&!a.active){this.triedTurn=true;a.travel.quarter();}
-      a.later=a.t+410;
-    }
+    if(this.washing)a.later=a.t+410;
     a.winYaw=a.viewing.yaw;a.winClock=a.t;
   }
   releaseAll(){
@@ -8408,14 +8038,14 @@ class Controls{
     if(a.scrub)a.resumeComparison();
     this.keys.clear();this.contacts.clear();this.primary=null;
     this.drag=null;this.viewHeld=false;this.area.classList.remove('held');
-    this.spring=null;this.releaseStick(true);
+    this.endStroke(true);
   }
   key(e,down){
     const a=this.a,k=e.code;
     if(e.metaKey||e.ctrlKey||e.altKey||a.blocked)return;
     if(!down){
       this.keys.delete(k);
-      if(k==='Space'&&this.keyboard)this.releaseStick();
+      if(k==='Space'&&this.keyboard)this.endStroke(false);
       return;
     }
     if(!e.repeat)a.audio.unlock();
@@ -8444,20 +8074,15 @@ class Controls{
     if(k==='Space'||k.startsWith('Arrow'))e.preventDefault();
     if(e.repeat)return;
     this.keys.add(k);
-    if(k==='Space'&&!this.joy&&!this.stroke&&this.primary==null){
-      this.spring=null;
-      this.keyboard=this.washing?{x:0,y:0}:{x:a.pointer.x,y:a.pointer.y};
-      if(this.washing)this.place(0,0);
-      else a.start(this.keyboard.x,this.keyboard.y);
+    if(k==='Space'&&!this.stroke&&this.primary==null&&!this.viewHeld){
+      this.keyboard=this.washing?{x:0,y:a.travel.focusY}:{...a.pointer};
+      a.start(this.keyboard.x,this.keyboard.y);
     }
     if(/^Digit[12]$/.test(k))a.select(k==='Digit1'?currentStep(a.g).tool:1);
-    if(k==='KeyT'||k==='KeyE')a.top();
-    if(k==='KeyF')a.marked?a.approach():a.find();
     if(k==='KeyZ')a.undoStroke();
     if(k==='KeyR')a.ui.confirm('reset');
     if(k==='KeyH')a.ui.help();
     if(k==='KeyP')a.photo();
-    if(k==='KeyX')a.zoom();
     if(k==='Backquote')a.ui.toggleDebug();
   }
   tick(t){
@@ -8466,31 +8091,25 @@ class Controls{
     if(!this.playing)return;
     if(this.handoff&&t>=this.handoff){
       this.handoff=0;
-      const p=this.contacts.get(this.primary),j=this.joy||this.keyboard;
+      const p=this.contacts.get(this.primary);
       if(this.stroke&&this.washing)this.pumpAt(this.stroke.point);
       else if(p){const q=this.benchPoint(p);a.start(q.x,q.y);}
-      else if(j&&this.washing)this.place(j.x,j.y);
-      else if(this.keyboard)a.start(j.x,j.y);
-    }
-    if(this.spring&&this.washing&&!a.active){
-      const f=clamp((t-this.spring.at)/ORBIT.springMs),k=1-smooth(f);
-      a.aim(this.spring.x*k,mixAt(a.travel.focusY,this.spring.y,k));
-      if(f>=1)this.spring=null;
+      else if(this.keyboard)a.start(this.keyboard.x,this.keyboard.y);
     }
     if(!k.size)return;
     const dx=Number(k.has('KeyD'))-Number(k.has('KeyA')),dy=Number(k.has('KeyW'))-Number(k.has('KeyS'));
     const v=a.view;
-    if(this.washing&&(dx||dy)){
+    if(this.washing&&!this.stroke&&(dx||dy)){
       a.save.looked=true;
-      a.travel.change(v.yaw+dx*dt*ORBIT.keySpeed,v.pitch+dy*dt*ORBIT.keySpeed*.75,v.zoom);
+      a.travel.change(v.yaw+dx*dt*ORBIT.keySpeed,v.height+dy*dt*.61);
     }
     const x=Number(k.has('ArrowRight'))-Number(k.has('ArrowLeft'));
     const y=Number(k.has('ArrowDown'))-Number(k.has('ArrowUp'));
     if(!x&&!y)return;
     if(this.keyboard&&this.washing){
       const j=this.keyboard;
-      j.x=clamp(j.x+x*dt*2.36,-1,1);j.y=clamp(j.y+y*dt*2.36,-1,1);
-      this.place(j.x,j.y);
+      j.x=clamp(j.x+x*dt*2.36,-1,1);j.y=clamp(j.y-y*dt*1.25,-1,1);
+      this.pumpAt(j);
     }else if(workPhase(a.g)){
       a.aim(a.pointer.x+x*dt*1.41,a.pointer.y-y*dt*.751);
       if(this.keyboard)Object.assign(this.keyboard,a.pointer);
