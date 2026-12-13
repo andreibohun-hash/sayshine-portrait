@@ -3460,6 +3460,19 @@ void main(){
 const T=THREE;
 const V3=(x=0,y=0,z=0)=>new T.Vector3(x,y,z);
 const assetPath=name=>window.JET_ASSETS?.[name]||('assets/'+name);
+// A transient CDN error can be cached. Keep the content hash and vary only
+// failed network requests. Embedded assets have no second source to try.
+async function readMedia(path,read){
+  if(path.startsWith('data:'))return read(path);
+  const suffix=path.includes('?')?'&retry=':'?retry=';
+  for(let attempt=0;;attempt++){
+    try{return await read(attempt?path+suffix+attempt:path);}
+    catch(error){
+      if(attempt>=2)throw error;
+      await new Promise(resolve=>setTimeout(resolve,attempt?900:300));
+    }
+  }
+}
 async function binary(name){
   const path=assetPath(name);
   if(path.startsWith('data:')){
@@ -3478,12 +3491,14 @@ async function binary(name){
       }
     }catch{ /* Fetch the original below on older or partially supported browsers. */ }
   }
-  const res=await fetch(path);
-  if(!res.ok)throw Error('Missing asset '+name+' ('+res.status+')');
-  return res.arrayBuffer();
+  return readMedia(path,async url=>{
+    const res=await fetch(url);
+    if(!res.ok)throw Error('Missing asset '+name+' ('+res.status+')');
+    return res.arrayBuffer();
+  });
 }
 async function texture(name,mode='repeat'){
-  const tex=await new T.TextureLoader().loadAsync(assetPath(name));
+  const tex=await readMedia(assetPath(name),url=>new T.TextureLoader().loadAsync(url));
   tex.name=name;
   if(mode==='label'||mode==='shadow')tex.flipY=false;
   if(mode==='repeat')tex.wrapT=tex.wrapS=T.MirroredRepeatWrapping;
@@ -7905,7 +7920,7 @@ class Game {
       }
     });
     window.addEventListener('pagehide',()=>{this.haptics.stop();this.checkpoint();});
-    window.addEventListener('hashchange',()=>this.goto(location.hash.slice(1)));
+    window.addEventListener('hashchange',()=>this.openLink(location.hash.slice(1).toLowerCase()));
     this.s.canvas.addEventListener('webglcontextlost',event=>{
       event.preventDefault();this.lost=true;this.syncPause();this.input.releaseAll();this.checkpoint();
       this.ui.message('Перезапускаю графику…',30000);
@@ -7957,7 +7972,11 @@ class Game {
     for(const k of this.fxUntil.keys())this.endFX(k);
     this.screenTo('load');
     $('#load p').textContent=LEVELS[n-1].place+' · '+LEVELS[n-1].name;
-    if(!preview&&fresh)delete this.save.checkpoints[n];
+    // Keep retry and reload on the selected preview. Leaving it from the
+    // garage should also remove the shortcut from the address bar.
+    if(this.preview&&this.previewTarget(location.hash.slice(1).toLowerCase())){
+      try{history.replaceState(null,'',location.pathname+location.search+(preview?'#'+preview+n:''));}catch{}
+    }
     const files=[...new Set([4,...workToolsFor(LEVELS[n-1],Travel.pace)])].filter(id=>toolFor(id).model);
     const handMeshes=Promise.all(files.map(async id=>{
       const file=toolFor(id).model;
@@ -7968,7 +7987,13 @@ class Game {
       }
       return [id,await this.handModels.get(file)];
     }));
-    const [g,meshes]=await Promise.all([this.s.open(n,Travel.pace),handMeshes,shared]);
+    let g,meshes;
+    try{
+      [g,meshes]=await Promise.all([this.s.open(n,Travel.pace),handMeshes,shared]);
+    }catch(error){
+      if(token!==this.pending)return false;
+      throw error;
+    }
     if(!g||token!==this.pending)return false;
     this.g=g;this.lastPart=-1;
     this.preview=preview;this.cabinReel=false;
@@ -8097,7 +8122,7 @@ class Game {
     if(this.travel.glide||workPhase(this.g)&&!this.shop.ready(this.t))return;
     this.travel.manual();this.cancelScan();this.active=true;this.guideAt=Infinity;
     this.ui.clearMessage();$('#guide').hidden=true;
-    this.save.seen=true;
+    if(!this.preview)this.save.seen=true;
     this.prevHit=null;this.prevInput=null;this.snapshot=null;
     this.startAt=this.t;this.lastPump=this.startAt-CFG.step;
     this.fx(this.head>=4?'contact':'spray');this.log('input','down',{x:+x.toFixed(2),y:+y.toFixed(2)});
@@ -8402,6 +8427,9 @@ class Game {
     // Reloading a link ending in #unlock must not undo an intentional reset.
     if(location.hash)try{history.replaceState(null,'',location.pathname+location.search);}catch{}
     persist(this.save);return this.play(1);
+  }
+  async openLink(name){
+    try{await this.goto(name);}catch(error){this.fail(error);}
   }
   goto(name){
     if(!this.g)return;
@@ -9128,7 +9156,7 @@ class PortraitMenus extends Interface{
     if(preview){
       $('#win .eyebrow').innerHTML=icon('spark')+' '+shortTitle(g.spec);
       $('#win h1').textContent='Салон чист!';
-      $('#next').onclick=()=>a.goto('cabin'+(+next.number));
+      $('#next').onclick=()=>a.openLink('cabin'+(+next.number));
     }
     const actions=$('#win .actions');
     $('#jobs').innerHTML=icon('garage')+'Гараж';
