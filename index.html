@@ -7,7 +7,7 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ru_RU">
 <meta property="og:title" content="SayShine · Портретная версия">
-<meta property="og:description" content="Поверни машину пальцем и смой грязь джойстиком. Десять заказов с пеной, ремонтом и сравнением до и после.">
+<meta property="og:description" content="Мой машину одним пальцем и поворачивай её для осмотра. Десять заказов с пеной, ремонтом и сравнением до и после.">
 <meta property="og:image" content="https://andreibohun-hash.github.io/sayshine-portrait/assets/sayshine-cover.jpg?v=ec23b64f19">
 <meta property="og:image:secure_url" content="https://andreibohun-hash.github.io/sayshine-portrait/assets/sayshine-cover.jpg?v=ec23b64f19">
 <meta property="og:image:type" content="image/jpeg">
@@ -16,11 +16,11 @@
 <meta property="og:image:alt" content="SayShine. Струя воды смывает грязь с бирюзового фургона на закате.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="SayShine · Портретная версия">
-<meta name="twitter:description" content="Поверни машину пальцем и смой грязь джойстиком. Десять заказов с пеной, ремонтом и сравнением до и после.">
+<meta name="twitter:description" content="Мой машину одним пальцем и поворачивай её для осмотра. Десять заказов с пеной, ремонтом и сравнением до и после.">
 <meta name="twitter:image" content="https://andreibohun-hash.github.io/sayshine-portrait/assets/sayshine-cover.jpg?v=ec23b64f19">
 <meta name="twitter:image:alt" content="SayShine. Струя воды смывает грязь с бирюзового фургона на закате.">
 <meta name="apple-mobile-web-app-title" content="SayShine">
-<meta name="description" content="Поверни машину пальцем и смой грязь джойстиком. Десять заказов с пеной, ремонтом и сравнением до и после.">
+<meta name="description" content="Мой машину одним пальцем и поворачивай её для осмотра. Десять заказов с пеной, ремонтом и сравнением до и после.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#122433">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -300,6 +300,39 @@ footer button{pointer-events:auto;touch-action:none}
 #coach{position:absolute;top:calc(100% + 9px);font-size:clamp(11px,3.37cqw,15px);font-weight:950;
   letter-spacing:.01em;text-shadow:0 0 4px #001728,0 1px 7px #000}
 
+/* The invisible input strip spans the full width. Its first contact owns
+   the drag even if the thumb then passes over a camera or nozzle button. */
+#freeCue{display:none}
+.free footer{bottom:0;height:31cqh;align-items:end;padding-bottom:calc(var(--bottom) + 2.8cqh)}
+.free .rail{z-index:2;grid-row:1;align-self:center;pointer-events:none}
+.free .left{grid-column:1}
+.free .right{grid-column:3}
+.free .washPad{
+  position:absolute;inset:0;width:100%;height:100%;padding:0 0 calc(var(--bottom) + 2.8cqh);
+  border:0;border-radius:0;box-shadow:none;background:none;cursor:grab}
+.free .washPad:is(:active,.on){transform:none;box-shadow:none;cursor:grabbing}
+.free .washPad>:not(#freeCue),.free .washPad:after{display:none}
+.free .washPad:before{content:'';position:absolute;inset:0 5% auto;height:1px;
+  background:linear-gradient(90deg,transparent,#e0f7ff42 16%,#c9e6f977 50%,#e0f7ff42 84%,transparent);
+  box-shadow:0 1px 4px #06203255;transition:opacity .2s}
+.free #freeCue{display:grid;justify-items:center;gap:6px;color:white;pointer-events:none;
+  filter:drop-shadow(0 1px 4px #001425);transition:opacity .16s,transform .16s}
+.cueMove{display:flex;align-items:center;justify-content:center;gap:13px}
+.cueMove>svg{width:18px;height:18px;color:#dcf7ff}
+.cueMove>svg:first-child{transform:rotate(180deg)}
+.cueMove i,.cueMove i svg{display:block;width:clamp(27px,8cqw,36px);height:clamp(27px,8cqw,36px)}
+.cueMove i{color:var(--a)}
+#freeCue b{font:900 clamp(12px,3.6cqw,17px)/1.2 NS;letter-spacing:.01em;text-shadow:0 1px 4px #061725}
+.free .learned #freeCue{opacity:.83;transform:scale(.88)}
+.free .learned:before{opacity:.51}
+.free .washPad:is(:active,.on) #freeCue{opacity:.27;transform:scale(.78)}
+.free #guide,.free #approach{bottom:32.3cqh}
+.free[data-control=direct] #world{cursor:crosshair}
+.free[data-control=direct] #world.held{cursor:grabbing}
+.free[data-control=direct] .cueMove i{color:#7aeeff}
+.free[data-control=direct] #aim:not(.on){opacity:0}
+.free #pin{width:37px}
+
 /* Workshop, comparison and the last-frame gallery. */
 .work :is(footer,#guide,#pin,#approach,#detail,#center){display:none}
 #frame.sponge #aim.on{opacity:0}
@@ -568,6 +601,7 @@ footer button{pointer-events:auto;touch-action:none}
 .photoButton{width:100%;margin:10px 0 3px}
 .card .devButton{font-size:12px}
 .preferences .sheetBody{padding-bottom:0}
+.preferences .controlNote{margin:-3px 3px 15px}
 .lesson>div{display:grid;grid-template-columns:clamp(31px,9cqw,42px) 1fr;gap:14px;padding:min(11px,var(--gap)) 1px;border-bottom:1px solid var(--line)}
 .lesson>div:first-child{padding-top:2px}
 .lesson>div>svg{margin-top:4px;width:100%;height:auto;aspect-ratio:1;color:#92eeff}
@@ -797,6 +831,10 @@ footer button{pointer-events:auto;touch-action:none}
       <i id="ray"></i>
       <i id="target" hidden></i>
       <span id="stick"><span id="powerIcon"></span><span id="powerText">Вода</span></span>
+      <span id="freeCue" aria-hidden="true">
+        <span class="cueMove"><svg><use href="#i-arrow"/></svg><i></i><svg><use href="#i-arrow"/></svg></span>
+        <b></b>
+      </span>
     </button>
     <div class="rail right" role="group" aria-label="Мойка">
       <button id="turbo" class="aux" hidden aria-pressed="false"><svg><use href="#i-power"/></svg><span>Турбо</span></button>
@@ -5540,6 +5578,10 @@ const ORBIT=Object.freeze({
     {name:'Плавный',reach:.432,gain:.555},
     {name:'Быстрый',reach:.338,gain:.902}
   ]),
+  inputs:['stick','pad','direct'], // URL values for one-hand comparisons on a shared job.
+  padGains:[1,1.38,1.83],         // Equal pixels of reticle travel per finger pixel on both axes.
+  fingertip:42,                   // Raise the contact point by this many virtual portrait units.
+  markerRadius:23,                // Half of the tappable diameter around a requested search mark.
   aimX:.977,          // Reach the outer pixels without covering the controls.
   aimMin:.452,        // Vertical reach, measured from the projected centre in NDC.
   aimMax:.54,         // Keep the aim out of the header and away from the stick.
@@ -5582,6 +5624,24 @@ function stickOffset(p,aspect,feel=1){
   const height=clamp(ORBIT.aimX*aspect,ORBIT.aimMin,ORBIT.aimMax);
   return {x:stickInverse(p.x/ORBIT.aimX,k),y:stickInverse((ORBIT.optics.focusY-p.y)/height,k)};
 }
+// A relative pad has no home position. Clamp the cursor, never the displacement
+// since finger-down, so reversing at an edge immediately moves the tool back.
+function thumbPoint(x,y,aspect){
+  const dy=clamp(ORBIT.aimX*aspect,ORBIT.aimMin,ORBIT.aimMax),focus=ORBIT.optics.focusY;
+  return {x:clamp(x,-ORBIT.aimX,ORBIT.aimX),y:clamp(y,focus-dy,focus+dy)};
+}
+function thumbDelta(p,from,to,aspect,feel){
+  const k=ORBIT.padGains[feel];
+  return thumbPoint(p.x+(to.x-from.x)*k,p.y+(to.y-from.y)*k,aspect);
+}
+const HAND_PREF='sayshine.portrait.hand.v1';
+function handProfile(storage,search){
+  let saved=null;
+  try{saved=JSON.parse(storage.getItem(HAND_PREF));}catch{}
+  const param=new URLSearchParams(search).get('control');
+  const mode=[param,saved?.mode].find(m=>ORBIT.inputs.includes(m))||'stick';
+  return {mode,padFeel:[0,1,2].includes(saved?.padFeel)?saved.padFeel:1};
+}
 class Travel{
   static sticks=ORBIT.sticks;
   static storageKey='sayshine.portrait.v1';
@@ -5590,6 +5650,30 @@ class Travel{
   constructor(a){
     this.a=a;this.orbit=true;this.focusY=ORBIT.optics.focusY;
     this.HUD=PortraitHUD;
+    let storage;
+    try{storage=localStorage;}catch{}
+    this.hand=handProfile(storage,location.search);
+  }
+  configure(mode,padFeel=this.hand.padFeel){
+    if(!ORBIT.inputs.includes(mode)||![0,1,2].includes(padFeel))return;
+    const a=this.a,changed=mode!==this.hand.mode;
+    this.hand={mode,padFeel};
+    // Opening a comparison URL does not replace a preference. An explicit
+    // settings choice does, including when made while previewing another mode.
+    try{localStorage.setItem(HAND_PREF,JSON.stringify(this.hand));}catch{}
+    try{
+      const url=new URL(location.href);
+      if(url.searchParams.has('control')){
+        url.searchParams.set('control',mode);
+        history.replaceState(history.state,'',url.href);
+      }
+    }catch{}
+    if(!changed)return;
+    a.input.releaseAll();
+    if(!workPhase(a.g))a.clearAim();
+    a.input.triedWash=a.input.triedTurn=false;
+    a.ui.inputGuide();
+    a.log('input','control',mode);
   }
   reset(t,view,saved){
     const a=this.a,l=a.g.spec,pose=saved?.pose;
@@ -5675,7 +5759,8 @@ class Travel{
   }
   debugState(){
     return {edition:'portrait',orbit:true,aim:{...this.a.pointer},dragging:!!this.a.input?.viewHeld,
-      stick:!!this.a.input?.joy,controls:this.a.g&&workPhase(this.a.g)?'touch':'joystick'};
+      stick:!!this.a.input?.joy,hand:this.hand.mode,padFeel:this.hand.padFeel,
+      controls:this.a.g&&workPhase(this.a.g)?'touch':this.hand.mode==='stick'?'joystick':this.hand.mode};
   }
   // Confirm a ray through the projected spot actually touches dirty geometry.
   // Search only inspects the current pose. Rotation requires a separate command.
@@ -7216,6 +7301,8 @@ function toolPic(id){
 }
 const shortTitle=level=>level.name.replace(/^.*«(.+)»$/,'$1');
 const OPTIONS={
+  control:{label:'Управление мойкой',titles:['Стик','Тачпад','По кузову'],values:ORBIT.inputs},
+  padFeel:{label:'Чувствительность тачпада',titles:ORBIT.sticks.map(m=>m.name),values:[0,1,2]},
   stickFeel:{label:'Чувствительность джойстика',titles:ORBIT.sticks.map(m=>m.name),values:ORBIT.sticks.map((_,i)=>i)},
   sensitivity:{label:'Скорость обзора',titles:['Низкая','Средняя','Высокая'],values:[.65,1,1.42]},
   quality:{label:'Графика',titles:['Авто','Экономия','Высокая'],values:['auto','battery','ultra']}
@@ -7297,6 +7384,7 @@ class PortraitMenus extends Interface{
     this.sheet(which,all?'Сбросить прогресс?':'Начать заново?',`<p>${msg}</p>`,{back:null,buttons,view:'confirmSheet'});
   }
   help(){
+    const mode=this.a.travel.hand.mode;
     const items=[
       ['orbit','Осмотр','Проведи по кузову для поворота. Короткий тап поворачивает на 90°.'],
       ['water','Струя','Веди джойстик, чтобы мыть. Отпусти, чтобы остановить струю.'],
@@ -7305,6 +7393,15 @@ class PortraitMenus extends Interface{
       ['find','Пропуски','Нажми «Поиск». Веди стик к золотой точке. Для скрытой цели нажми «Повернуть».'],
       ['service','Ремонт','Работай пальцем. Винты зажми, присоску тяни вниз, плёнку вправо.']
     ];
+    if(mode!=='stick'){
+      const pad=mode==='pad';
+      items[0][2]=pad?'Тяни машину для поворота. Короткий тап по кузову поворачивает на 90°.':
+        'Веди по фону или внизу экрана. Тап снизу поворачивает на 90°.';
+      items[1][2]=pad?'Веди пальцем внизу экрана. Подними и поставь палец поудобнее. Прицел останется на месте.':
+        'Веди по машине. Струя бьёт чуть выше подушечки пальца. Отпусти, чтобы остановить воду.';
+      items[2][2]=pad?'Води по нижней части экрана туда-сюда.':'Три пену прямо на машине.';
+      items[4][2]='Нажми «Поиск». Коснись золотой метки на машине. Если место скрыто, нажми «Повернуть».';
+    }
     // Lead with the current interaction when opening help from the workshop.
     if(workPhase(this.a.g))items.unshift(items.pop());
     this.sheet('help','Как играть',`<div class="lesson">${items.map(([pic,title,text])=>
@@ -7318,14 +7415,15 @@ class PortraitMenus extends Interface{
     }
     const group=(cmd)=>{
       const opt=OPTIONS[cmd];
-      return `<div class="prefGroup"><b id="${cmd}Label">${opt.label}</b>
+      return `<div class="prefGroup" data-pref="${cmd}"><b id="${cmd}Label">${opt.label}</b>
         <div role="group" aria-labelledby="${cmd}Label">${opt.titles.map((title,i)=>
           `<button data-cmd="${cmd}" data-index="${i}"${cmd==='stickFeel'?' data-feel="'+i+'"':''}>${title}</button>`).join('')}</div></div>`;
     };
     const toggle=(cmd,symbol,title,disabled=false)=>`<button class="toggle" role="switch" data-cmd="${cmd}"${disabled?' disabled':''}>
       ${icon(symbol)}${title}<i aria-hidden="true"></i></button>`;
     this.sheet('settings','Настройки',`
-      ${group('stickFeel')}${group('sensitivity')}${group('quality')}
+      ${group('control')}<p class="note controlNote" aria-live="polite"></p>
+      ${group('stickFeel')}${group('padFeel')}${group('sensitivity')}${group('quality')}
       <p class="note qualityNote"></p>
       <div class="toggles">${toggle('mute',this.a.save.mute?'mute':'sound','Звук')}
         ${toggle('jetBuzz','fan','Вибрация струи',!supports)}
@@ -7338,12 +7436,23 @@ class PortraitMenus extends Interface{
   }
   refreshChoices(){
     const save=this.a.save;
+    const hand=this.a.travel.hand;
     // Change only the selected states. Preserve the scroll offset across
     // a WebKit relayout, including on devices with disabled haptics.
     const pane=this.card.querySelector('.sheetBody'),top=pane.scrollTop;
+    pane.querySelector('[data-pref=stickFeel]').hidden=hand.mode!=='stick';
+    pane.querySelector('[data-pref=padFeel]').hidden=hand.mode!=='pad';
+    const guide=pane.querySelector('.controlNote');
+    const tip={
+      stick:'Веди стик для мойки. Поворачивай машину пальцем.',
+      pad:'Води снизу, чтобы мыть. Прицел остаётся на месте, когда поднимаешь палец. Веди по машине для поворота.',
+      direct:'Мой пальцем по кузову. Струя чуть выше пальца. Для поворота веди по фону или снизу.'
+    }[hand.mode];
+    if(guide.textContent!==tip)guide.textContent=tip;
     for(const button of this.card.querySelectorAll('button[data-index]')){
       const {cmd,index}=button.dataset;
-      const pressed=String(OPTIONS[cmd].values[index]===save[cmd]);
+      const value=cmd==='control'?hand.mode:cmd==='padFeel'?hand.padFeel:save[cmd];
+      const pressed=String(OPTIONS[cmd].values[index]===value);
       if(button.getAttribute('aria-pressed')!==pressed)button.setAttribute('aria-pressed',pressed);
     }
     for(const button of this.card.querySelectorAll('[role=switch]')){
@@ -7366,6 +7475,10 @@ class PortraitMenus extends Interface{
     if(cmd==='sound')return this.mute();
     if(!Object.hasOwn(OPTIONS,cmd))return super.command(cmd,button);
     const a=this.a,value=OPTIONS[cmd].values[button.dataset.index];
+    if(cmd==='control'||cmd==='padFeel'){
+      a.travel.configure(cmd==='control'?value:a.travel.hand.mode,cmd==='padFeel'?value:undefined);
+      this.refreshChoices();return;
+    }
     if(value===undefined||a.save[cmd]===value)return;
     if(cmd==='quality')a.setQuality(value);else a.save[cmd]=value;
     persist(a.save);this.refreshChoices();
@@ -7398,15 +7511,42 @@ class PortraitHUD extends PortraitMenus{
     this.approach=$('#approach');this.pad=$('#trigger');
   }
   resetGuide(){
-    const a=this.a;
     this.zoomed=null;
     this.layout();
-    this.guide.innerHTML=icon('orbit')+'<span>Поверни машину пальцем</span>';
+    this.inputGuide();
+    this.aim(0,this.a.travel.focusY,false);
+  }
+  inputGuide(){
+    const a=this.a,mode=a.travel.hand.mode,direct=mode==='direct';
+    const free=mode!=='stick';
+    this.frame.dataset.control=mode;
+    this.frame.classList.toggle('free',free);
+    this.guide.innerHTML=direct?icon('hand')+'<span>Веди по машине, чтобы мыть</span>':
+      icon('orbit')+'<span>Поверни машину пальцем</span>';
     this.coach.textContent='Веди джойстик, чтобы мыть';
-    this.coach.hidden=a.save.seen;
-    this.pad.classList.toggle('intro',!a.save.seen);
+    this.coach.hidden=free||a.save.seen;
+    this.pad.classList.toggle('intro',!free&&!a.save.seen);
     this.target.hidden=true;
-    this.aim(0,a.travel.focusY,false);
+    this.guide.hidden=true;
+    const turn='Тяни снизу для поворота. Короткий тап снизу поворачивает на 90°.';
+    const wash=free?'Води по нижней части экрана для мойки.':'Веди джойстик, чтобы направлять струю.';
+    a.s.canvas.setAttribute('aria-label',direct?'Веди по кузову, чтобы мыть. '+turn:
+      'Поверни машину пальцем. Короткий тап поворачивает на 90°. '+wash);
+    this.pad.setAttribute('aria-label',direct?turn:wash);
+    this.cue='';
+    if(free&&!workPhase(a.g))this.freeCue();
+  }
+  freeCue(){
+    const a=this.a,direct=a.travel.hand.mode==='direct',sponge=wiping(a.head);
+    const first=direct?!a.input.triedTurn:!a.input.triedWash;
+    const label=direct?(first?'Поворот · веди здесь':'Поворот'):
+      first?'Мойка · води здесь':sponge?'Губка':CFG.heads[a.head].name;
+    const art=direct?'orbit':a.head===1?'power':STAGE_ART[a.g.phase];
+    if(this.cue===label+art)return;
+    this.cue=label+art;
+    $('#freeCue i').innerHTML=icon(art);
+    $('#freeCue b').textContent=label;
+    this.pad.classList.toggle('learned',!first);
   }
   layout(){
     const h=this.a.s.h,r=$('#hud').getBoundingClientRect(),frame=this.frame.getBoundingClientRect();
@@ -7429,6 +7569,7 @@ class PortraitHUD extends PortraitMenus{
     return icon(STAGE_ART[index])+(done?'<em>'+icon('check')+'</em>':'');
   }
   message(text,ms,symbol,cls){
+    if(this.a.travel.hand.mode!=='stick'&&cls==='phase'&&this.a.g.phase===2)text='Разотри пену туда-сюда';
     const art=cls==='phase'?STAGE_ART[this.a.g.phase]:symbol==='sponge'?'scrub':symbol;
     super.message(text,ms,art,cls);
   }
@@ -7450,7 +7591,8 @@ class PortraitHUD extends PortraitMenus{
     const hand=i===4;
     if(i<=4)$('#powerIcon').innerHTML=icon(i===1?'power':STAGE_ART[this.a.g.phase]);
     this.pad.hidden=workPhase(this.a.g);
-    this.pad.setAttribute('aria-label',hand?'Разотри пену джойстиком':'Веди джойстик, чтобы направлять струю');
+    if(this.a.travel.hand.mode==='stick')this.pad.setAttribute('aria-label',hand?'Разотри пену джойстиком':'Веди джойстик, чтобы направлять струю');
+    else if(!workPhase(this.a.g))this.freeCue();
     this.target.hidden=true;this.guide.hidden=true;
   }
   update(t,force){
@@ -7472,6 +7614,9 @@ class PortraitHUD extends PortraitMenus{
     this.approach.hidden=true;
     this.pin.hidden=false;
     this.pin.style.left=(p.x+1)*50+'%';this.pin.style.top=(1-p.y)*50+'%';
+    if(a.travel.hand.mode!=='stick'){
+      this.target.hidden=true;return;
+    }
     // Echo a small gold dot on the stick so the thumb can line up with a tiny miss.
     const gain=ORBIT.sticks[a.save.stickFeel].reach*100;
     this.target.style.left=50+k.x*gain+'%';this.target.style.top=50+k.y*gain+'%';
@@ -7498,12 +7643,15 @@ class PortraitHUD extends PortraitMenus{
       this.coach.hidden=true;this.pad.classList.remove('intro');
     }
     const available=!a.active&&!a.input.viewHeld&&this.toast.hidden&&!a.travel.route&&!a.scanEnd&&!a.bot;
-    const guide=available&&!a.save.looked&&t>a.lastTurn+540;
+    const mode=a.travel.hand.mode;
+    if(mode!=='stick')this.freeCue();
+    const needs=mode==='direct'?!a.input.triedWash:mode==='pad'?!a.input.triedTurn:!a.save.looked;
+    const guide=available&&needs&&t>a.lastTurn+540;
     if(this.guide.hidden===guide)this.guide.hidden=!guide;
     if(!available)return;
     const pause=t-Math.max(a.lastGain,a.lastTurn,a.lastGuide);
     if(wiping(a.head)&&!a.hintOnce&&g.coverage<.018&&pause>2280){
-      this.message('Води джойстиком туда-сюда',2210,'sponge');a.hintOnce=true;a.lastGuide=t;
+      this.message(mode==='stick'?'Води джойстиком туда-сюда':mode==='pad'?'Води снизу туда-сюда':'Потри пену пальцем',2210,'sponge');a.hintOnce=true;a.lastGuide=t;
     }else if(!a.inspectOnce&&g.coverage>.53&&pause>2440){
       this.message('«Поиск» покажет пропущенное место',2380,'find');a.inspectOnce=true;a.lastGuide=t;
     }
@@ -7519,16 +7667,16 @@ class Controls{
   constructor(a){
     this.a=a;this.area=$('#world');this.pad=$('#trigger');this.nub=$('#stick');this.ray=$('#ray');
     this.contacts=new Map();this.keys=new Set();this.viewHeld=false;
-    this.joy=null;this.drag=null;this.primary=null;this.handoff=0;this.spring=null;
+    this.joy=null;this.stroke=null;this.drag=null;this.primary=null;this.handoff=0;this.spring=null;
+    this.triedWash=false;this.triedTurn=false;
     this.lastKeyAt=0;this.keyboard=null;this.mouseInside=false;
     document.addEventListener('pointerdown',()=>a.audio.unlock(),{capture:true,passive:true});
-    this.area.addEventListener('pointerdown',e=>this.down(e));
-    this.area.addEventListener('pointermove',e=>this.move(e));
-    this.pad.addEventListener('pointerdown',e=>this.pressStick(e));
-    this.pad.addEventListener('pointermove',e=>this.moveStick(e));
-    for(const ev of ['pointerup','pointercancel','lostpointercapture']){
-      this.area.addEventListener(ev,e=>this.up(e,ev!=='pointerup'));
-      this.pad.addEventListener(ev,e=>this.endStick(e,ev!=='pointerup'));
+    for(const surface of [this.area,this.pad]){
+      surface.addEventListener('pointerdown',e=>this.down(e,surface===this.pad));
+      surface.addEventListener('pointermove',e=>this.move(e));
+      for(const ev of ['pointerup','pointercancel','lostpointercapture']){
+        surface.addEventListener(ev,e=>this.up(e,ev!=='pointerup'));
+      }
     }
     this.area.addEventListener('wheel',e=>{
       if(!this.orbiting)return;
@@ -7544,7 +7692,7 @@ class Controls{
     window.addEventListener('pagehide',()=>this.releaseAll());
     // Events outside a captured control on older browsers must also stop the jet.
     for(const ev of ['pointerup','pointercancel'])window.addEventListener(ev,e=>{
-      this.endStick(e,ev!=='pointerup');this.up(e,ev!=='pointerup');
+      this.up(e,ev!=='pointerup');
     });
   }
   get playing(){
@@ -7552,6 +7700,7 @@ class Controls{
     return a.screen==='game'&&a.g&&!a.g.won&&!a.blocked&&!a.lost&&!document.hidden;
   }
   get washing(){return this.playing&&!workPhase(this.a.g);}
+  get mode(){return this.a.travel.hand.mode;}
   get orbiting(){return this.washing||this.a.screen==='win'||this.a.screen==='photo';}
   pos(e){
     const r=this.area.getBoundingClientRect();
@@ -7573,12 +7722,62 @@ class Controls{
   place(dx,dy){
     const a=this.a,p=stickPoint(dx,dy,a.s.w/a.s.h,a.save.stickFeel);
     this.setKnob(dx,dy);
+    this.pumpAt(p);
+  }
+  pumpAt(p){
+    const a=this.a;
     if(this.handoff)return;
     if(a.active){
       // Resolve tight turns of the stroke at the device's true sampling rate.
       if(a.t-a.lastPump>8.5&&Math.hypot(a.pointer.x-p.x,a.pointer.y-p.y)>.034)a.cleanAt(a.t);
       if(a.active)a.aim(p.x,p.y);
     }else if(this.washing)a.start(p.x,p.y);
+  }
+  // Choose ONE role on contact. Going out across a window, wheel arch or
+  // lower strip cannot turn a wash stroke into an unexpected camera drag.
+  beginStroke(e,p,bottom){
+    const a=this.a,cam=a.s.cam;
+    let point=null,relative=false;
+    if(!bottom&&a.pin&&!a.ui.pin.hidden){
+      const mark=a.pin.clone().project(cam);
+      if(Math.hypot((p.x-mark.x)*a.s.w,(p.y-mark.y)*a.s.h)<=ORBIT.markerRadius*2){
+        // Only touching the visible search marker opts into its precise ray.
+        point={x:mark.x,y:mark.y};
+        relative=true;
+      }
+    }
+    if(!point&&this.mode==='pad'&&bottom){
+      point={...a.pointer};
+      relative=true;
+    }
+    if(!point&&this.mode==='direct'&&!bottom){
+      const dy=e.pointerType==='touch'?2*ORBIT.fingertip*cam.aspect/ORBIT.width:0;
+      const raised=thumbPoint(p.x,p.y+dy,cam.aspect);
+      if(a.picker.cast(cam,raised.x,raised.y).part>=0)point=raised;
+      // On a thin roof or mirror the raised point may be in the sky. Start
+      // on the touched pixel instead. Keep that offset until release.
+      else if(dy&&a.picker.cast(cam,p.x,p.y).part>=0)point=thumbPoint(p.x,p.y,cam.aspect);
+    }
+    if(!point)return false;
+    this.keyboard=null;this.spring=null;this.handoff=0;
+    this.stroke={id:e.pointerId,from:p,point,relative,offset:point.y-p.y};
+    this.triedWash=true;
+    a.travel.manual();a.cancelScan();
+    this.pumpAt(point);
+    return true;
+  }
+  moveStroke(e){
+    const a=this.a,j=this.stroke,p=this.pos(e),aspect=a.s.cam.aspect;
+    j.point=j.relative?thumbDelta(j.point,j.from,p,aspect,this.mode==='pad'?a.travel.hand.padFeel:0):
+      thumbPoint(p.x,p.y+j.offset,aspect);
+    j.from=p;
+    this.pumpAt(j.point);
+  }
+  endStroke(cancel){
+    this.stroke=null;this.handoff=0;
+    this.a.stop(!cancel);
+    // On the pad the next touch always starts at this exact cursor position.
+    this.a.settleAt=0;
   }
   pressStick(e){
     if(!this.washing||this.joy||e.button!==0)return;
@@ -7625,11 +7824,12 @@ class Controls{
   }
   releaseStick(cancel=false){
     const a=this.a;
+    if(this.stroke)this.endStroke(cancel);
     this.joy=null;this.keyboard=null;this.handoff=0;
     this.pad.classList.remove('pressed');
     a.stop(!cancel);this.syncTrigger();
     this.setKnob(0,0);
-    if(!this.washing)return;
+    if(!this.washing||this.mode!=='stick')return;
     // The rebound is purely visual. Returning the thumb cannot paint a trail.
     a.settleAt=0;
     const p=a.pointer;
@@ -7641,7 +7841,7 @@ class Controls{
     const g=this.a.g;
     this.spring=null;this.handoff=0;
     if(g.phase===CFG.stages.length){this.releaseAll();return;}
-    if(this.joy||this.primary!=null||this.keyboard)this.handoff=t+CFG.swapMs*.814;
+    if(this.joy||this.stroke||this.primary!=null||this.keyboard)this.handoff=t+CFG.swapMs*.814;
   }
   metrics(){
     const [p,q]=this.contacts.values();
@@ -7653,8 +7853,10 @@ class Controls{
     this.drag={...m,at:a.t,v:{...a.viewing},hit,multi:multi||this.contacts.size>1,moved:false};
     this.area.classList.add('held');
   }
-  down(e){
+  down(e,bottom=false){
     const a=this.a;
+    if(bottom&&this.mode==='stick')return this.pressStick(e);
+    if(bottom&&!this.washing)return;
     if(a.screen==='compare'&&!a.scrub&&e.button===0){
       e.preventDefault();capture(this.area,e.pointerId);
       a.scrub={id:e.pointerId,seam:clamp((this.pos(e).x+1)*.5)};
@@ -7662,9 +7864,20 @@ class Controls{
     }
     if(!this.playing&&!this.orbiting||e.button>2||a.lost)return;
     if(this.primary!=null||this.contacts.size>=2)return;
-    e.preventDefault();capture(this.area,e.pointerId);
-    const p=this.pos(e);this.contacts.set(e.pointerId,p);
+    e.preventDefault();capture(bottom?this.pad:this.area,e.pointerId);
+    const p=this.pos(e);
     a.bot=false;
+    if(this.washing&&this.mode!=='stick'){
+      if(this.stroke){
+        if(e.pointerId===this.stroke.id||bottom||this.mode==='pad')return;
+        // A second finger changes a direct stroke to a pinch. Lifting one
+        // finger leaves inspection active and never resumes spraying.
+        this.contacts.set(this.stroke.id,this.stroke.from);
+        this.endStroke(true);
+      }
+      if(!this.contacts.size&&e.button===0&&this.beginStroke(e,p,bottom))return;
+    }
+    this.contacts.set(e.pointerId,p);
     if(this.playing&&workPhase(a.g)){
       this.primary=e.pointerId;
       if(a.shop.ready(a.t))a.start(p.x,p.y);
@@ -7674,13 +7887,15 @@ class Controls{
     let hit=false;
     if(this.washing){
       a.travel.manual();a.cancelScan();
-      hit=e.button===0&&a.picker.cast(a.s.cam,p.x,p.y).part>=0;
+      hit=e.button===0&&(this.mode==='direct'?bottom:a.picker.cast(a.s.cam,p.x,p.y).part>=0);
       a.ui.guide.hidden=true;
     }
     this.beginView(hit);
   }
   move(e){
     const a=this.a;
+    if(this.joy?.id===e.pointerId)return this.moveStick(e);
+    if(this.stroke?.id===e.pointerId){if(this.washing)this.moveStroke(e);return;}
     if(a.scrub?.id===e.pointerId){a.scrub.seam=clamp((this.pos(e).x+1)*.5);return;}
     if(!this.contacts.has(e.pointerId))return;
     const p=this.pos(e);this.contacts.set(e.pointerId,p);
@@ -7703,12 +7918,18 @@ class Controls{
     if(this.washing){
       a.travel.change(yaw,pitch,zoom);
       if(!a.save.looked)a.log('input','orbit');
-      a.save.looked=true;
+      a.save.looked=true;this.triedTurn=true;
     }else Object.assign(v,{yaw:polarYaw(yaw),pitch,zoom});
     d.cx=m.cx;d.cy=m.cy;d.dist=m.dist;
   }
   up(e,cancel){
     const a=this.a;
+    if(this.joy?.id===e.pointerId)return this.endStick(e,cancel);
+    if(this.stroke?.id===e.pointerId){
+      if(!cancel&&this.washing)this.moveStroke(e);
+      if(this.stroke)this.endStroke(cancel);
+      return;
+    }
     if(a.scrub?.id===e.pointerId){a.resumeComparison();return;}
     if(!this.contacts.has(e.pointerId))return;
     if(!cancel)this.move(e);
@@ -7723,7 +7944,7 @@ class Controls{
     const tap=!cancel&&!d.moved&&!d.multi;
     if(tap&&a.screen==='photo'){a.leavePhoto();return;}
     if(this.washing){
-      if(tap&&d.hit&&a.t-d.at<ORBIT.tapMs&&!a.active)a.travel.quarter();
+      if(tap&&d.hit&&a.t-d.at<ORBIT.tapMs&&!a.active){this.triedTurn=true;a.travel.quarter();}
       a.later=a.t+410;
     }
     a.winYaw=a.viewing.yaw;a.winClock=a.t;
@@ -7769,7 +7990,7 @@ class Controls{
     if(k==='Space'||k.startsWith('Arrow'))e.preventDefault();
     if(e.repeat)return;
     this.keys.add(k);
-    if(k==='Space'&&!this.joy&&this.primary==null){
+    if(k==='Space'&&!this.joy&&!this.stroke&&this.primary==null){
       this.spring=null;
       this.keyboard=this.washing?{x:0,y:0}:{x:a.pointer.x,y:a.pointer.y};
       if(this.washing)this.place(0,0);
@@ -7792,7 +8013,8 @@ class Controls{
     if(this.handoff&&t>=this.handoff){
       this.handoff=0;
       const p=this.contacts.get(this.primary),j=this.joy||this.keyboard;
-      if(p)a.start(p.x,p.y);
+      if(this.stroke&&this.washing)this.pumpAt(this.stroke.point);
+      else if(p)a.start(p.x,p.y);
       else if(j&&this.washing)this.place(j.x,j.y);
       else if(this.keyboard)a.start(j.x,j.y);
     }
