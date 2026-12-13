@@ -90156,6 +90156,14 @@ class Controls{
     this.stroke=null;this.drag=null;this.primary=null;this.handoff=0;
     this.awaitRelease=null;this.zoomId=null;
     this.rail=$('#magnify');
+    // Safari can start history navigation even after a captured pointerdown.
+    // Claim only the game's drag surfaces. Pointer Events still drive the tools.
+    const keepDrag=e=>{
+      if(e.cancelable&&(this.playing||a.screen==='compare'))e.preventDefault();
+    };
+    for(const surface of [this.area,this.rail]){
+      surface.addEventListener('touchstart',keepDrag,{passive:false});
+    }
     this.rail.addEventListener('pointerdown',e=>{
       if(!this.washing||a.travel.glide||e.button!==0||this.awaitRelease!=null||this.zoomId!=null||
         this.stroke||this.contacts.size||this.keyboard||a.active)return;
