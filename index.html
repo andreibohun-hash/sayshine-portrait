@@ -305,7 +305,14 @@ footer button{pointer-events:auto;touch-action:none}
 .aux svg{width:40%;height:40%;stroke-width:2.32}
 .aux.active{background:var(--gold);color:var(--ink);border-color:#fff1b7}
 .aux.active svg{color:inherit}
-#aim:not(.on){opacity:0}
+.work #aim:not(.on){opacity:0}
+#frame:not(.work) #aim{
+  width:21px;border:1.5px solid white;
+  box-shadow:0 0 0 1px #082335a6,inset 0 0 0 1px #08233590;
+  transition:width 80ms ease,border-color 80ms ease}
+#frame:not(.work) #aim i{width:4px;height:4px;box-shadow:0 0 2px 1px #001c35}
+#frame:not(.work) #aim.on{width:27px;border-color:#76f6ff}
+#frame:not(.work) #aim.on b{border-color:white;filter:drop-shadow(0 1px 1px #002337)}
 
 /* Workshop, comparison and the last-frame gallery. */
 .work :is(footer,#guide,#detail,#center){display:none}
@@ -779,7 +786,7 @@ footer button{pointer-events:auto;touch-action:none}
 </svg>
 <main id="frame" data-screen="load">
   <div id="game">
-    <canvas id="world" aria-label="Зажми в любом месте и веди по машине. Камера сама покажет следующий участок."></canvas>
+    <canvas id="world" aria-label="Зажми в любом месте и наводи прицел. Камера сама покажет следующий участок."></canvas>
   </div>
   <header id="hud">
     <div class="meter">
@@ -82448,6 +82455,7 @@ function pressPanel(g,from,to,tool,t,elapsed){
     const samples=Math.max(1,Math.ceil(dist/(radius*.29)));
     // A cloth, just like the sponge, only rubs when it actually moves.
     const travel=g.pace?Math.min(dist/w.w,dt*.001*(head.speed||pace.toolSpeed)):dist/w.w;
+    const polishing=tool===8&&w.panel.tools.includes(18);
     const dose=(head.motion?travel*head.motion:dt/head.dwell+travel*head.flow)/samples;
     if(dose<.0001)return 0;
     for(let i=1;i<=samples;i++){
@@ -82466,8 +82474,17 @@ function pressPanel(g,from,to,tool,t,elapsed){
         const gain=Math.min(255-w.mask[j],Math.round(doseAt));
         if(w.residue)w.residue[j]=doseAt-Math.round(doseAt);
         // Engrave the last arc of the pad. The fibre direction remains visible during the follow-up pass.
-        if((tool===5||tool===7||tool>=23)&&gain){
-          w.trail[j]=Math.max(w.trail[j],Math.round(255*(1-Math.sqrt(d))));
+        if((tool===5||tool===7||polishing||tool>=23)&&gain){
+          let gap=Math.sqrt(d);
+          if(polishing&&dist>.0001){
+            // Measure to the whole cloth sweep for smooth fibres at low
+            // input rates. Consecutive individual stamps leave scallops.
+            const rx=x+.5-from.u*w.w,ry=y+.5-from.v*w.h;
+            const along=clamp((rx*dx+ry*dy)/(dist*dist));
+            const ax=rx-along*dx,ay=ry-along*dy;
+            gap=Math.sqrt(ax*ax+ay*ay)/radius;
+          }
+          w.trail[j]=Math.max(w.trail[j],Math.round(255*(1-gap)));
         }
         w.mask[j]+=gain;w.amount+=gain*w.need[j];
       }
@@ -83300,6 +83317,20 @@ vec3 transfer(vec3 under,vec3 fresh,vec2 q,float cover,float grain,float amount)
   if(uDetailOps.x>.5)return mix(under,vinyl,cover);
   return mix(under,vinyl,cover*smoothstep(.041,.851,placed+grain*.14));
 }
+// The nozzle leaves a flattened, folded dab, tapering where it pulls away.
+// Return thickness and an independent footprint (the rim is translucent).
+vec2 pasteRelief(vec2 p,float seed){
+  float x=p.x;
+  float y=p.y+.071*sin(x*3.1+seed)+.081*x*x+(.12+.14*cos(seed))*smoothstep(.22,1.21,x);
+  float taper=1.54+.34*x+.29*sin(seed)+1.2*smoothstep(.12,1.28,x);
+  vec2 q=vec2(.88*(x-.066),taper*y);
+  float d=length(q)+.017*sin(8.*x+seed)*sin(9.*y+seed)+.008*cos(14.*y+seed);
+  float roll=y-.13*sin(3.55*x+.43*seed)+.089*x;
+  float curl=exp(-40.*roll*roll)-.38*exp(-107.*(roll+.169)*(roll+.169));
+  float body=smoothstep(.0,.44,1.-d)*(.36+.24*(1.-d)+.18*curl);
+  float fold=smoothstep(.49,.81,d)*(1.-smoothstep(.82,.99,d));
+  return vec2((body+.106*fold)*(1.-.24*x),d);
+}
 // Small deposits are shaded on the actual curved surface. Their height and
 // footprint follow the same three persistent values as the gesture solver.
 vec3 finishSpot(vec3 color,vec2 p,float progress,float grit,float seed,bool wax){
@@ -83317,16 +83348,28 @@ vec3 finishSpot(vec3 color,vec2 p,float progress,float grit,float seed,bool wax)
     color=mix(color,color*.38,cue*edge*.94);
     color=mix(color,mix(vec3(1.,.809,.258),vec3(.321,1.,.813),done),cue*circle*max(dash*glow,done));
     if(progress<.002)return color;
-    float rad=.079*sqrt(progress);
-    vec2 h=p/rad;
-    h.y+=.14*pow(max(0.,-h.y),2.);
-    float dl=length(h);
-    float shadeDist=length((p-vec2(.006,.009))/rad);
-    color*=1.-.42*(1.-smoothstep(.67,1.16,shadeDist));
-    vec3 drop=mix(vec3(.992,.938,.711),vec3(.875,.544,.138),smoothstep(.02,1.08,dl))+.05*grit;
-    drop+=.41*(1.-smoothstep(.0,.33,length(h+vec2(.23,.41))));
-    drop+=.25*(1.-smoothstep(.011,.074,abs(dl-.83)))*sat(h.y);
-    return mix(color,drop,1.-smoothstep(.94,1.03,dl));
+    float rad=.079*sqrt(progress)*(.98+.052*sin(2.17*seed));
+    float lean=-.21+.53*sin(2.34*seed+.4);
+    vec2 axis=vec2(cos(lean),sin(lean));
+    vec2 h=vec2(dot(p,axis),dot(p,vec2(-axis.y,axis.x)))/rad;
+    if(dot(h,h)>3.4)return color;
+    vec2 relief=pasteRelief(h,seed);
+    float d=relief.y+.041*grit;
+    float occlusion=pasteRelief(h-vec2(.024,.068),seed).y;
+    color*=1.-.24*(1.-smoothstep(.8,1.16,occlusion));
+    if(d>1.08)return color;
+    float e=.047;
+    vec2 slope=vec2(pasteRelief(h+vec2(e,0.),seed).x-pasteRelief(h-vec2(e,0.),seed).x,
+      pasteRelief(h+vec2(0.,e),seed).x-pasteRelief(h-vec2(0.,e),seed).x);
+    vec3 n=normalize(vec3(-slope,.236));
+    float soft=dot(n,normalize(vec3(-.44,-.805,.52)));
+    float ridge=pow(sat(dot(n,normalize(vec3(-.18,-.513,1.)))),13.);
+    float bounce=sat(1.-n.z);
+    vec3 cream=mix(vec3(.94,.884,.751),vec3(.973,.945,.855),smoothstep(.04,.55,relief.x));
+    cream*=.916+.155*soft+.14*grit;
+    cream+=vec3(.068,.076,.085)*ridge;
+    cream=mix(cream,color,.112+.117*bounce+.35*smoothstep(.59,1.,d));
+    return mix(color,cream,1.-smoothstep(.912,1.043,d));
   }
   if(progress>=.9999)return color;
   vec2 h=p*vec2(.94,1.25);
@@ -83342,7 +83385,7 @@ vec3 finishSpot(vec3 color,vec2 p,float progress,float grit,float seed,bool wax)
   color=mix(color,tar,relief);
   return mix(color,vec3(1.,.745,.182),circle*dash*glow*.84*step(0.,uDetailOps.y));
 }
-vec3 waxBuff(vec3 color,vec2 q,float rub,float grit,float intensity){
+vec3 waxBuff(vec3 color,vec2 q,float rub,float grit,float intensity,float track){
   if(uDetailOps.z<0.||uMode!=0.)return color;
   vec2 scale=vec2(1.,uJobInfo.x/uJobInfo.y);
   vec3 fill=uDetailOps.z==0.?uBolts.xyz:vec3(1.);
@@ -83350,11 +83393,15 @@ vec3 waxBuff(vec3 color,vec2 q,float rub,float grit,float intensity){
   c=finishSpot(c,(q-vec2(.505,.425))*scale,fill.y,grit,2.,true);
   c=finishSpot(c,(q-vec2(.782,.404))*scale,fill.z,grit,4.,true);
   if(uDetailOps.z==0.)return c;
-  float wax=(1.-smoothstep(.34,.95,rub))*smoothstep(.0,.35,rub)*intensity;
-  c=mix(c,color,smoothstep(.0,.57,rub));
-  c=mix(c,vec3(1.,.864,.606),wax*(.55+.41*grit));
-  float glint=1.-smoothstep(.0,.052,abs(fract(q.x*.68+q.y*.095-uTime*.36*uWind)-.5));
-  return c+vec3(.26,.29,.327)*glint*intensity*smoothstep(.57,.985,rub);
+  // Fibres follow the recorded path of the cloth. The first pass spreads a
+  // translucent emulsion. Repeated passes expose the underlying paint.
+  float wet=smoothstep(.008,.33,rub)*(1.-smoothstep(.37,.96,rub));
+  c=mix(c,color,smoothstep(.01,.43,rub+grit*.04));
+  float strand=track*37.+sin(q.x*34.+q.y*25.)*.37+1.71*grit;
+  float streak=.56*sin(strand+2.2*sin(12.*track))+.27*sin(strand*2.45+.73)+.17*cos(3.63*strand);
+  float fold=.49+.097*streak+.205*grit-.32*rub;
+  vec3 polish=mix(vec3(.947,.917,.834),color,.077);
+  return mix(c,polish,wet*sat(fold)*intensity);
 }
 vec3 waterBlade(vec3 color,vec2 q,float grit,float fade){
   vec3 lanes=uDetailOps.w==0.?uBolts.xyz:vec3(1.);
@@ -83490,7 +83537,7 @@ vec3 workshop(vec3 colour,vec3 p,float show,float grain,float ao,vec3 sun){
     c=finishSpot(c,(q-vec2(.496,.371))*unit,cleared.y,grit,3.,false);
     return finishSpot(c,(q-vec2(.819,.589))*unit,cleared.z,grit,5.,false);
   }
-  if(kind>4.5)return waxBuff(colour,q,cloth,grit,intensity);
+  if(kind>4.5)return waxBuff(colour,q,cloth,grit,intensity,brush.b);
   if(uFinishOps.z>=-1.&&uFinishOps.z<.5&&uMode<=0.){
     vec2 unit=vec2(1.,uJobInfo.x/uJobInfo.y);
     vec3 repair=uFinishOps.z<-.5?vec3(0.):uBolts.xyz;
@@ -83540,8 +83587,8 @@ vec3 workshop(vec3 colour,vec3 p,float show,float grain,float ao,vec3 sun){
     primer=mix(primer,filler,smoothstep(.01,.964,filled))+.09*bead;
     vec3 coated=mix(damaged,primer,sanded);
     float polish=1.-smoothstep(.0,.92,cloth);
-    vec3 newPaint=mix(colour,vec3(.767,.897,.981)+.324*grain+.105*spatula,.283*polish*intensity);
-    return waxBuff(mix(coated,newPaint,spray),q,cloth,grit,intensity);
+    vec3 newPaint=mix(colour,vec3(.767,.897,.981)+.324*grain+.105*spatula,(uDetailOps.z<0.?.283:.071)*polish*intensity);
+    return waxBuff(mix(coated,newPaint,spray),q,cloth,grit,intensity,brush.b);
   }
   if(kind<2.5){
     if(uMode==0.&&uDetailOps.w==0.)return waterBlade(colour,q,grit,intensity);
@@ -86608,6 +86655,14 @@ class HandTools{
     shadow.position.set(x+.019,y-.041,-.044);
     shadow.scale.set(scale*(id===9?.187:.816),scale*(id===9?.154:id===4?.526:.729),1);
     shadow.rotation.z=body.rotation.z;
+    if(id===18){
+      // A suspended squeeze bottle casts the softest shadow behind its neck.
+      // Keep the paste visible as the tip moves from one mark to the next.
+      shadow.material.uniforms.opacity.value=.29;
+      shadow.position.x=x+scale*this.palm*.24;
+      shadow.position.y=y+.026;
+      shadow.scale.set(scale*.524,scale*.353,1);
+    }
     if(id>=22){
       shadow.scale.set(scale*.65,scale*(id===22?1.13:id===26?.729:.52),1);
       shadow.position.y=y-scale*(id===26?.057:.19);
@@ -87907,8 +87962,7 @@ const ORBIT=Object.freeze({
   guideZoom:1.48,     // Rail position used to author the per-vehicle camera shots.
   maxZoom:2.15,       // Full view at 1. Only photo and result accept a pinch.
   keySpeed:1.81,      // Keyboard orbit speed in radians per second.
-  fingertip:38,                   // Water contact visible above the fingertip on large faces.
-  spongeLift:54,                  // Give the larger scrubbing pad room above the thumb.
+  aimGain:1.52,      // Thumb travel to tool displacement, middle sensitivity.
   benchLift:54,                   // Raise brushing contacts. Precise pickups keep the touch point.
   optics:Object.freeze({
     jet:RotaryJet,     // The turntable uses a rotating water column in the same mesh pass.
@@ -87961,9 +88015,13 @@ class Travel{
     this.last=t;
     a.s.gait={phase:0,amount:0};
     a.s.U.uStep.value.set(0,0,-100);
-    a.pointer={x:0,y:this.focusY};
-    a.s.effects.tool.target.set(0,this.focusY);
-    a.s.effects.tool.aim.set(0,this.focusY);
+    a.s.poseValid=false;
+    this.base=this.home=this.recenter=this.lastLook=null;
+    this.limits={left:-1,right:1,bottom:-.82,top:.84};
+    this.look={x:0,y:this.focusY};
+    a.pointer={x:0,y:0};
+    a.s.effects.tool.target.set(0,0);
+    a.s.effects.tool.aim.set(0,0);
   }
   arrive(t){
     // No forced spin at launch. The first interaction can begin immediately.
@@ -87998,7 +88056,8 @@ class Travel{
     a.lastGain=t;a.idleAt=a.lastTurn+CFG.idleMs;a.autoAt=a.lastTurn+178;
     a.s.effects.hit=null;
     a.fx('camera-glide',duration+ORBIT.holdMs);
-    this.glide={at:t+ORBIT.holdMs,duration,from:{...this.shot},to,arc,
+    this.recenter=null;
+    this.glide={look:{...this.look},at:t+ORBIT.holdMs,duration,from:{...this.shot},to,arc,
       old:this.view.zoom,zoom:Math.min(this.view.zoom,ORBIT.guideZoom)};
     this.backOut=null;
     return duration;
@@ -88008,10 +88067,45 @@ class Travel{
     const q=this.shot,ratio=clamp((v.zoom-1)/(ORBIT.guideZoom-1));
     const zoom=q?1+(q.zoom-1)*ratio+Math.max(0,v.zoom-ORBIT.guideZoom):v.zoom;
     s.pose(v.yaw,v.pitch,zoom,q?q.pan*ratio:0,-.083*ratio,v.height,q?.zoom);
+    this.lens();
     const pos=s.cam.position;
     v.x=pos.x;v.z=pos.z;v.pitch=s.pitch;
   }
+  // The press location is only an anchor. The reticle moves in screen space.
+  // Never rotate or pan the camera to follow a brush or a jet.
+  get fps(){return !!this.a.g&&!workPhase(this.a.g);}
+  get gain(){return ORBIT.aimGain*(this.a.save.sensitivity||1);}
+  focus(){
+    if(!this.fps||!this.look)return;
+    this.recenter={at:this.a.t,from:{...this.look}};
+  }
+  aimAt(x,y){
+    const b=this.limits;
+    this.look={x:clamp(x,b.left,b.right),y:clamp(y,b.bottom,b.top)};
+    return this.look;
+  }
+  lens(){
+    const a=this.a,s=a.s,cam=s.cam;
+    const fresh=this.base!==s.out;
+    if(fresh){
+      const old=this.home;
+      const home=this.home={x:0,y:-cam.projectionMatrix.elements[9]};
+      if(!old)this.look={...home};
+      else if(!this.glide&&this.zoom!==this.view.zoom){
+        const k=cam.zoom/this.optical;
+        this.aimAt(this.look.x*k,home.y+(this.look.y-old.y)*k);
+      }
+      this.optical=cam.zoom;this.zoom=this.view.zoom;this.base=s.out;
+    }
+    if(!a.active&&(fresh||this.glide||this.recenter||this.lastLook!==this.look)){
+      this.lastLook=this.look;
+      a.pointer=this.look;
+      s.effects.tool.target.set(this.look.x,this.look.y);
+      a.ui.aim(this.look.x,this.look.y,false);
+    }
+  }
   manual(){
+    this.recenter=null;
     if(!this.route)return;
     const a=this.a;
     this.route=null;a.endFX('orbit');a.cancelScan();
@@ -88044,7 +88138,12 @@ class Travel{
       const dip=.136*4*k*(1-k);
       this.shot={yaw:v.yaw,zoom:mixAt(d.from.zoom,d.to.zoom,k)-dip,pan:mixAt(d.from.pan,d.to.pan,k)};
       if(d.old!==d.zoom){v.zoom=mixAt(d.old,d.zoom,k);a.ui.zoomScale(v.zoom);}
+      this.look={x:d.look.x*(1-k),y:mixAt(d.look.y,this.home.y,k)};
       if(u===1){this.glide=null;this.shot=d.to;v.yaw=d.to.yaw;}
+    }else if(this.recenter){
+      const f=this.recenter,u=reduceMotion?1:clamp((t-f.at)/382),k=smooth(u);
+      this.look={x:f.from.x*(1-k),y:mixAt(f.from.y,this.home.y,k)};
+      if(u===1)this.recenter=null;
     }else if(this.backOut){
       // A missed edge after a deliberate close zoom should never trap the player.
       const u=reduceMotion?1:clamp((t-this.backOut.at)/491);
@@ -88057,8 +88156,8 @@ class Travel{
     const a=this.a,g=a.g,r=g?.guide;
     return {edition:'portrait',orbit:!this.locked,guided:this.locked,turning:!!this.glide,
       zone:r&&!workPhase(g)?r.index+1:null,zones:r?.zones.length,
-      portion:r&&!workPhase(g)?zoneProgress(g):null,eye:this.view?.height,aim:{...this.a.pointer},dragging:!!this.a.input?.viewHeld,
-      hand:'direct',controls:this.a.g&&workPhase(this.a.g)?'touch':'direct'};
+      portion:r&&!workPhase(g)?zoneProgress(g):null,eye:this.view?.height,aim:this.fps?{...this.look}:{...a.pointer},look:this.fps?{...this.look}:null,gain:this.gain,dragging:!!this.a.input?.viewHeld,
+      hand:this.fps?'fps':'touch',controls:this.fps?'fps':'touch'};
   }
 }
 
@@ -88863,10 +88962,10 @@ class Game {
     this.applyView();
   }
   clearAim(keepPin=false){
-    this.settleAt=0;this.pointer={x:0,y:this.travel.focusY||0};
+    this.settleAt=0;this.pointer=this.travel.fps?this.travel.look:{x:0,y:this.travel.focusY||0};
     if(!keepPin){this.pin=null;if(this.ui.pin)this.ui.pin.hidden=true;}
     this.guideAt=Infinity;$('#guide').hidden=true;
-    this.s.effects.tool.target.set(0,this.pointer.y);this.ui.aim(0,this.pointer.y,false);
+    this.s.effects.tool.target.set(this.pointer.x,this.pointer.y);this.ui.aim(this.pointer.x,this.pointer.y,false);
   }
   top(){
     if(this.travel.orbit||this.screen!=='game'||workPhase(this.g))return;
@@ -88908,7 +89007,7 @@ class Game {
   }
   aim(x,y){
     this.idleAt=this.t+CFG.idleMs;
-    this.pointer={x:clamp(x,-1,1),y:clamp(y,-1,1)};
+    this.pointer=this.travel.fps?this.travel.aimAt(x,y):{x:clamp(x,-1,1),y:clamp(y,-1,1)};
     this.s.effects.tool.target.set(this.pointer.x,this.pointer.y);
     this.ui.aim(this.pointer.x,this.pointer.y,this.active);
   }
@@ -89764,7 +89863,7 @@ function toolPic(id){
 }
 const shortTitle=level=>level.name.replace(/^.*«(.+)»$/,'$1');
 const OPTIONS={
-  sensitivity:{label:'Скорость обзора',titles:['Низкая','Средняя','Высокая'],values:[.65,1,1.42]},
+  sensitivity:{label:'Чувствительность прицела',titles:['Низкая','Средняя','Высокая'],values:[.65,1,1.42]},
   quality:{label:'Графика',titles:['Авто','Экономия','Высокая'],values:['auto','battery','ultra']}
 };
 
@@ -89845,12 +89944,10 @@ class PortraitMenus extends Interface{
   }
   help(){
     const items=[
-      ['hand','Мойка',this.a.travel.locked?'Зажми в любом месте и веди по машине. Отпусти палец, чтобы остановиться.':'Веди по машине, чтобы мыть. Отпусти палец, чтобы остановить струю.'],
-      this.a.travel.locked?
-        ['orbit','По участкам','Камера сама покажет следующий участок. Отпусти палец и коснись экрана снова. Масштаб меняется слева.']:
-        ['orbit','Осмотр','Веди по фону, чтобы увидеть другой бок. Проведи по шкале слева, чтобы приблизиться или отойти.'],
+      ['hand','Мойка','Зажми экран в любом месте. Струя сразу бьёт в прицел. Веди прицел по машине и отпусти палец, чтобы остановиться.'],
+      ['orbit','По участкам','Камера сама покажет следующий участок. Отпусти палец и коснись экрана снова. Масштаб меняется слева.'],
       ['suds','Пена','Намылить можно всё. Верх можно пропустить на любом этапе.'],
-      ['scrub','Губка','Губка идёт чуть выше пальца. Води ею туда-сюда по пене.'],
+      ['scrub','Губка','Води губкой по пене. Она движется так же, как струя.'],
       ['hand','Салон','Коснись крупного мусора захватом, собери мелкие крошки пылесосом. По пятнам веди медленно.'],
       ['service','Ремонт','Веди инструмент чуть выше пальца. Винты и точки воска зажми. Присоску и сгон тяни вниз.'],
       ['hand','Наклейка','Подними наклейку снизу на контур. Прикатай валиком и потяни защитную плёнку вправо.']
@@ -89876,7 +89973,7 @@ class PortraitMenus extends Interface{
     const toggle=(cmd,symbol,title,disabled=false)=>`<button class="toggle" role="switch" data-cmd="${cmd}"${disabled?' disabled':''}>
       ${icon(symbol)}${title}<i aria-hidden="true"></i></button>`;
     this.sheet('settings','Настройки',`
-      ${this.a.travel.locked?'':group('sensitivity')}${group('quality')}
+      ${group('sensitivity')}${group('quality')}
       <p class="note qualityNote"></p>
       <div class="toggles">${toggle('mute',this.a.save.mute?'mute':'sound','Звук')}
         ${toggle('jetBuzz','fan','Вибрация струи',!supports)}
@@ -89982,13 +90079,17 @@ class PortraitHUD extends PortraitMenus{
     this.rail.style.setProperty('--mag',100*(z-1)/(ORBIT.maxZoom-1)+'%');
     this.rail.querySelector('output').textContent=text;
   }
+  aim(x,y,on){
+    const p=this.a.travel.fps&&this.a.travel.look;
+    super.aim(p?p.x:x,p?p.y:y,on);
+  }
   resetGuide(){
     this.notice.hidden=true;this.noticeUntil=0;
     this.spot=null;this.mark=$('#washMark');this.mark.hidden=true;
     this.zoomScale(this.a.view.zoom);
     this.layout();
     $('#overall').textContent=this.a.preview==='cabin'?'Салон':this.a.preview?'Детали':'Заказ';
-    this.guide.innerHTML=icon('hand')+'<span>'+(this.a.travel.locked?'Зажми и веди':'Мой по кузову')+'</span>';
+    this.guide.innerHTML=icon('hand')+'<span>Зажми где угодно<br>и веди прицел</span>';
     this.guide.hidden=true;
     this.aim(0,this.a.travel.focusY,false);
   }
@@ -90133,13 +90234,13 @@ class PortraitHUD extends PortraitMenus{
   hints(t){
     const a=this.a,g=a.g;
     const available=!a.active&&!a.input.viewHeld&&this.toast.hidden&&this.notice.hidden&&!a.bot;
-    const needs=!a.save.seen;
+    const needs=!a.save.seen&&g.coverage===0&&!g.phase;
     const guide=available&&needs&&t>a.lastTurn+540;
     if(this.guide.hidden===guide)this.guide.hidden=!guide;
     if(!available)return;
     const pause=t-Math.max(a.lastGain,a.lastTurn,a.lastGuide);
     if(wiping(a.head)&&!a.hintOnce&&g.coverage<.018&&pause>2280){
-      this.message('Потри пену пальцем',2210,'sponge');a.hintOnce=true;a.lastGuide=t;
+      this.message('Води губкой по пене',2210,'sponge');a.hintOnce=true;a.lastGuide=t;
     }
   }
 }
@@ -90156,14 +90257,16 @@ class Controls{
     this.stroke=null;this.drag=null;this.primary=null;this.handoff=0;
     this.awaitRelease=null;this.zoomId=null;
     this.rail=$('#magnify');
-    // Safari can start history navigation even after a captured pointerdown.
-    // Claim only the game's drag surfaces. Pointer Events still drive the tools.
+    // WebKit can take the screen edge for history navigation before the
+    // first move, even with pointer capture. Claim only gameplay gestures.
+    // Leave buttons, menu scrolling and deliberate browser Back intact.
     const keepDrag=e=>{
-      if(e.cancelable&&(this.playing||a.screen==='compare'))e.preventDefault();
+      if(!e.cancelable||!['game','service','compare','photo','win'].includes(a.screen)&&!this.orbiting)return;
+      if(e.target.closest?.('button,a,input,select,textarea,#overlay'))return;
+      const x=e.changedTouches?.[0]?.clientX;
+      if(e.target===this.area||this.rail.contains(e.target)||x<30||x>innerWidth-30)e.preventDefault();
     };
-    for(const surface of [this.area,this.rail]){
-      surface.addEventListener('touchstart',keepDrag,{passive:false});
-    }
+    document.addEventListener('touchstart',keepDrag,{capture:true,passive:false});
     this.rail.addEventListener('pointerdown',e=>{
       if(!this.washing||a.travel.glide||e.button!==0||this.awaitRelease!=null||this.zoomId!=null||
         this.stroke||this.contacts.size||this.keyboard||a.active)return;
@@ -90238,34 +90341,20 @@ class Controls{
       if(a.active)a.aim(p.x,p.y);
     }else if(this.washing)a.start(p.x,p.y);
   }
-  // In guided mode the entire playfield is a trigger. The contact ray still
-  // determines whether this stroke changes a surface or only sprays into space.
+  // The press location is only an anchor. Re-gripping anywhere fires along
+  // the existing line of sight. A stationary thumb never drifts.
   beginStroke(e,p){
-    const a=this.a,cam=a.s.cam,hit=a.picker.cast(cam,p.x,p.y);
-    if(hit.part<0&&!a.travel.locked)return false;
-    let offset=0;
-    if(e.pointerType==='touch'){
-      const lift=2*(wiping(a.head)?ORBIT.spongeLift:ORBIT.fingertip)*cam.aspect/ORBIT.width;
-      if(hit.part<0)offset=lift;
-      // Do not lift off a narrow lip, mirror or wheel onto a different part.
-      else for(const k of [1,.62,.31]){
-        const y=p.y+lift*k;
-        const up=y<1?a.picker.cast(cam,p.x,y):null;
-        if(up&&up.part===hit.part&&!a.g.parts[up.part].optional&&
-           Math.abs(up.range-hit.range)<a.g.spec.size*.79){offset=lift*k;break;}
-      }
-    }
-    const point={x:p.x,y:clamp(p.y+offset,-1,1)};
+    const a=this.a;
     this.keyboard=null;this.handoff=0;
-    this.stroke={id:e.pointerId,point,offset};
+    this.stroke={id:e.pointerId,previous:p};
     a.travel.manual();
-    this.pumpAt(point);
-    return true;
+    this.pumpAt(a.travel.look);
   }
   moveStroke(e){
-    const j=this.stroke,p=this.pos(e);
-    j.point={x:clamp(p.x,-1,1),y:clamp(p.y+j.offset,-1,1)};
-    this.pumpAt(j.point);
+    const j=this.stroke,p=this.pos(e),t=this.a.travel;
+    const dx=p.x-j.previous.x,dy=p.y-j.previous.y;
+    j.previous=p;
+    if(dx||dy)this.pumpAt({x:t.look.x+dx*t.gain,y:t.look.y+dy*t.gain});
   }
   endStroke(cancel){
     this.stroke=null;this.keyboard=null;this.handoff=0;
@@ -90279,6 +90368,7 @@ class Controls{
     const owner=this.stroke?.id??this.primary??(this.keyboard?'Space':null);
     this.releaseAll();
     this.awaitRelease=owner;
+    this.a.travel.focus();
     const tool=this.a.s.effects.tool;
     tool.power=tool.startPower=0;
   }
@@ -90313,7 +90403,7 @@ class Controls{
     a.bot=false;
     if(this.washing){
       if(a.travel.locked)a.travel.backOut=null;
-      if(this.beginStroke(e,p))return;
+      this.beginStroke(e,p);return;
     }
     this.contacts.set(e.pointerId,p);
     if(this.playing&&workPhase(a.g)){
@@ -90324,7 +90414,6 @@ class Controls{
       else this.handoff=a.shop.readyAt;
       return;
     }
-    if(this.washing){a.travel.manual();a.ui.guide.hidden=true;}
     this.beginView();
   }
   move(e){
@@ -90351,16 +90440,10 @@ class Controls{
     const dx=m.cx-d.cx,dy=m.cy-d.cy;
     if(!d.moved&&Math.hypot(dx,dy)<ORBIT.drag&&Math.abs(m.dist-d.dist)<5)return;
     d.moved=true;
-    const v=a.viewing,sensitivity=(this.washing?a.save.sensitivity*ORBIT.guideZoom:1)/(ORBIT.width*v.zoom);
-    // Dragging a visible point to the right moves that face to the right.
+    const v=a.viewing,sensitivity=1/(ORBIT.width*v.zoom);
     const yaw=v.yaw-dx*ORBIT.turn*sensitivity;
-    const height=portraitEye(v.height+dy*ORBIT.rise*sensitivity);
     const zoom=d.dist>1&&m.dist?portraitZoom(v.zoom*m.dist/d.dist):v.zoom;
-    if(this.washing){
-      a.travel.change(yaw,height);
-      if(!a.save.looked)a.log('input','orbit');
-      a.save.looked=true;
-    }else Object.assign(v,{yaw:polarYaw(yaw),pitch:portraitPitch(v.pitch+dy*sensitivity*.34),zoom});
+    Object.assign(v,{yaw:polarYaw(yaw),pitch:portraitPitch(v.pitch+dy*sensitivity*.34),zoom});
     d.cx=m.cx;d.cy=m.cy;d.dist=m.dist;
   }
   up(e,cancel){
@@ -90391,7 +90474,6 @@ class Controls{
     this.viewHeld=false;this.drag=null;this.area.classList.remove('held');
     const tap=!cancel&&!d.moved&&!d.multi;
     if(tap&&a.screen==='photo'){a.leavePhoto();return;}
-    if(this.washing)a.later=a.t+410;
     a.winYaw=a.viewing.yaw;a.winClock=a.t;
   }
   releaseAll(){
@@ -90444,7 +90526,7 @@ class Controls{
     if(e.repeat)return;
     this.keys.add(k);
     if(k==='Space'&&!this.stroke&&this.primary==null&&!this.viewHeld){
-      this.keyboard=this.washing?{x:0,y:a.travel.focusY}:{...a.pointer};
+      this.keyboard=this.washing?{...a.travel.look}:{...a.pointer};
       a.start(this.keyboard.x,this.keyboard.y);
     }
     if(/^Digit[12]$/.test(k))a.select(k==='Digit1'?currentStep(a.g).tool:1);
@@ -90475,7 +90557,8 @@ class Controls{
     if(!x&&!y)return;
     if(this.keyboard&&this.washing){
       const j=this.keyboard;
-      j.x=clamp(j.x+x*dt*2.36,-1,1);j.y=clamp(j.y-y*dt*1.25,-1,1);
+      const p=a.travel.look;
+      j.x=p.x+x*dt*2.36;j.y=p.y-y*dt*1.25;
       this.pumpAt(j);
     }else if(workPhase(a.g)){
       a.aim(a.pointer.x+x*dt*1.41,a.pointer.y-y*dt*.751);
