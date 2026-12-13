@@ -81706,7 +81706,7 @@ const CFG = Object.freeze({
   width: 884,                // Logical landscape width used for gestures and swipes.
   maxDpr: 2,                 // Hard cap on resolution.
   maxPixels: 1240000,        // Full-resolution frame budget.
-  mobile: {startDpr:1.2,autoDpr:1.48,batteryDpr:.94,framePixels:690000,mirrorMs:31},
+  mobile: {startDpr:1.2,autoDpr:1.48,batteryDpr:.94,framePixels:690000,mirrorMs:31,depthArea2:.0015},
   floorDpr: .84,             // Adaptive resolution floor, as a multiple of CSS pixels.
   step: 1000/60,             // Nominal pressure sample.
   maxGap: 142,               // A late frame cannot pour seconds of water.
@@ -84416,6 +84416,31 @@ function reflectionMesh(src,pad){
   geo.boundingSphere=src.boundingSphere.clone();
   return geo;
 }
+// Early depth for large, fully opaque body panels. Use the actual triangles,
+// transform and winding, never an approximate hull that could fill windows,
+// cut out a decal or hide an optional wheel. Only the small index is extra.
+function bodyDepth(src,pad){
+  const pos=src.attributes.position.array,uv=src.attributes.uv.array;
+  const tags=src.attributes.aFinish.array,srcId=src.index.array;
+  const limit=(CFG.mobile.depthArea2*pad*pad)**2;
+  const selected=new srcId.constructor(srcId.length);
+  let length=0;
+  for(let i=0;i<srcId.length;i+=3){
+    const a=srcId[i],b=srcId[i+1],c=srcId[i+2];
+    if(uv[a*2]||uv[b*2]||uv[c*2]||tags[4*a]>=25||tags[4*b]>=25||tags[4*c]>=25)continue;
+    const A=a*3,B=b*3,C=c*3;
+    const bx=pos[B]-pos[A],by=pos[B+1]-pos[A+1],bz=pos[B+2]-pos[A+2];
+    const cx=pos[C]-pos[A],cy=pos[C+1]-pos[A+1],cz=pos[C+2]-pos[A+2];
+    const x=by*cz-bz*cy,y=bz*cx-bx*cz,z=bx*cy-by*cx;
+    if(x*x+y*y+z*z<limit)continue;
+    selected[length++]=a;selected[length++]=b;selected[length++]=c;
+  }
+  const geo=new T.BufferGeometry();
+  for(const [name,attr] of Object.entries(src.attributes))geo.setAttribute(name,attr);
+  geo.setIndex(new T.BufferAttribute(selected.slice(0,length),1));
+  geo.boundingSphere=src.boundingSphere.clone();
+  return geo;
+}
 function asUniforms(values){
   return Object.fromEntries(Object.entries(values).map(([k,value])=>[k,{value}]));
 }
@@ -84473,6 +84498,10 @@ class Stage {
     });
     this.finishLayer=new FinishLayer(this);
     if(optics?.interior)this.cabin=new optics.interior(this);
+    if(this.mobile){
+      this.depthScene=new T.Scene();
+      this.depthMat=materials(this.U,SURFACE_VS,'void main(){gl_FragColor=vec4(0.);}',{side:T.DoubleSide,colorWrite:false});
+    }
     this.carMat=materials(this.U,SURFACE_VS,SURFACE_FS,{side:T.DoubleSide});
     this.propMat=this.mobile?materials(this.U,SURFACE_VS,PROP_FS,{side:T.DoubleSide}):this.carMat;
     this.reflectionMat=this.mobile?materials(this.U,SURFACE_VS,REFLECTION_FS,{side:T.DoubleSide}):null;
@@ -84509,15 +84538,20 @@ class Stage {
         l.back?texture(l.back+'.webp','sky'):null,binary(location+'.glb'),texture(location+'-shade.webp','shadow'),this.cabin?.load(l)]);
       if(this.seq!==key){interior?.dispose();sky.dispose();shadow.dispose();back?.dispose();bayShade.dispose();return;}
       const geo=geometry(asset);
-      payload={n,geo,wind:this.mobile?null:windMap(l),reflection:reflectionMesh(geo,l.pad||1),sky,shadow,back,
+      const depth=this.mobile?bodyDepth(geo,l.pad||1):null;
+      payload={n,geo,depth,wind:this.mobile?null:windMap(l),reflection:reflectionMesh(geo,l.pad||1),sky,shadow,back,
         skin:readSkin(skin,this.optics?.standing?.[l.file],this.optics?.views?.[l.file]),hull:hull(geo,this.optics?.frames?.[n-1]),props:geometry(props),bayShade,interior};
       if(this.cached){
-        this.cached.geo.dispose();this.cached.wind?.dispose();this.cached.sky.dispose();this.cached.shadow.dispose();this.cached.back?.dispose();
+        this.cached.depth?.dispose();this.cached.geo.dispose();this.cached.wind?.dispose();this.cached.sky.dispose();this.cached.shadow.dispose();this.cached.back?.dispose();
         this.cached.reflection.dispose();this.cached.props.dispose();this.cached.bayShade.dispose();this.cached.interior?.dispose();
       }
       this.cached=payload;
     }
     if(this.vehicle)this.stage.remove(this.vehicle,this.yard);
+    if(this.depthScene){
+      this.depthScene.clear();
+      this.depthScene.add(new T.Mesh(payload.depth,this.depthMat));
+    }
     this.vehicle=new T.Mesh(payload.geo,this.carMat);
     this.yard=new T.Mesh(payload.props,this.propMat);
     this.yard.scale.setScalar(l.pad||1);
@@ -84681,7 +84715,9 @@ class Stage {
       if(this.shaderError)throw Error(this.shaderError);
       return;
     }
-    const changed=this.rev!==g.revision||this.finishLayer.version!==g.work?.rev&&!!g.work;
+    // The small reflection omits the repair layer. While the camera is
+    // parked on a panel, the brush alone cannot change that texture.
+    const changed=this.rev!==g.revision||(!this.mobile&&this.finishLayer.version!==g.work?.rev&&!!g.work);
     this.finishLayer.sync(g);
     if(this.rev!==g.revision)this.uploadField(g);
     U.uTime.value=t*.001;
@@ -84703,16 +84739,13 @@ class Stage {
     r.info.reset();
     const cam=this.cam;
     const key=[this.yaw,this.pitch,this.zoom,cam.position.x,cam.position.y,cam.position.z,
-      cam.projectionMatrix.elements[8],cam.projectionMatrix.elements[9],U.uMode.value,U.uWipe.value].join(':');
+      cam.projectionMatrix.elements[8],cam.projectionMatrix.elements[9],U.uMode.value,U.uWipe.value,this.mobile?g.phase:0].join(':');
     // A changed lens, turn, wipe or pass must be reflected in the same frame.
     // Reuse a still reflection only while the projection stays identical.
     const moving=this.mirrorKey!==key;
     const animate=changed||flash||U.uRotor.value&&U.uMode.value>=0||t<this.runoffEnd;
     if(animate||moving)this.dirtyMirror=true;
-    const visible=!this.mobile||U.uMode.value!==0||!workPhase(g);
-    if(!visible){this.reflectAt=-1;this.mirrorKey='';}
-    U.uMirrorOn.value=+visible;
-    if(visible&&(this.reflectAt<0||forceMirror||(this.mobile&&moving)||(this.dirtyMirror&&t>=this.reflectAt))){
+    if(U.uMirrorOn.value&&(this.reflectAt<0||forceMirror||(this.mobile&&moving)||(this.dirtyMirror&&t>=this.reflectAt))){
       this.reflectAt=t+(this.mobile?CFG.mobile.mirrorMs:this.saver?97:this.dpr<1.17?74:48);
       this.dirtyMirror=false;this.mirrorKey=key;
       this.mirrorFrames=(this.mirrorFrames||0)+1;
@@ -84741,6 +84774,7 @@ class Stage {
       }
     }
     r.clear();
+    if(this.depthScene)r.render(this.depthScene,cam);
     r.render(this.stage,cam);
     // The full-screen environment is at far depth. Avoid shading pixels under opaque geometry.
     r.render(this.world,cam);
@@ -88939,7 +88973,8 @@ class Game {
       for(const p of g.parts){p.complete=p.notified=true;p.amount=p.cap;}
     }
     this.s.effects.hand.setModels(meshes);
-    this.picker=new Picker(this.s.vehicle.geometry,g.spec.pad);
+    // The geometry and its raycast tree survive a restart of the same job.
+    this.picker=this.s.cached.picker??=new Picker(this.s.vehicle.geometry,g.spec.pad);
     const saved=preview?null:this.save.checkpoints[n];
     const resume=!fresh&&restoreJob(g,saved);
     if(saved&&!resume)delete this.save.checkpoints[n];
@@ -89439,7 +89474,9 @@ class Game {
     const elapsed=time-this.sampleAt;
     if(elapsed<1060)return;
     this.fps=Math.round(1000*this.frames/elapsed);this.frames=0;this.sampleAt=time;
-    if(this.save.quality!=='auto'||elapsed>1900||this.screen!=='game'||this.idling)return;
+    // The automatic turn on the result screen can be heavier than washing.
+    // Adapt its frame size too, keeping the reflection in lockstep.
+    if(this.save.quality!=='auto'||elapsed>1900||this.idling||(!this.s.mobile&&this.screen!=='game'))return;
     const s=this.s,prev=s.px;
     this.slow=this.fps<39?this.slow+1:0;
     this.fast=this.fps>54?this.fast+1:0;
