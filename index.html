@@ -315,7 +315,9 @@ footer button{pointer-events:auto;touch-action:none}
 #frame:not(.work) #aim.on b{border-color:white;filter:drop-shadow(0 1px 1px #002337)}
 
 /* Workshop, comparison and the last-frame gallery. */
-.work :is(footer,#guide,#detail,#center){display:none}
+.work :is(footer,#guide,#detail),.work:not(.surface) #center{display:none}
+#frame.work.surface #aim:not(.on){opacity:.93;width:22px;border-color:#fff}
+#frame.work.surface #aim.on{opacity:0}
 #frame.sponge #aim.on{opacity:0}
 #frame[data-screen=photo] #hud{display:none}
 /* In the workshop the lower tool strip already lists the steps. Use the
@@ -87963,7 +87965,7 @@ const ORBIT=Object.freeze({
   maxZoom:2.15,       // Full view at 1. Only photo and result accept a pinch.
   keySpeed:1.81,      // Keyboard orbit speed in radians per second.
   aimGain:1.52,      // Thumb travel to tool displacement, middle sensitivity.
-  benchLift:54,                   // Raise brushing contacts. Precise pickups keep the touch point.
+  areaTools:Object.freeze([5,6,7,8,10,11,14,15,20,21,23,24,25,26]),
   optics:Object.freeze({
     jet:RotaryJet,     // The turntable uses a rotating water column in the same mesh pass.
     angle:.414,       // Horizontal half-angle tangent on a typical phone.
@@ -88067,13 +88069,14 @@ class Travel{
     const q=this.shot,ratio=clamp((v.zoom-1)/(ORBIT.guideZoom-1));
     const zoom=q?1+(q.zoom-1)*ratio+Math.max(0,v.zoom-ORBIT.guideZoom):v.zoom;
     s.pose(v.yaw,v.pitch,zoom,q?q.pan*ratio:0,-.083*ratio,v.height,q?.zoom);
-    this.lens();
+    if(this.fps)this.lens();
     const pos=s.cam.position;
     v.x=pos.x;v.z=pos.z;v.pitch=s.pitch;
   }
   // The press location is only an anchor. The reticle moves in screen space.
   // Never rotate or pan the camera to follow a brush or a jet.
   get fps(){return !!this.a.g&&!workPhase(this.a.g);}
+  get surface(){return !!this.a.g&&workPhase(this.a.g)&&ORBIT.areaTools.includes(this.a.head);}
   get gain(){return ORBIT.aimGain*(this.a.save.sensitivity||1);}
   focus(){
     if(!this.fps||!this.look)return;
@@ -88157,7 +88160,7 @@ class Travel{
     return {edition:'portrait',orbit:!this.locked,guided:this.locked,turning:!!this.glide,
       zone:r&&!workPhase(g)?r.index+1:null,zones:r?.zones.length,
       portion:r&&!workPhase(g)?zoneProgress(g):null,eye:this.view?.height,aim:this.fps?{...this.look}:{...a.pointer},look:this.fps?{...this.look}:null,gain:this.gain,dragging:!!this.a.input?.viewHeld,
-      hand:this.fps?'fps':'touch',controls:this.fps?'fps':'touch'};
+      hand:this.fps||this.surface?'fps':'touch',controls:this.fps||this.surface?'fps':'touch'};
   }
 }
 
@@ -89948,8 +89951,8 @@ class PortraitMenus extends Interface{
       ['orbit','По участкам','Камера сама покажет следующий участок. Отпусти палец и коснись экрана снова. Масштаб меняется слева.'],
       ['suds','Пена','Намылить можно всё. Верх можно пропустить на любом этапе.'],
       ['scrub','Губка','Води губкой по пене. Она движется так же, как струя.'],
-      ['hand','Салон','Коснись крупного мусора захватом, собери мелкие крошки пылесосом. По пятнам веди медленно.'],
-      ['service','Ремонт','Веди инструмент чуть выше пальца. Винты и точки воска зажми. Присоску и сгон тяни вниз.'],
+      ['hand','Салон','Коснись крупного мусора захватом, веди пылесос от любой точки экрана. По пятнам веди медленно.'],
+      ['service','Ремонт','Для обработки поверхности веди пальцем откуда удобно. Винты и точки воска зажми на самой метке. Присоску и сгон тяни вниз.'],
       ['hand','Наклейка','Подними наклейку снизу на контур. Прикатай валиком и потяни защитную плёнку вправо.']
     ];
     // Lead with the current interaction when opening help from the workshop.
@@ -90168,13 +90171,13 @@ class PortraitHUD extends PortraitMenus{
     super.message(text,ms,art,cls);
   }
   workHint(id){
-    return ({5:'Зашлифуй царапины кругами',6:'Крась ровными полосами',7:'Полируй стекло кругами',
+    return ({5:'Зажми где угодно и води кругами',6:'Крась ровными полосами',7:'Полируй стекло кругами',
       8:'Води салфеткой туда-сюда',10:'Разровняй состав шпателем',11:'Проведи валиком по вздутиям',
       14:'Распредели гель по стеклу',15:'Соскреби старый слой',
       16:'Перетащи наклейку на контур ↑',17:'Потри щёткой тёмные пятна',
       18:'Задержись на каждой точке',19:'Тяни от меток вниз ↓',
       20:'Веди щёткой по кругу',21:'Разотри состав по шине',22:'Коснись каждого предмета',
-      23:'Веди насадку по крошкам',24:'Медленно веди по пятнам',
+      23:'Веди насадку от любой точки',24:'Медленно веди по пятнам',
       25:'Протри разводы круговыми движениями',26:'Води щёткой по грязным следам'})[id]||'';
   }
   workTools(tools,step){
@@ -90189,6 +90192,8 @@ class PortraitHUD extends PortraitMenus{
   }
   select(i){
     super.select(i);
+    this.a.input?.resetBrush();
+    this.frame.classList.toggle('surface',this.a.travel.surface);
     this.frame.classList.toggle('interior',inCabin(this.a.g));
     if(this.mark)this.mark.hidden=true;
     this.spot=null;
@@ -90196,6 +90201,7 @@ class PortraitHUD extends PortraitMenus{
   }
   update(t,force){
     this.showNotice(t);
+    if(this.a.screen==='game')this.a.input?.restBrush(t);
     this.rail.classList.toggle('dim',this.a.active);
     const a=this.a,g=a.g;
     if(g.guide)a.lastPart=-1;
@@ -90318,19 +90324,34 @@ class Controls{
     const u=(e.clientX-r.left)/r.width,v=(e.clientY-r.top)/r.height;
     return {x:u*2-1,y:1-v*2,cx:u*ORBIT.width,cy:v*ORBIT.width*r.height/r.width};
   }
-  benchLift(){
+  // Sweeping tools use a cursor retained in panel space, so a new grip or
+  // a resize never teleports the contact. Object pickups stay under the finger.
+  resetBrush(){
     const a=this.a;
-    // Broad passes leave space between the working face and the thumb.
-    // Fasteners, transfer edges and other marked pickups use the exact touch.
-    if(a.head>=23)return 2*INTERIOR.lift*a.s.cam.aspect/ORBIT.width;
-    if(![5,6,7,8,10,11,14,15,20,21].includes(a.head))return 0;
-    return 2*ORBIT.benchLift*a.s.cam.aspect/ORBIT.width;
+    this.brush=!a.travel.surface?null:a.head===11?panelTarget(a.g):
+      {u:.5,v:a.head===20||a.head===21?.15:.5};
+    this.brushAt=null;
   }
-  benchPoint(p){
-    const lift=this.finger&&this.benchLift();
-    if(!lift)return p;
-    const top=this.a.shop.project({u:.5,v:0}).y;
-    return {x:p.x,y:Math.min(p.y+lift,Math.max(top,p.y))};
+  brushPoint(){
+    return this.a.shop.project(this.brush||{u:.5,v:.5});
+  }
+  benchPoint(p,previous){
+    const a=this.a;
+    if(!a.travel.surface)return p;
+    const at=this.brushPoint();
+    if(!previous||p.x===previous.x&&p.y===previous.y)return at;
+    const k=a.travel.gain;
+    const q=a.shop.toPanel(at.x+(p.x-previous.x)*k,at.y+(p.y-previous.y)*k);
+    this.brush={u:clamp(q.u,-.032,1.032),v:clamp(q.v,-.032,1.032)};
+    return this.brushPoint();
+  }
+  restBrush(t){
+    const a=this.a;
+    if(!a.travel.surface||a.active||!a.shop.ready(t))return;
+    const p=this.brushPoint(),last=this.brushAt;
+    if(last&&p.x===last.x&&p.y===last.y&&p.x===a.pointer.x&&p.y===a.pointer.y)return;
+    a.pointer=this.brushAt=p;
+    a.ui.aim(p.x,p.y,false);
   }
   pumpAt(p){
     const a=this.a;
@@ -90409,8 +90430,9 @@ class Controls{
     if(this.playing&&workPhase(a.g)){
       this.primary=e.pointerId;
       this.finger=e.pointerType==='touch';
-      const point=this.benchPoint(p);
-      if(a.shop.ready(a.t))a.start(point.x,point.y);
+      if(a.shop.ready(a.t)){
+        const point=this.benchPoint(p);a.start(point.x,point.y);
+      }
       else this.handoff=a.shop.readyAt;
       return;
     }
@@ -90421,9 +90443,10 @@ class Controls{
     if(this.stroke?.id===e.pointerId){if(this.washing)this.moveStroke(e);return;}
     if(a.scrub?.id===e.pointerId){a.scrub.seam=clamp((this.pos(e).x+1)*.5);return;}
     if(!this.contacts.has(e.pointerId))return;
-    const p=this.pos(e);this.contacts.set(e.pointerId,p);
+    const previous=this.contacts.get(e.pointerId),p=this.pos(e);this.contacts.set(e.pointerId,p);
     if(this.primary===e.pointerId){
-      const point=this.benchPoint(p);
+      if(!a.active)return;
+      const point=this.benchPoint(p,previous);
       if(a.active&&(a.head===16||a.head===19)){
         if(a.pointer.x!==point.x||a.pointer.y!==point.y){
           a.aim(point.x,point.y);a.cleanAt(a.t);
@@ -90545,6 +90568,7 @@ class Controls{
       const p=this.contacts.get(this.primary);
       if(p&&workPhase(a.g)){const q=this.benchPoint(p);a.start(q.x,q.y);}
     }
+    this.restBrush(t);
     if(!k.size)return;
     const dx=Number(k.has('KeyD'))-Number(k.has('KeyA')),dy=Number(k.has('KeyW'))-Number(k.has('KeyS'));
     const v=a.view;
@@ -90560,6 +90584,10 @@ class Controls{
       const p=a.travel.look;
       j.x=p.x+x*dt*2.36;j.y=p.y-y*dt*1.25;
       this.pumpAt(j);
+    }else if(a.travel.surface){
+      const p=this.benchPoint({x:x*dt*1.41,y:-y*dt*.751},{x:0,y:0});
+      a.aim(p.x,p.y);
+      if(this.keyboard)Object.assign(this.keyboard,p);
     }else if(workPhase(a.g)){
       a.aim(a.pointer.x+x*dt*1.41,a.pointer.y-y*dt*.751);
       if(this.keyboard)Object.assign(this.keyboard,a.pointer);
