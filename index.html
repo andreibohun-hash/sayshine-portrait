@@ -88101,7 +88101,7 @@ const ORBIT=Object.freeze({
   rise:.84,           // Eye travel per full-width swipe in metres.
   low:1.26,           // Lean down to see the lower door.
   high:1.80,          // Stand tall without climbing above the vehicle.
-  dissolveMs:468,     // No rotation when the system requests less motion.
+  dissolveMs:468,     // Optional stationary crossfade chosen in camera settings.
   approachMs:825,     // Glide from the last rinse into the first repair.
   handoffMs:510,      // Lower the previous tool first, then raise its replacement.
   stallMs:85,         // A blocked frame must not consume an entire shot.
@@ -88142,7 +88142,7 @@ const portraitPitch=angle=>clamp(angle,-.172,.245); // Only for the automatic co
 const portraitZoom=zoom=>clamp(zoom,1,ORBIT.maxZoom);
 const polarYaw=yaw=>Math.atan2(Math.sin(yaw),Math.cos(yaw));
 
-// Reduced-motion transition. Copy the completed outgoing frame once on the
+// Optional crossfade. Copy the completed outgoing frame once on the
 // GPU, then let the live scene show through. Normal orbits allocate nothing.
 class ViewDissolve{
   constructor(s){
@@ -88194,7 +88194,6 @@ class Travel{
   constructor(a){
     this.a=a;this.orbit=true;this.focusY=ORBIT.optics.focusY;
     this.transferMs=ORBIT.transferMs;
-    this.motion=matchMedia('(prefers-reduced-motion: reduce)');
     if(this.soft)a.s.dissolve=new ViewDissolve(a.s);
     this.HUD=PortraitHUD;
   }
@@ -88264,7 +88263,9 @@ class Travel{
     if(fade)this.dissolve(shot);
   }
   get soft(){
-    return this.a.save.camera==='fade'||this.a.save.camera!=='orbit'&&this.motion.matches;
+    // The flyaround communicates which part of the car comes next.
+    // System motion preferences still govern decorative effects.
+    return this.a.save.camera==='fade';
   }
   dissolve(shot){
     const s=this.a.s;
@@ -88405,12 +88406,12 @@ class Travel{
       this.look={x:d.look.x*(1-aim),y:mixAt(d.look.y,this.home.y,aim)};
       if(u===1){this.glide=null;this.shot=d.to;v.yaw=d.to.yaw;}
     }else if(this.recenter){
-      const f=this.recenter,u=reduceMotion?1:clamp((t-f.at)/382),k=smooth(u);
+      const f=this.recenter,u=this.soft?1:clamp((t-f.at)/382),k=smooth(u);
       this.look={x:f.from.x*(1-k),y:mixAt(f.from.y,this.home.y,k)};
       if(u===1)this.recenter=null;
     }else if(this.backOut){
       // A missed edge after a deliberate close zoom should never trap the player.
-      const u=reduceMotion?1:clamp((t-this.backOut.at)/491);
+      const u=this.soft?1:clamp((t-this.backOut.at)/491);
       v.zoom=mixAt(this.backOut.zoom,ORBIT.baseZoom,smooth(u));
       a.ui.zoomScale(v.zoom);
       if(u===1)this.backOut=null;
@@ -88576,7 +88577,9 @@ class Workshop{
     this.revealAt=g.pace&&!resume&&w.panel.tools[step-1]===13?t:-Infinity;
     const arrival=first&&!between&&!interior&&a.s.effects.tool.exchange;
     if(first||resume)this.approach=arrival||null;
-    const transition=arrival?arrival.duration:resume||reduceMotion?0:interior&&first?INTERIOR.focusMs:between?a.travel.transferMs:first?CFG.focusMs:CFG.swapMs;
+    const travel=first&&a.travel.orbit&&!a.travel.soft;
+    const transition=arrival?arrival.duration:resume||reduceMotion&&!travel?0:
+      interior&&first?INTERIOR.focusMs:between?a.travel.transferMs:first?CFG.focusMs:CFG.swapMs;
     this.slide=between&&!interior&&transition?{from:a.s.cam.position.clone(),duration:transition}:null;
     if(a.s.finishLayer.work!==w)a.s.finishLayer.open(g);
     this.readyAt=t+transition*(arrival||between?1:first?.81:.52);
@@ -88621,7 +88624,7 @@ class Workshop{
     if(a.g.work.soil){
       s.cabin.layout(p);
       const age=t-s.cabin.visibleAt;
-      const veil=reduceMotion?0:1-smooth(clamp((Math.abs(age)-49)/(age<0?189:342)));
+      const veil=reduceMotion&&(!a.travel.orbit||a.travel.soft)?0:1-smooth(clamp((Math.abs(age)-49)/(age<0?189:342)));
       this.curtain.hidden=veil<.002;
       if(!this.curtain.hidden)this.curtain.style.opacity=veil;
       return;
@@ -88802,7 +88805,7 @@ const SAVE=typeof Travel==='function'&&Travel.storageKey||'sayshine.v1';
 const EDITION_PACE=typeof Travel==='function'&&Travel.pace;
 const PREFERENCES=['mute','buzz','jetBuzz','quality','sensitivity','camera'];
 function defaults(){
-  return {unlockAll:false,mute:false,buzz:true,jetBuzz:true,sensitivity:1,camera:'auto',classic:LEVELS.map(()=>false),quality:'auto',last:1,open:1,
+  return {unlockAll:false,mute:false,buzz:true,jetBuzz:true,sensitivity:1,camera:'orbit',classic:LEVELS.map(()=>false),quality:'auto',last:1,open:1,
     records:LEVELS.map(()=>0),seen:false,moved:false,looked:false,checkpoints:{}};
 }
 function loadSave(){
@@ -88837,7 +88840,8 @@ function loadSave(){
     if(data||third){
       base.looked=!!p.looked;
       if([.65,1,1.42].includes(p.sensitivity))base.sensitivity=p.sensitivity;
-      if(p.camera==='orbit'||p.camera==='fade')base.camera=p.camera;
+      // Older saves may contain "auto". Only an explicit dissolve opts out of 3D travel.
+      if(p.camera==='fade')base.camera='fade';
     }
     base.classic=records.map((v,i)=>!!v&&(!current||!!p.classic?.[i]));
     if(['auto','battery','ultra'].includes(p.quality))base.quality=p.quality;
@@ -90151,7 +90155,7 @@ function toolPic(id){
 const shortTitle=level=>level.name.replace(/^.*«(.+)»$/,'$1');
 const OPTIONS={
   sensitivity:{label:'Чувствительность прицела',titles:['Низкая','Средняя','Высокая'],values:[.65,1,1.42]},
-  camera:{label:'Переходы камеры',titles:['Авто','Облёт','Наплыв'],values:['auto','orbit','fade']},
+  camera:{label:'Переходы камеры',titles:['Перелёт','Наплыв'],values:['orbit','fade']},
   quality:{label:'Графика',titles:['Авто','Экономия','Высокая'],values:['auto','battery','ultra']}
 };
 
