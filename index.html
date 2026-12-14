@@ -89282,7 +89282,8 @@ class Game {
     this.prevHit=null;this.prevInput=null;this.snapshot=null;
     this.startAt=this.t;this.lastPump=this.startAt-CFG.step;
     this.fx(this.head>=4?'contact':'spray');this.log('input','down',{x:+x.toFixed(2),y:+y.toFixed(2)});
-    this.audio.unlock();
+    // Audio activation belongs to the input handlers. Tool starts can be
+    // synthetic or arrive before Safari has accepted the current gesture.
     if(this.head>=4)this.audio.touch(this.head);else this.audio.jet(true,this.head);
     this.s.effects.tool.ready(this.startAt,true);
     this.aim(x,y);this.input?.syncTrigger?.();
@@ -90573,7 +90574,12 @@ class Controls{
     this.rail.addEventListener('pointermove',e=>this.scaleAt(e));
     this.rail.addEventListener('lostpointercapture',e=>this.endZoom(e.pointerId));
     this.lastKeyAt=0;this.keyboard=null;this.mouseInside=false;
-    document.addEventListener('pointerdown',()=>a.audio.unlock(),{capture:true,passive:true});
+    // On touch WebKit, pointerdown precedes the cancelable touchstart. A cold
+    // AudioContext can block it long enough for Safari to navigate away.
+    const audioOnRelease=navigator.maxTouchPoints>0&&CSS.supports('-webkit-touch-callout','none');
+    document.addEventListener('pointerdown',e=>{
+      if(!audioOnRelease||e.pointerType==='mouse')a.audio.unlock();
+    },{capture:true,passive:true});
     this.area.addEventListener('pointerdown',e=>this.down(e));
     this.area.addEventListener('pointermove',e=>this.move(e));
     this.area.addEventListener('lostpointercapture',e=>this.up(e,true));
@@ -90591,6 +90597,10 @@ class Controls{
     // Events outside a captured control on older browsers must also stop the jet.
     for(const ev of ['pointerup','pointercancel'])window.addEventListener(ev,e=>{
       this.up(e,ev!=='pointerup');
+      // iOS may grant activation only on a short tap. Finish the stroke first
+      // so effects from earlier, silent swipes cannot queue up on resume.
+      if(!audioOnRelease||ev!=='pointerup'||!e.isTrusted||e.pointerType==='mouse')return;
+      if(a.audio.ctx||navigator.userActivation?.isActive!==false)a.audio.unlock();
     });
   }
   get playing(){
