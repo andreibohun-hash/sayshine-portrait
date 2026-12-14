@@ -591,7 +591,7 @@ footer button{pointer-events:auto;touch-action:none}
 .prefGroup button[aria-pressed=true]{color:var(--ink);background:var(--aqua);
   box-shadow:inset 0 1px 0 #ffffff87,inset 0 -2px 0 #0f7d95aa,0 1px 6px #062e486b}
 .card .note{font:700 clamp(12px,3.49cqw,15px)/1.32 NS;margin:6px 3px 4px;color:#c1d9e7}
-.card .qualityNote{margin-top:-4px}
+.card .qualityNote{margin:-4px 3px 13px}
 .toggles{margin:min(8px,var(--gap)) 0}
 .card .toggle{width:100%;min-height:clamp(46px,5.75cqh,56px);
   justify-content:start;gap:12px;padding:0 3px;font:900 clamp(14px,3.95cqw,18px)/1 NS;border-bottom:1px solid var(--line)}
@@ -84779,6 +84779,7 @@ class Stage {
     // The full-screen environment is at far depth. Avoid shading pixels under opaque geometry.
     r.render(this.world,cam);
     if(!this.cabin||!inCabin(g)||U.uMode.value!==0)this.effects?.draw(t);
+    this.dissolve?.draw(t);
     if(this.shaderError)throw Error(this.shaderError);
   }
 }
@@ -86102,10 +86103,16 @@ class Suds {
     const m=materials(stage.U,SUDS_VS,SUDS_FS,{transparent:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true});
     this.object=cardBatch(g,m,scene,1);this.object.visible=false;
   }
-  sample(){
+  sample(prepare=false){
     const s=this.s,mesh=s.vehicle.geometry;
     if(this.last===mesh.uuid)return;
-    this.last=mesh.uuid;
+    if(this.job?.mesh!==mesh)this.job={mesh,steps:this.distribute(s,mesh)};
+    // Spread area and anchor generation across the first water pass.
+    // The exact same seeded sequence also works on a direct foam resume.
+    while(!this.job.steps.next().done)if(prepare)return;
+    this.last=mesh.uuid;this.job=null;
+  }
+  *distribute(s,mesh){
     const rng=mulberry32(82161+s.g.scene*789);
     const {position,normal,aFinish}=mesh.attributes,ids=mesh.index.array;
     const A=V3(),B=V3(),C=V3(),U=V3(),V=V3(),P=V3(),N=V3();
@@ -86119,6 +86126,7 @@ class Suds {
         sum+=U.subVectors(B,A).cross(V.subVectors(C,A)).length();
       }
       area[i/3]=sum;
+      if((i/3&4095)===4095)yield;
     }
     const {anchor,profile,slope}=this.geo.attributes;
     for(let i=0;i<this.N;i++){
@@ -86137,6 +86145,7 @@ class Suds {
       const ao=(f[a*4+2]*k+f[b*4+2]*j+f[c*4+2]*q)/255;
       anchor.setXYZW(i,P.x,P.y,P.z,f[a*4+1]);slope.setXYZW(i,N.x,N.y,N.z,ao);
       profile.setXYZW(i,rng(),rng(),rng(),rng());
+      if((i&1023)===1023)yield;
     }
     for(const a of [anchor,profile,slope])a.needsUpdate=true;
   }
@@ -86145,6 +86154,7 @@ class Suds {
     const show=s.g.phase>0&&!workPhase(s.g)&&s.U.uMode.value===0&&s.U.uInspect.value<.32;
     this.object.visible=show;
     if(show)this.sample();
+    else if(s.mobile&&s.g.phase===0&&s.U.uMode.value===0&&this.last!==s.vehicle.geometry.uuid)this.sample(true);
     this.beads.update(t,this.geo.attributes,show);
     this.geo.instanceCount=s.saver?5060:this.N;
   }
@@ -86599,9 +86609,10 @@ class HandTools{
   }
   draw(t,dt,tool){
     // The tyre uses the detailing brush, then a soft sponge held like a cloth.
-    const id=tool.head===20?17:tool.head===21||tool.head===25?8:tool.head,stage=this.s,a=stage.w/stage.h,body=this.body;
+    const head=tool.visualHead;
+    const id=head===20?17:head===21||head===25?8:head,stage=this.s,a=stage.w/stage.h,body=this.body;
     if((id<4||tool.lower>.99)&&t>=this.tail)return;
-    const swap=tool.head!==this.id;
+    const swap=head!==this.id;
     this.cam.left=-a;this.cam.right=a;this.cam.updateProjectionMatrix();
     this.u.px.value=stage.canvas.height*.5;
     const moving=!reduceMotion;
@@ -86609,14 +86620,14 @@ class HandTools{
     const grip=id===22&&grabbingFor>=0&&grabbingFor<165;
     const on=tool.active||grip;
     if(swap){
-      this.id=tool.head;this.down=false;
-      if(id>=4&&id!==16)body.geometry=this.models.get(tool.head);
+      this.id=head;this.down=false;
+      if(id>=4&&id!==16)body.geometry=this.models.get(head);
       this.aim.set(id===4?.308*a:.554*a,-.977);
       this.vel.set(0,0);
       this.force=0;
       this.u.tint.value.fromArray(new T.Color(stage.g.work?.panel.tint||'#95eeff').convertLinearToSRGB().toArray());
     }
-    const ratio=clamp((t-tool.swapAt)/CFG.swapMs);
+    const ratio=tool.exchange?1:clamp((t-tool.swapAt)/CFG.swapMs);
     const lower=tool.lower;
     const pressed=on&&this.engaged;
     const powered=[5,6,7,9,26].includes(id);
@@ -86651,7 +86662,8 @@ class HandTools{
     }
     const bob=moving&&!on&&!peel?.017*Math.sin(t*.0041):0;
     const x=this.aim.x;
-    const y=this.aim.y-(moving&&!on&&!peel?.89*(1-ratio)**2:0)+bob-lower*1.52;
+    const y=this.aim.y-(moving&&!on&&!peel?.89*(1-ratio)**2:0)+bob-lower*1.52
+      -tool.withdraw*(this.aim.y+1.52);
     this.liner.visible=peel&&lower<.95&&stage.g.coverage<1;
     if(peel){
       const front=linerFront(stage.g.work);
@@ -86659,8 +86671,8 @@ class HandTools{
       this.liner.position.set(seam,y,-.13);
       this.liner.scale.set(.181*span*(.735+.462*compressed),span*2*base.h/base.w*(base.kind===3?.767:.814),1);
     }
-    const radius=stage.g.heads[tool.head].radius;
-    const size=id>=22?span*(id===22?.536:id===26?.627:.534):tool.head===21?.396*span:id===17?.473*span:id===18?.514*span:id===19?.627*span:
+    const radius=stage.g.heads[head].radius;
+    const size=id>=22?span*(id===22?.536:id===26?.627:.534):head===21?.396*span:id===17?.473*span:id===18?.514*span:id===19?.627*span:
       id===4?(on?.398:.486):id===9?.502:id===6?.596:peel?.356:id===13?.392*span:
       id===10||id===15?.415*span:id===14?.518:id===11?.521*span:radius?3.77*radius*span:.5;
     let scale=size*(on?1:1.027)*(1-.095*compressed*(id===4||id===8?1:0));
@@ -86672,7 +86684,7 @@ class HandTools{
       else if([6,9,12,14].includes(id))scale*=Math.min(.93,a*1.12);
       else if(on)scale*=id===5||id===7||id===8?1.19:id===13?1.28:id===19?1:id===11?.86:1.09;
     }
-    if(tool.head>=22)scale=tool.head===25?.55*span:size;
+    if(head>=22)scale=head===25?.55*span:size;
     const fidget=moving&&pressed?Math.sin(t*.278)*.006:0;
     body.scale.setScalar(scale);
     body.position.set(x,y,0);
@@ -86809,21 +86821,44 @@ class Lance {
     this.body=new T.Mesh(geo,materials(this.u,SURFACE_VS,stage.mobile?PROP_FS:SURFACE_FS,{side:T.DoubleSide}));
     this.scene.add(this.body);
     this.head=0;this.downAt=-200;this.upAt=-200;this.active=false;this.startPower=0;
-    this.swapAt=-500;this.lower=0;
+    this.swapAt=-500;this.lower=0;this.visualHead=-1;this.withdraw=0;
   }
   ready(t,down){
     if(this.active===down)return;
+    if(down&&this.exchange)this.finishExchange();
     this.active=down;
     this.startPower=this.power;
     if(down)this.downAt=t;else this.upAt=t;
   }
   change(i,t){
     this.swapAt=t;this.head=i;
+    this.finishExchange();
+  }
+  finishExchange(){
+    if(this.exchange&&this.stage.dissolve?.shot===this.exchange)this.stage.dissolve.stop();
+    this.exchange=null;this.withdraw=0;
+    this.showHead(this.head);
+  }
+  showHead(i){
+    if(this.visualHead===i)return;
+    this.visualHead=i;
     const c=new T.Color(toolFor(i).color).convertLinearToSRGB();
     this.u.uAccent.value.set(c.r,c.g,c.b);
   }
   pose(t,dt){
-    const s=this.stage,cam=this.cam;
+    const s=this.stage,cam=this.cam,e=this.exchange;
+    if(e){
+      // The simulation already owns the new tool. Keep presenting the old
+      // model until the grip is out of frame. A new press always takes over.
+      const u=clamp((t-e.at)/e.duration);
+      if(u>=1)this.finishExchange();
+      else if(e.fade)this.showHead(s.dissolve?.pending?e.from:this.head);
+      else{
+        const out=u<.39;
+        this.showHead(out?e.from:this.head);
+        this.withdraw=smooth(out?u/.39:(1-u)/.61);
+      }
+    }
     const power=this.active?1-(1-this.startPower)*Math.exp(-(t-this.downAt)/40):this.startPower*Math.exp(-(t-this.upAt)/73);
     this.power=clamp(power);
     s.U.uPower.value=power;
@@ -86845,7 +86880,7 @@ class Lance {
     const step=s.gait?.phase||0,gait=(s.gait?.amount||0)*(1-power*.74);
     const sway=motion*(Math.sin(clock*1.41)*.0035+power*(.002*Math.sin(t*.139)+.0015*Math.cos(t*.117))+gait*Math.sin(step)*.015);
     const lift=motion*(.005*Math.sin(clock*1.87)+power*.003*Math.sin(t*.215)+gait*Math.cos(step*2)*.028);
-    const change=motion*Math.sin(clamp((t-this.swapAt)/380)*Math.PI);
+    const change=this.exchange?0:motion*Math.sin(clamp((t-this.swapAt)/380)*Math.PI);
     const hide=this.lower*1.16+change*.24;
     const wide=s.w/s.h;
     const hTan=vertical?.65:clamp(.905/wide,.436,.554),wTan=hTan*wide;
@@ -86864,6 +86899,8 @@ class Lance {
       const extension=clamp((height+lift-hide-baseY)/Math.max(.1,ay-baseY),.206,.812);
       tipX=baseX+(ax-baseX)*extension;
       tipY=baseY+(ay-baseY)*extension;
+      baseY-=this.withdraw*.97;tipY-=this.withdraw*.97;
+      baseX+=this.withdraw*.09;tipX+=this.withdraw*.138;
     }else{
       const lean=clamp(.52+.087*ax-.087*ay,.36,.69);
       baseX=.382+.109*ax+sway;baseY=-.943+.118*ay-hide+lift;
@@ -86877,7 +86914,7 @@ class Lance {
     const up=dir.clone().cross(right);
     this.body.position.copy(tip).applyMatrix4(cam.matrixWorld);
     this.body.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(right,up,dir)).premultiply(cam.quaternion);
-    this.body.rotateZ(.086+change*1.02-ax*.096+sway*1.38);
+    this.body.rotateZ(.086+this.withdraw*.27+change*1.02-ax*.096+sway*1.38);
     // Re-project the mouth into the world camera's frustum, including lens shift.
     const ndc=tip.clone().applyMatrix4(cam.projectionMatrix);
     this.ndc=ndc;
@@ -86906,7 +86943,7 @@ class Effects {
     this.splashEnd=-1;
   }
   reset(n,t){
-    this.debris.reset(n);this.hand.reset(n);
+    this.debris.reset(n);this.hand.reset(n);this.suds.job=null;
     this.air.reset(n);
     this.drops.reset(n);
     this.hide=false;this.hit=null;this.last=t;this.splashEnd=-1;
@@ -86919,7 +86956,26 @@ class Effects {
   impact(hit,t,dt,phase,remaining,clay){
     this.debris.impact(hit,t,dt,phase,remaining,clay);
   }
+  prepareWash(){
+    const s=this.s,r=s.renderer;
+    if(!s.mobile||this.hide||s.g.phase>1||s.U.uMode.value!==0)return;
+    // Link at most one program per frame ahead of its first appearance.
+    // A restored WebGL context has a fresh program list.
+    if(this.prepared!==r.info.programs){this.prepared=r.info.programs;this.prep=0;}
+    const i=this.prep;
+    if(i>=8)return;
+    this.prep++;
+    if(i<2)return;
+    if(i===2||i===3)r.compile(i===2?this.suds.object:this.suds.beads.object,s.cam,this.scene);
+    else if(i===4){
+      const model=this.hand.models.get(4);
+      if(model)r.compile(new T.Mesh(model,this.hand.body.material),this.hand.cam,this.hand.scene);
+    }else if(i===5)r.compile(this.hand.shadow,this.hand.cam,this.hand.scene);
+    else if(i===6)r.compile(this.hand.bits,this.hand.cam,this.hand.scene);
+    else if(s.dissolve)r.compile(s.dissolve.scene,s.cam);
+  }
   draw(t){
+    this.prepareWash();
     const s=this.s,dt=this.last?clamp(t-this.last,0,80):16.67;this.last=t;
     this.tool.pose(t,dt);
     this.jet.update(this.tool,this.hit,t);
@@ -86935,7 +86991,7 @@ class Effects {
     s.renderer.render(this.scene,s.cam);
     if(!this.hide){
       this.hand.draw(t,dt,this.tool);
-      if(this.tool.head<4)this.tool.draw();
+      if(this.tool.visualHead<4)this.tool.draw();
     }
     this.air.finish();
   }
@@ -88045,6 +88101,10 @@ const ORBIT=Object.freeze({
   rise:.84,           // Eye travel per full-width swipe in metres.
   low:1.26,           // Lean down to see the lower door.
   high:1.80,          // Stand tall without climbing above the vehicle.
+  dissolveMs:468,     // No rotation when the system requests less motion.
+  approachMs:825,     // Glide from the last rinse into the first repair.
+  handoffMs:510,      // Lower the previous tool first, then raise its replacement.
+  stallMs:85,         // A blocked frame must not consume an entire shot.
   noticeMs:1840,      // Completion cue uses gameplay time and never catches a touch.
   followMs:846,       // Quarter turn between completed portions of the same pass.
   holdMs:162,         // Brief pause for the completion shimmer before the camera moves.
@@ -88082,6 +88142,51 @@ const portraitPitch=angle=>clamp(angle,-.172,.245); // Only for the automatic co
 const portraitZoom=zoom=>clamp(zoom,1,ORBIT.maxZoom);
 const polarYaw=yaw=>Math.atan2(Math.sin(yaw),Math.cos(yaw));
 
+// Reduced-motion transition. Copy the completed outgoing frame once on the
+// GPU, then let the live scene show through. Normal orbits allocate nothing.
+class ViewDissolve{
+  constructor(s){
+    this.s=s;
+    this.u=asUniforms({still:null,amount:0});
+    const mat=materials(this.u,
+      'varying vec2 vUV;void main(){vUV=uv;gl_Position=vec4(position.xy,0.,1.);}',
+      'varying vec2 vUV;uniform sampler2D still;uniform float amount;void main(){gl_FragColor=vec4(texture2D(still,vUV).rgb,amount);}',
+      {transparent:true,depthWrite:false,depthTest:false});
+    this.scene=new T.Scene();
+    const quad=new T.Mesh(new T.PlaneGeometry(2,2),mat);
+    quad.frustumCulled=false;this.scene.add(quad);
+  }
+  start(shot){
+    this.shot=shot;
+    this.pending=true;this.opacity=1;
+  }
+  stop(release=false){
+    this.shot=null;this.pending=false;this.opacity=0;
+    if(release){this.u.still.value?.dispose();this.u.still.value=null;}
+  }
+  draw(t){
+    const d=this.shot;
+    if(!d)return;
+    const r=this.s.renderer,{width,height}=this.s.canvas;
+    if(t>=d.at+d.duration){this.stop();return;}
+    if(this.pending){
+      const texture=this.u.still.value;
+      if(texture?.image.width!==width||texture.image.height!==height){
+        texture?.dispose();
+        // The mobile drawing buffer has alpha:false. WebGL cannot copy an
+        // opaque RGB buffer into an RGBA texture on WebKit or Chromium.
+        const frame=this.u.still.value=new T.FramebufferTexture(width,height);
+        frame.format=T.RGBFormat;frame.internalFormat='RGB8';
+      }
+      r.copyFramebufferToTexture(this.u.still.value);
+      this.pending=false;
+      return;
+    }
+    this.u.amount.value=this.opacity=1-smooth(clamp((t-d.at)/d.duration));
+    r.render(this.scene,this.s.cam);
+  }
+}
+
 class Travel{
   static storageKey='sayshine.portrait.v1';
   static pace=CFG.portraitPace;
@@ -88089,10 +88194,13 @@ class Travel{
   constructor(a){
     this.a=a;this.orbit=true;this.focusY=ORBIT.optics.focusY;
     this.transferMs=ORBIT.transferMs;
+    this.motion=matchMedia('(prefers-reduced-motion: reduce)');
+    if(this.soft)a.s.dissolve=new ViewDissolve(a.s);
     this.HUD=PortraitHUD;
   }
   reset(t,view,saved){
     const a=this.a,l=a.g.spec,pose=saved?.pose;
+    a.s.dissolve?.stop(true);
     this.view=view;this.route=null;this.arrival=null;this.lift=null;
     const valid=pose&&[pose.yaw,pose.pitch,pose.zoom].every(Number.isFinite);
     view.yaw=valid?polarYaw(pose.yaw):l.initial;
@@ -88139,18 +88247,80 @@ class Travel{
     a.log('event','view-done',{phase:g.phase,slot:from,next:g.guide.index});
     a.checkpoint();
   }
+  handoff(t,from){
+    const a=this.a,g=a.g,tool=a.s.effects.tool;
+    if(g.phase>CFG.stages.length)return;
+    const bench=workPhase(g);
+    if(bench&&g.work.soil)return;
+    const fade=this.soft;
+    const duration=fade?ORBIT.dissolveMs:bench?ORBIT.approachMs:ORBIT.handoffMs;
+    const shot={from,at:t,duration,fade};
+    if(bench&&!fade){
+      const s=a.s,cam=s.cam,m=cam.projectionMatrix.elements;
+      shot.origin={center:s.center.clone(),yaw:s.yaw,pitch:s.pitch,distance:s.distance,
+        zoom:cam.zoom,x:m[8],y:m[9]};
+    }
+    tool.exchange=shot;
+    if(fade)this.dissolve(shot);
+  }
+  get soft(){
+    return this.a.save.camera==='fade'||this.a.save.camera!=='orbit'&&this.motion.matches;
+  }
+  dissolve(shot){
+    const s=this.a.s;
+    (s.dissolve??=new ViewDissolve(s)).start(shot);
+  }
+  // The animation clock stays absolute. Discount only a genuine rendering
+  // stall during a live transition. Pauses and the QA clock are independent.
+  present(t){
+    const a=this.a,tool=a.s.effects.tool;
+    const d=this.glide||tool.exchange;
+    if(!d||t-Math.max(a.frameAt,d.at)<=ORBIT.stallMs)return;
+    const late=t-Math.max(a.frameAt,d.at)-1000/30;
+    d.at+=late;
+    if(this.glide){
+      a.lastTurn+=late;a.idleAt+=late;a.autoAt+=late;
+      a.fxUntil.set('camera-glide',a.lastTurn);
+    }
+    if(a.shop.approach===d){a.shop.readyAt+=late;a.shop.hintAt+=late;}
+    if(tool.exchange&&tool.exchange!==d)tool.exchange.at+=late;
+    a.ui.noticeUntil+=late;
+    a.ui.noticeAt+=late;
+  }
+  approach(shot,goal,d,u){
+    const s=this.a.s,p=shot.origin,k=smooth(u);
+    // Interpolate the focal point and radius. This stays outside the car
+    // and preserves the exact off-axis lens at the beginning of the shot.
+    const yaw=p.yaw+turnDistance(p.yaw,goal.yaw)*k,pitch=p.pitch*(1-k);
+    const distance=p.distance*Math.pow(d/p.distance,k),r=distance*Math.cos(pitch);
+    s.walk({yaw,pitch,zoom:mixAt(p.zoom,goal.zoom,k),
+      x:mixAt(p.center.x,goal.x-d,k)+r*Math.sin(yaw),
+      z:mixAt(p.center.z,goal.z,k)+r*Math.cos(yaw),
+      height:mixAt(p.center.y,goal.height,k)+distance*Math.sin(pitch)});
+    const cam=s.cam,m=cam.projectionMatrix.elements;
+    m[8]=p.x*(1-k);m[9]=p.y*(1-k);
+    cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
+    s.U.uDrift.value=-m[8];s.U.uCone.value.z=-m[9];
+    s.U.uPanelLens.value.set(0,0);
+    if(this.surface){
+      const a=this.a,p=a.input.brushPoint(),w=smooth(clamp((u-.39)/.61));
+      a.ui.aim(p.x*w,mixAt(this.focusY,p.y,w),false);
+    }
+  }
   moveToZone(t){
     const a=this.a;
     const to=this.target();
     const arc=turnDistance(this.shot.yaw,to.yaw);
-    const duration=reduceMotion?0:ORBIT.followMs*(.79+.21*Math.min(1.6,Math.abs(arc)/1.57));
+    const fade=this.soft;
+    const duration=fade?ORBIT.dissolveMs:ORBIT.followMs*(.79+.21*Math.min(1.6,Math.abs(arc)/1.57));
     a.lastTurn=t+duration+ORBIT.holdMs;
     a.lastGain=t;a.idleAt=a.lastTurn+CFG.idleMs;a.autoAt=a.lastTurn+178;
     a.s.effects.hit=null;
     a.fx('camera-glide',duration+ORBIT.holdMs);
     this.recenter=null;
-    this.glide={look:{...this.look},at:t+ORBIT.holdMs,duration,from:{...this.shot},to,arc,
+    this.glide={look:{...this.look},at:t+ORBIT.holdMs,duration,fade,from:{...this.shot},to,arc,
       old:this.view.zoom,zoom:Math.min(this.view.zoom,ORBIT.guideZoom)};
+    if(fade)this.dissolve(this.glide);
     this.backOut=null;
     return duration;
   }
@@ -88225,13 +88395,14 @@ class Travel{
     this.last=t;
     const a=this.a,d=this.glide,v=this.view;
     if(d){
-      const u=t<d.at?0:d.duration?clamp((t-d.at)/d.duration):1;
-      const k=smooth(u);
+      const u=clamp((t-d.at)/d.duration);
+      const k=d.fade?+(u>=1||!a.s.dissolve?.pending):smooth(u);
       v.yaw=polarYaw(d.from.yaw+d.arc*k);
       const dip=.136*4*k*(1-k);
       this.shot={yaw:v.yaw,zoom:mixAt(d.from.zoom,d.to.zoom,k)-dip,pan:mixAt(d.from.pan,d.to.pan,k)};
       if(d.old!==d.zoom){v.zoom=mixAt(d.old,d.zoom,k);a.ui.zoomScale(v.zoom);}
-      this.look={x:d.look.x*(1-k),y:mixAt(d.look.y,this.home.y,k)};
+      const aim=smooth(u);
+      this.look={x:d.look.x*(1-aim),y:mixAt(d.look.y,this.home.y,aim)};
       if(u===1){this.glide=null;this.shot=d.to;v.yaw=d.to.yaw;}
     }else if(this.recenter){
       const f=this.recenter,u=reduceMotion?1:clamp((t-f.at)/382),k=smooth(u);
@@ -88248,6 +88419,7 @@ class Travel{
   debugState(){
     const a=this.a,g=a.g,r=g?.guide;
     return {edition:'portrait',orbit:!this.locked,guided:this.locked,turning:!!this.glide,
+      transition:this.soft?'fade':'orbit',exchanging:!!a.s.effects?.tool.exchange,
       zone:r&&!workPhase(g)?r.index+1:null,zones:r?.zones.length,
       portion:r&&!workPhase(g)?zoneProgress(g):null,eye:this.view?.height,aim:this.fps?{...this.look}:{...a.pointer},look:this.fps?{...this.look}:null,gain:this.gain,dragging:!!this.a.input?.viewHeld,
       hand:this.fps||this.surface?'fps':'touch',controls:this.fps||this.surface?'fps':'touch'};
@@ -88402,15 +88574,17 @@ class Workshop{
     const {step,site}=currentStep(g),first=!step&&!resume,between=first&&site>0;
     const interior=!!w.soil;
     this.revealAt=g.pace&&!resume&&w.panel.tools[step-1]===13?t:-Infinity;
-    const transition=resume||reduceMotion?0:interior&&first?INTERIOR.focusMs:between?a.travel.transferMs:first?CFG.focusMs:CFG.swapMs;
+    const arrival=first&&!between&&!interior&&a.s.effects.tool.exchange;
+    if(first||resume)this.approach=arrival||null;
+    const transition=arrival?arrival.duration:resume||reduceMotion?0:interior&&first?INTERIOR.focusMs:between?a.travel.transferMs:first?CFG.focusMs:CFG.swapMs;
     this.slide=between&&!interior&&transition?{from:a.s.cam.position.clone(),duration:transition}:null;
     if(a.s.finishLayer.work!==w)a.s.finishLayer.open(g);
-    this.readyAt=t+transition*(between?1:first?.81:.52);
+    this.readyAt=t+transition*(arrival||between?1:first?.81:.52);
     if(this.revealAt===t)this.readyAt=t+628;
     this.hintAt=t+transition+650;
     this.resetContact();this.suggest=null;this.hint.hidden=true;
     if(first||resume){
-      this.enter=t-(resume||reduceMotion?CFG.focusMs:0);
+      this.enter=t-(resume||reduceMotion&&!arrival?CFG.focusMs:0);
       a.travel.manual();a.travel.lift=null;a.s.gait={phase:0,amount:0};
       a.s.effects.hit=null;
       a.s.effects.drops.reset(g.num);a.s.effects.debris.reset(g.num);
@@ -88452,18 +88626,27 @@ class Workshop{
       if(!this.curtain.hidden)this.curtain.style.opacity=veil;
       return;
     }
-    const u=clamp((t-this.enter)/(this.slide?.duration||CFG.focusMs));
-    const veil=reduceMotion||this.slide?0:smooth(clamp(u/.254))*(1-smooth(clamp((u-.255)/.516)));
+    const arrival=this.approach;
+    const u=clamp((t-(arrival?.at??this.enter))/(arrival?.duration||this.slide?.duration||CFG.focusMs));
+    const veil=arrival||reduceMotion||this.slide?0:smooth(clamp(u/.254))*(1-smooth(clamp((u-.255)/.516)));
     this.curtain.hidden=veil<.002;
     if(!this.curtain.hidden)this.curtain.style.opacity=veil;
-    if(u<.25&&!reduceMotion&&!this.slide){a.travel.apply();return;}
+    if(arrival?.fade){
+      if(u<1&&s.dissolve?.pending)return;
+    }else if(!arrival&&u<.25&&!reduceMotion&&!this.slide){a.travel.apply();return;}
     const [x,y,z]=p.at;
-    const close=this.slide?1:smooth(clamp((u-.25)/.75));
+    const close=this.slide||arrival?1:smooth(clamp((u-.25)/.75));
     const zoom=1.38;
     const span=Math.max(p.h/(s.h<=321?.434:.488),p.w/((s.optics?.panelWidth??.57)*s.cam.aspect));
     // The top strip is reserved for the current tool and the bottom strip for the upcoming one.
     const d=span*zoom/(2*s.tan)*(1+.625*(1-close));
     const v={x:x+d,height:y+span*(s.optics?.panelBias??.033),z,yaw:Math.PI*.5,pitch:0,zoom};
+    this.k=2*d*s.tan/zoom;
+    if(arrival?.origin&&u<1){
+      this.worldY=v.height;
+      a.travel.approach(arrival,v,d,u);
+      return;
+    }
     if(this.slide){
       // Pull back along the flank, pass the two parts in one shot, settle
       // on the next detail. Input is released before the camera starts.
@@ -88475,7 +88658,6 @@ class Workshop{
       if(u>=1)this.slide=null;
     }
     s.walk(v);
-    this.k=2*d*s.tan/zoom;
     this.worldY=v.height;
     s.U.uPanelLens.value.set(this.slide?0:d,this.worldY-y);
   }
@@ -88618,9 +88800,9 @@ const turnDistance=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a));
 // edition can import records or checkpoints from earlier releases.
 const SAVE=typeof Travel==='function'&&Travel.storageKey||'sayshine.v1';
 const EDITION_PACE=typeof Travel==='function'&&Travel.pace;
-const PREFERENCES=['mute','buzz','jetBuzz','quality','sensitivity'];
+const PREFERENCES=['mute','buzz','jetBuzz','quality','sensitivity','camera'];
 function defaults(){
-  return {unlockAll:false,mute:false,buzz:true,jetBuzz:true,sensitivity:1,classic:LEVELS.map(()=>false),quality:'auto',last:1,open:1,
+  return {unlockAll:false,mute:false,buzz:true,jetBuzz:true,sensitivity:1,camera:'auto',classic:LEVELS.map(()=>false),quality:'auto',last:1,open:1,
     records:LEVELS.map(()=>0),seen:false,moved:false,looked:false,checkpoints:{}};
 }
 function loadSave(){
@@ -88655,6 +88837,7 @@ function loadSave(){
     if(data||third){
       base.looked=!!p.looked;
       if([.65,1,1.42].includes(p.sensitivity))base.sensitivity=p.sensitivity;
+      if(p.camera==='orbit'||p.camera==='fade')base.camera=p.camera;
     }
     base.classic=records.map((v,i)=>!!v&&(!current||!!p.classic?.[i]));
     if(['auto','battery','ultra'].includes(p.quality))base.quality=p.quality;
@@ -88883,7 +89066,7 @@ class Game {
     window.addEventListener('pagehide',()=>{this.haptics.stop();this.checkpoint();});
     window.addEventListener('hashchange',()=>this.openLink(location.hash.slice(1).toLowerCase()));
     this.s.canvas.addEventListener('webglcontextlost',event=>{
-      event.preventDefault();this.lost=true;this.syncPause();this.input.releaseAll();this.checkpoint();
+      event.preventDefault();this.s.dissolve?.stop(true);this.lost=true;this.syncPause();this.input.releaseAll();this.checkpoint();
       this.ui.message('Перезапускаю графику…',30000);
     });
     this.s.canvas.addEventListener('webglcontextrestored',()=>{
@@ -89212,7 +89395,9 @@ class Game {
     const bot=this.bot;
     this.input.nextTool(t);this.bot=bot;this.autoAt=t+730;
     this.lastPart=-1;this.detailUntil=0;this.clearAim();
+    const previous=this.head;
     this.head=currentStep(g).tool;s.effects.tool.change(this.head,t);
+    this.travel.handoff?.(t,previous);
     if(workPhase(g))this.shop.focus(t,false);
     this.ui.clearMessage();
     this.ui.select(this.head);this.ui.update(t,true);
@@ -89451,6 +89636,7 @@ class Game {
     if(!this.g||this.screen==='load'||this.lost)return;
     const s=this.s;
     for(const [k,end] of this.fxUntil)if(t>=end)this.endFX(k);
+    if(!force&&this.screen==='game')this.travel.present?.(t);
     this.input?.tick(t);
     this.updateCamera(t);
     if(this.screen==='game'){
@@ -89476,6 +89662,7 @@ class Game {
     this.fps=Math.round(1000*this.frames/elapsed);this.frames=0;this.sampleAt=time;
     // The automatic turn on the result screen can be heavier than washing.
     // Adapt its frame size too, keeping the reflection in lockstep.
+    if(this.travel.glide||this.s.effects?.tool.exchange)return; // Don't reallocate the drawing buffer mid-shot.
     if(this.save.quality!=='auto'||elapsed>1900||this.idling||(!this.s.mobile&&this.screen!=='game'))return;
     const s=this.s,prev=s.px;
     this.slow=this.fps<39?this.slow+1:0;
@@ -89495,7 +89682,7 @@ class Game {
     if(this.hidden||this.clock.paused||this.screen==='load'||this.lost)return;
     const t=this.t;
     const input=this.input;
-    if(this.active||this.bot||input?.handoff||this.travel.arrival||this.travel.lift||this.scanEnd||input?.keys.size||input?.viewHeld||input?.joy||input?.turn||this.shop.moving(t))this.idleAt=t+CFG.idleMs;
+    if(this.active||this.bot||input?.handoff||this.travel.glide||this.s.effects?.tool.exchange||this.travel.arrival||this.travel.lift||this.scanEnd||input?.keys.size||input?.viewHeld||input?.joy||input?.turn||this.shop.moving(t))this.idleAt=t+CFG.idleMs;
     const idle=this.screen==='game'&&t>=this.idleAt&&this.save.quality==='auto';
     if(idle!==this.idling){this.idling=idle;this.frames=0;this.sampleAt=now;}
     if(!watchdog&&now-this.wallAt<(this.save.quality==='battery'||idle?30.5:12.3))return;
@@ -89964,6 +90151,7 @@ function toolPic(id){
 const shortTitle=level=>level.name.replace(/^.*«(.+)»$/,'$1');
 const OPTIONS={
   sensitivity:{label:'Чувствительность прицела',titles:['Низкая','Средняя','Высокая'],values:[.65,1,1.42]},
+  camera:{label:'Переходы камеры',titles:['Авто','Облёт','Наплыв'],values:['auto','orbit','fade']},
   quality:{label:'Графика',titles:['Авто','Экономия','Высокая'],values:['auto','battery','ultra']}
 };
 
@@ -90075,6 +90263,7 @@ class PortraitMenus extends Interface{
     this.sheet('settings','Настройки',`
       ${group('sensitivity')}${group('quality')}
       <p class="note qualityNote"></p>
+      ${group('camera')}
       <div class="toggles">${toggle('mute',this.a.save.mute?'mute':'sound','Звук')}
         ${toggle('jetBuzz','fan','Вибрация струи',!supports)}
         ${toggle('buzz','vibrate','Вибрация событий',!supports)}</div>
